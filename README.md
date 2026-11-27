@@ -26,3 +26,16 @@ L'app sarà su `https://<utente>.github.io/bullet-journal/`.
    in `config.js` oppure nell'app da ⚙︎ Impostazioni.
 
 Senza ID client l'app parte in **modalità demo** con eventi di esempio.
+
+## Beauty Planner · Viso (scheda "Beauty")
+Modulo integrato nel journal, costruito per accogliere in futuro Corpo, Capelli, Unghie, Benessere e Trattamenti.
+- **Oggi**: routine mattina/pomeriggio/sera con checklist, foto del prodotto, quantità, tempo, avanzamento %; giorni della settimana per ogni passaggio
+- **Routine guidata**: Avanti, Indietro, Salta, Completa routine; si può interrompere e riprendere; timer per i passaggi con tempo
+- **Calendario beauty**: salvia = completata, cipria = parziale, grigio = non eseguita, punto oro = trattamento; trattamenti e appuntamenti anche ricorrenti
+- **Prodotti**: 12 categorie, scheda completa (INCI, attivi, PAO, scadenza, quantità residua…), cerca, filtra, preferiti, duplica, associa alle routine
+- **Dispositivi**: archivio separato con avvertenze del produttore, giorni programmati e storico utilizzo
+- **Ordine di applicazione** riordinabile e **regole di compatibilità** inserite dall'utente (con fonte)
+- **Scheda pelle** (9 parametri 1–5, note, reazioni, foto facoltativa con consenso) e **valutazioni prodotto** con storico e classifica
+- **Progressi**: costanza, prodotti più usati, meglio valutati, evoluzione della pelle, storico trattamenti (7 g – 12 mesi)
+- **PDF**: 6 tipi di pagina, A5 o A4, margine di 30 mm per agenda a 6 fori, fronte/retro con margine alternato
+- Lo storico conserva i prodotti realmente usati anche se poi la routine cambia

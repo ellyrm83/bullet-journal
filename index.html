@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700&family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,6 +23,7 @@
   <button data-view="week">Settimana</button>
   <button data-view="month">Mese</button>
   <button data-view="future">Futuro</button>
+  <button data-view="beauty">Beauty</button>
   <button data-view="habits">Abitudini</button>
   <button data-view="settings">⚙︎</button>
 </nav>
@@ -35,8 +36,11 @@
   <div class="sheet-card" id="sheetCard"></div>
 </div>
 
+<div id="print" class="print"></div>
+
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="app.js"></script>
+<script src="beauty.js"></script>
 </body>
 </html>

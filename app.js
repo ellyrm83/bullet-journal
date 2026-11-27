@@ -253,14 +253,19 @@ let shownEvents = {};
 // ---------- viste ----------
 async function render() {
   const my = ++renderToken;
-  page.innerHTML = '<p class="muted">Caricamento…</p>';
+  const sig = view + '|' + dk(cursor) + '|' + (API.sub ? API.sub() : ''), same = sig === render.sig, y = window.scrollY;
+  render.sig = sig;
+  const slow = setTimeout(() => { if (my === renderToken && !same) page.innerHTML = '<p class="muted">Caricamento…</p>'; }, 120);
   try {
-    const html = await ({ day: vDay, week: vWeek, month: vMonth, future: vFuture, habits: vHabits, settings: vSettings }[view])();
+    const html = await (Object.assign({ day: vDay, week: vWeek, month: vMonth, future: vFuture, habits: vHabits, settings: vSettings }, API.views)[view])();
+    clearTimeout(slow);
     if (my !== renderToken) return;
     page.innerHTML = html;
+    window.scrollTo(0, same ? y : 0);
     const hs = document.getElementById('habitsScroll'), td = hs && hs.querySelector('td.t');
     if (td) hs.scrollLeft = Math.max(0, td.offsetLeft - hs.clientWidth / 2);
   } catch (err) {
+    clearTimeout(slow);
     if (my !== renderToken) return;
     if (err.message === 'auth') {
       page.innerHTML = `<div class="card"><h2>Collega Google Calendar</h2>
@@ -292,6 +297,7 @@ async function vDay() {
     `<div class="card"><h2>Dall'agenda</h2>${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
      <div class="card"><h2>Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p>'}
      ${addBar(key, 'Scrivi una voce…')}</div>
+     ${API.dayExtras.map(f => f(key)).join('')}
      ${moodPicker(key)}`;
 }
 
@@ -564,10 +570,17 @@ document.addEventListener('click', async e => {
   }
 });
 
+// ---------- API per i moduli (es. Beauty) ----------
+const API = window.BUJO = {
+  state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
+  dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
+  views: {}, dayExtras: []
+};
+
 // ---------- avvio ----------
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (isDemo()) flash('Modalità demo: eventi di esempio. Collega Google Calendar da ⚙︎.', 5000);
-render();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => render()); else render();
 // tornando sull'app dopo un po', ricarica gli eventi
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); if (view !== 'settings') render(); } });
 })();
