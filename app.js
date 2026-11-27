@@ -1,0 +1,573 @@
+/* Bullet Journal — trasforma Google Calendar in un bullet journal.
+   Dati personali (attività, note, abitudini) salvati solo su questo dispositivo. */
+(() => {
+'use strict';
+
+// ---------- utilità date ----------
+const pad = n => String(n).padStart(2, '0');
+const dk = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const mk = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const fromDk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const addMonths = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const startOfWeek = d => { const x = startOfDay(d); const wd = (x.getDay() + 6) % 7; return addDays(x, -wd); };
+const sameDay = (a, b) => dk(a) === dk(b);
+const today = () => startOfDay(new Date());
+const fmt = (d, o) => d.toLocaleDateString('it-IT', o);
+const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const WD = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---------- stato ----------
+const KEY = 'bujo.v1';
+const defaults = () => ({
+  logs: {},            // 'YYYY-MM-DD' → voci del giorno; 'YYYY-MM' → voci del mese / log futuro
+  habits: [],          // [{id,name}]
+  habitLog: {},        // 'YYYY-MM-DD' → [habitId]
+  mood: {},            // 'YYYY-MM-DD' → 1..5
+  eventMarks: {},      // 'eventId|YYYY-MM-DD' → 'done' | 'cancelled'
+  settings: { clientId: '', calendars: null, showDeclined: false }
+});
+let S;
+try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
+catch { S = defaults(); }
+S.settings = Object.assign(defaults().settings, S.settings || {});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { flash('Spazio esaurito: impossibile salvare.'); } };
+
+const clientId = () => (S.settings.clientId || (window.BUJO_CONFIG || {}).googleClientId || '').trim();
+const isDemo = () => !clientId();
+
+// ---------- UI di base ----------
+const $ = s => document.querySelector(s);
+const page = $('#page');
+let view = 'day';
+let cursor = today();
+let renderToken = 0;
+
+function flash(msg, ms = 3500) {
+  const el = $('#status'); el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(flash.t); if (ms) flash.t = setTimeout(() => el.classList.add('hidden'), ms);
+}
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]'); if (!b) return;
+  setView(b.dataset.view, b.dataset.view === 'day' ? today() : cursor);
+});
+function setView(v, c) {
+  view = v; if (c) cursor = c;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  render();
+}
+$('#syncBtn').addEventListener('click', async () => {
+  evCache.clear();
+  if (!isDemo() && !token) { await signIn(true); }
+  render();
+});
+
+// ---------- Google Calendar ----------
+let token = null, tokenExp = 0, tokenClient = null, calList = null;
+try { const t = JSON.parse(sessionStorage.getItem('bujo.tok') || 'null'); if (t && t.exp > Date.now()) { token = t.v; tokenExp = t.exp; } } catch {}
+
+function gisReady() {
+  return new Promise(res => {
+    const check = () => (window.google && google.accounts && google.accounts.oauth2) ? res() : setTimeout(check, 150);
+    check();
+  });
+}
+async function signIn(interactive) {
+  if (isDemo()) return false;
+  await gisReady();
+  return new Promise(res => {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId(),
+      scope: 'https://www.googleapis.com/auth/calendar.readonly',
+      callback: r => {
+        if (r.error) { flash('Accesso a Google non riuscito: ' + r.error); return res(false); }
+        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 60) * 1000;
+        sessionStorage.setItem('bujo.tok', JSON.stringify({ v: token, exp: tokenExp }));
+        res(true);
+      },
+      error_callback: () => res(false)
+    });
+    tokenClient.requestAccessToken({ prompt: interactive ? '' : 'none' });
+  });
+}
+async function gapi(path, params = {}) {
+  if (!token || Date.now() > tokenExp) { token = null; throw new Error('auth'); }
+  const u = new URL('https://www.googleapis.com/calendar/v3/' + path);
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u, { headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 401) { token = null; sessionStorage.removeItem('bujo.tok'); throw new Error('auth'); }
+  if (!r.ok) throw new Error('Errore Google ' + r.status);
+  return r.json();
+}
+async function getCalendars() {
+  if (calList) return calList;
+  const out = []; let pageToken;
+  do {
+    const r = await gapi('users/me/calendarList', pageToken ? { pageToken } : {});
+    out.push(...r.items); pageToken = r.nextPageToken;
+  } while (pageToken);
+  calList = out.map(c => ({ id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor, selected: !!c.selected, primary: !!c.primary }));
+  return calList;
+}
+function activeCalendars(list) {
+  if (Array.isArray(S.settings.calendars)) return list.filter(c => S.settings.calendars.includes(c.id));
+  return list.filter(c => c.selected || c.primary);
+}
+
+const evCache = new Map();
+async function fetchEvents(start, end) {
+  const key = dk(start) + '_' + dk(end);
+  if (evCache.has(key)) return evCache.get(key);
+  let events;
+  if (isDemo()) events = demoEvents(start, end);
+  else {
+    if (!token) throw new Error('auth');
+    const cals = activeCalendars(await getCalendars());
+    const lists = await Promise.all(cals.map(async c => {
+      const items = []; let pageToken;
+      do {
+        const p = { timeMin: start.toISOString(), timeMax: end.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '2500' };
+        if (pageToken) p.pageToken = pageToken;
+        const r = await gapi('calendars/' + encodeURIComponent(c.id) + '/events', p);
+        items.push(...(r.items || [])); pageToken = r.nextPageToken;
+      } while (pageToken);
+      return items.filter(e => e.status !== 'cancelled').filter(e => {
+        if (S.settings.showDeclined) return true;
+        const me = (e.attendees || []).find(a => a.self);
+        return !me || me.responseStatus !== 'declined';
+      }).map(e => {
+        const allDay = !!(e.start && e.start.date);
+        return {
+          id: e.id, title: e.summary || '(senza titolo)', allDay,
+          start: allDay ? fromDk(e.start.date) : new Date(e.start.dateTime),
+          end: allDay ? fromDk(e.end.date) : new Date(e.end.dateTime),
+          location: e.location || '', description: e.description || '',
+          color: c.color || '#4f7a6b', cal: c.name, link: e.htmlLink
+        };
+      });
+    }));
+    events = lists.flat();
+  }
+  events.sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+  evCache.set(key, events);
+  return events;
+}
+// giorni toccati da un evento
+function eventDays(e) {
+  const days = []; let d = startOfDay(e.start);
+  let last = e.allDay ? addDays(e.end, -1) : (e.end.getHours() === 0 && e.end.getMinutes() === 0 && e.end > e.start ? addDays(startOfDay(e.end), -1) : startOfDay(e.end));
+  if (last < d) last = d;
+  while (d <= last && days.length < 400) { days.push(dk(d)); d = addDays(d, 1); }
+  return days;
+}
+function byDay(events) {
+  const m = {};
+  events.forEach(e => eventDays(e).forEach(k => (m[k] = m[k] || []).push(e)));
+  return m;
+}
+
+// eventi di esempio per la modalità demo
+function demoEvents(start, end) {
+  const out = []; const ideas = [
+    ['Turno 06:00–12:00', 6, 6], ['Dentista', 16, 1], ['Calcio Adriano', 17, 2], ['Cena con amiche', 20, 3],
+    ['Riunione', 10, 1], ['Spesa', 18, 1], ['Palestra', 19, 1], ['Turno 15:00–21:00', 15, 6], ['Chiamare la banca', 11, 0.5]
+  ];
+  for (let d = startOfDay(start); d < end; d = addDays(d, 1)) {
+    const seed = d.getDate() * 7 + d.getMonth() * 13;
+    const n = seed % 3;
+    for (let i = 0; i < n; i++) {
+      const [t, h, dur] = ideas[(seed + i * 4) % ideas.length];
+      const s = new Date(d); s.setHours(h, 0, 0, 0);
+      out.push({ id: 'demo' + dk(d) + i, title: t, allDay: false, start: s, end: new Date(+s + dur * 3600e3), location: '', description: '', color: i ? '#c2674a' : '#4f7a6b', cal: 'Demo' });
+    }
+    if (d.getDate() === 15) out.push({ id: 'demoA' + dk(d), title: 'Compleanno di Fabio 🎂', allDay: true, start: new Date(d), end: addDays(d, 1), color: '#8a6bb0', cal: 'Demo', location: '', description: '' });
+  }
+  return out;
+}
+
+// ---------- voci del journal ----------
+const SYMBOL = {
+  task: { open: '•', done: '×', migrated: '>', scheduled: '<', cancelled: '•' },
+  event: { open: '○', done: '●', cancelled: '○' },
+  note: { open: '–', done: '–', cancelled: '–' }
+};
+const list = key => (S.logs[key] = S.logs[key] || []);
+function addEntry(key, type, text, prio) {
+  text = text.trim(); if (!text) return;
+  list(key).push({ id: uid(), type, text, status: 'open', prio: !!prio, created: Date.now() });
+  save();
+}
+function findEntry(id) {
+  for (const k in S.logs) { const i = S.logs[k].findIndex(e => e.id === id); if (i >= 0) return { key: k, i, e: S.logs[k][i] }; }
+  return null;
+}
+function openTasksBefore(dayKey) {
+  const res = [];
+  Object.keys(S.logs).filter(k => k.length === 10 && k < dayKey).sort().forEach(k =>
+    S.logs[k].forEach(e => { if (e.type === 'task' && e.status === 'open') res.push({ key: k, e }); }));
+  return res;
+}
+function migrate(id, toKey, mark = 'migrated') {
+  const f = findEntry(id); if (!f) return;
+  f.e.status = mark;
+  list(toKey).push({ id: uid(), type: f.e.type, text: f.e.text, status: 'open', prio: f.e.prio, created: Date.now(), from: f.key });
+  save();
+}
+
+function entryHTML(e) {
+  const sym = (SYMBOL[e.type] || SYMBOL.task)[e.status] || '•';
+  return `<li class="entry ${e.type} ${e.status}" data-id="${e.id}">
+    <button class="bullet" data-act="toggle">${sym}</button>
+    <div class="txt">${e.prio ? '<span class="prio">★</span>' : ''}${esc(e.text)}${e.from ? ` <span class="muted">(da ${fmtKey(e.from)})</span>` : ''}</div>
+    <button class="more" data-act="menu">⋯</button></li>`;
+}
+function fmtKey(k) {
+  return k.length === 7 ? fmt(fromDk(k), { month: 'short', year: '2-digit' }) : fmt(fromDk(k), { day: 'numeric', month: 'short' });
+}
+function eventHTML(e, dayKey, compact) {
+  const mark = S.eventMarks[e.id + '|' + dayKey];
+  const status = mark || 'open';
+  const sym = SYMBOL.event[status];
+  const multi = eventDays(e).length > 1;
+  const time = e.allDay ? (multi ? 'tutto il g.' : '') : (sameDay(e.start, fromDk(dayKey)) ? hhmm(e.start) : 'cont.');
+  return `<li class="entry event ${status}" data-ev="${esc(e.id)}" data-day="${dayKey}">
+    <button class="bullet" data-act="evtoggle">${sym}</button>
+    <div class="txt"><span class="cal" style="background:${esc(e.color)}"></span>${time ? `<span class="time">${time}</span>` : ''}${esc(e.title)}${!compact && e.location ? ` <span class="muted">· ${esc(e.location)}</span>` : ''}</div>
+    ${compact ? '' : '<button class="more" data-act="evmenu">⋯</button>'}</li>`;
+}
+function addBar(key, placeholder) {
+  return `<form class="add" data-key="${key}">
+    <select name="type" aria-label="Tipo"><option value="task">•</option><option value="event">○</option><option value="note">–</option></select>
+    <input name="text" placeholder="${placeholder}" autocomplete="off">
+    <button type="button" class="star" data-act="star" aria-label="Priorità">★</button>
+    <button type="submit" aria-label="Aggiungi">+</button></form>`;
+}
+
+// eventi del calendario tenuti a portata per i menu
+let shownEvents = {};
+
+// ---------- viste ----------
+async function render() {
+  const my = ++renderToken;
+  page.innerHTML = '<p class="muted">Caricamento…</p>';
+  try {
+    const html = await ({ day: vDay, week: vWeek, month: vMonth, future: vFuture, habits: vHabits, settings: vSettings }[view])();
+    if (my !== renderToken) return;
+    page.innerHTML = html;
+    const hs = document.getElementById('habitsScroll'), td = hs && hs.querySelector('td.t');
+    if (td) hs.scrollLeft = Math.max(0, td.offsetLeft - hs.clientWidth / 2);
+  } catch (err) {
+    if (my !== renderToken) return;
+    if (err.message === 'auth') {
+      page.innerHTML = `<div class="card"><h2>Collega Google Calendar</h2>
+        <p>Per trasformare la tua agenda nel journal serve l'accesso (solo lettura) al tuo Google Calendar.</p>
+        <button class="btn" data-act="signin">Accedi con Google</button></div>`;
+    } else {
+      page.innerHTML = `<div class="card"><h2>Ops</h2><p>${esc(err.message)}</p><button class="btn" data-act="retry">Riprova</button></div>`;
+    }
+  }
+}
+
+function head(title, sub, navs = true) {
+  return `<div class="head"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
+    ${navs ? `<div class="nav"><button data-act="prev">‹</button><button class="today" data-act="now">Oggi</button><button data-act="next">›</button></div>` : ''}</div>`;
+}
+
+async function vDay() {
+  const d = cursor, key = dk(d);
+  const evs = (byDay(await fetchEvents(d, addDays(d, 1)))[key] || []);
+  evs.forEach(e => shownEvents[e.id] = e);
+  const mine = list(key);
+  let banner = '';
+  if (key === dk(today())) {
+    const open = openTasksBefore(key);
+    if (open.length) banner = `<div class="banner"><span>Hai <b>${open.length}</b> attività aperte dai giorni passati.</span><button class="btn" data-act="migrateAll">Migra a oggi ></button></div>`;
+  }
+  const isToday = sameDay(d, today());
+  return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + banner +
+    `<div class="card"><h2>Dall'agenda</h2>${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
+     <div class="card"><h2>Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p>'}
+     ${addBar(key, 'Scrivi una voce…')}</div>
+     ${moodPicker(key)}`;
+}
+
+const MOODS = [['😞', 'giù'], ['😕', 'così'], ['😐', 'ok'], ['🙂', 'bene'], ['😄', 'top']];
+function moodPicker(key) {
+  const v = S.mood[key];
+  return `<div class="card"><h2>Umore</h2><div class="moods">${MOODS.map((m, i) =>
+    `<button data-act="mood" data-v="${i + 1}" data-day="${key}" style="${v === i + 1 ? 'background:#efe4d0;border-color:#c9b48d' : ''}"><span class="e">${m[0]}</span>${m[1]}</button>`).join('')}</div></div>`;
+}
+
+async function vWeek() {
+  const s = startOfWeek(cursor), e = addDays(s, 7);
+  const map = byDay(await fetchEvents(s, e));
+  let html = head('Settimana', `${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(addDays(s, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`) + '<div class="week">';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(s, i), k = dk(d);
+    const evs = map[k] || []; evs.forEach(x => shownEvents[x.id] = x);
+    const mine = list(k);
+    html += `<div class="card day ${sameDay(d, today()) ? 'is-today' : ''}"><h3><span>${fmt(d, { weekday: 'long', day: 'numeric' })}</span><button class="btn ghost" data-act="goday" data-day="${k}" style="padding:2px 8px">apri</button></h3>
+      ${evs.length || mine.length ? `<ul class="entries">${evs.map(x => eventHTML(x, k, true)).join('')}${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">—</p>'}</div>`;
+  }
+  return html + '</div>';
+}
+
+async function vMonth() {
+  const s = new Date(cursor.getFullYear(), cursor.getMonth(), 1), e = addMonths(s, 1);
+  const map = byDay(await fetchEvents(s, e));
+  const mkey = mk(s);
+  let rows = '';
+  for (let d = new Date(s); d < e; d = addDays(d, 1)) {
+    const k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.type !== 'note');
+    const wd = (d.getDay() + 6) % 7;
+    const items = [...evs.map(x => esc(x.title)), ...mine.map(x => (x.status === 'done' ? '× ' : '• ') + esc(x.text))];
+    rows += `<li class="${wd > 4 ? 'we' : ''} ${sameDay(d, today()) ? 'today' : ''}" data-act="goday" data-day="${k}"><span class="n">${d.getDate()}</span><span class="w">${WD[wd]}</span><span class="ev">${items.slice(0, 3).join(' · ')}${items.length > 3 ? ` <span class="muted">+${items.length - 3}</span>` : ''}</span></li>`;
+  }
+  const mt = list(mkey);
+  const done = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task' && x.status === 'done').length, 0);
+  const tot = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task').length, 0);
+  return head(fmt(s, { month: 'long' }), String(s.getFullYear())) +
+    `<div class="card"><h2>Calendario del mese</h2><ul class="mlog">${rows}</ul></div>
+     <div class="card"><h2>Attività del mese</h2>${mt.length ? `<ul class="entries">${mt.map(entryHTML).join('')}</ul>` : '<p class="muted">Obiettivi e cose da fare entro il mese.</p>'}${addBar(mkey, 'Da fare questo mese…')}
+     ${tot ? `<p class="muted">Attività giornaliere completate: ${done} su ${tot}</p>` : ''}</div>`;
+}
+
+async function vFuture() {
+  const s = new Date(cursor.getFullYear(), cursor.getMonth(), 1), e = addMonths(s, 6);
+  const evs = await fetchEvents(s, e);
+  let html = head('Log futuro', `${fmt(s, { month: 'long' })} – ${fmt(addMonths(s, 5), { month: 'long', year: 'numeric' })}`) + '<div class="futgrid">';
+  for (let i = 0; i < 6; i++) {
+    const m = addMonths(s, i), key = mk(m), next = addMonths(m, 1);
+    const inMonth = evs.filter(x => x.start >= m && x.start < next);
+    const big = inMonth.filter(x => x.allDay);
+    const timed = inMonth.length - big.length;
+    big.forEach(x => shownEvents[x.id] = x);
+    const mine = list(key);
+    html += `<div class="card"><h2 style="text-transform:capitalize">${fmt(m, { month: 'long', year: 'numeric' })}</h2>
+      <ul class="entries">${big.map(x => `<li class="entry event"><span class="bullet">○</span><div class="txt"><span class="time">${x.start.getDate()}</span>${esc(x.title)}</div></li>`).join('')}${mine.map(entryHTML).join('')}</ul>
+      ${timed ? `<p class="muted">+ ${timed} appuntamenti in agenda · <a href="#" data-act="gomonth" data-month="${key}">vedi mese</a></p>` : ''}
+      ${addBar(key, 'Aggiungi al futuro…')}</div>`;
+  }
+  return html + '</div>';
+}
+
+async function vHabits() {
+  const s = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+  const n = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
+  const tk = dk(today());
+  let t = '<table><tr><th></th>';
+  for (let i = 1; i <= n; i++) t += `<th class="daynum">${i}</th>`;
+  t += '</tr>';
+  S.habits.forEach(h => {
+    t += `<tr><th class="name">${esc(h.name)}<button class="del" data-act="delhabit" data-id="${h.id}">×</button></th>`;
+    for (let i = 1; i <= n; i++) {
+      const k = dk(new Date(s.getFullYear(), s.getMonth(), i));
+      const on = (S.habitLog[k] || []).includes(h.id);
+      t += `<td class="${k === tk ? 't' : ''}"><button class="${on ? 'on' : ''}" data-act="habit" data-id="${h.id}" data-day="${k}" aria-label="${esc(h.name)} ${i}"></button></td>`;
+    }
+    t += '</tr>';
+  });
+  t += '</table>';
+  let moods = '';
+  for (let i = 1; i <= n; i++) {
+    const v = S.mood[dk(new Date(s.getFullYear(), s.getMonth(), i))];
+    moods += `<span title="${i}" style="display:inline-block;width:20px;text-align:center">${v ? MOODS[v - 1][0] : '·'}</span>`;
+  }
+  return head('Abitudini', fmt(s, { month: 'long', year: 'numeric' })) +
+    `<div class="card"><div class="habits" id="habitsScroll">${S.habits.length ? t : '<p class="muted">Aggiungi le abitudini da seguire (acqua, passi, lettura…).</p>'}</div>
+      <form class="add" data-habit="1"><input name="text" placeholder="Nuova abitudine…" autocomplete="off"><button type="submit">+</button></form></div>
+     <div class="card"><h2>Umore del mese</h2><div style="font-size:15px;line-height:1.8">${moods}</div></div>`;
+}
+
+async function vSettings() {
+  let cals = '';
+  if (isDemo()) cals = '<p class="muted">Modalità demo: stai vedendo eventi di esempio. Inserisci l\'ID client qui sopra per collegare il tuo Google Calendar.</p>';
+  else if (!token) cals = '<button class="btn" data-act="signin">Accedi con Google</button>';
+  else {
+    const all = await getCalendars(), act = activeCalendars(all).map(c => c.id);
+    cals = all.map(c => `<label class="calrow"><input type="checkbox" data-act="cal" value="${esc(c.id)}" ${act.includes(c.id) ? 'checked' : ''}><span class="cal" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(c.color)}"></span>${esc(c.name)}</label>`).join('') +
+      `<label class="calrow"><input type="checkbox" data-act="declined" ${S.settings.showDeclined ? 'checked' : ''}>Mostra anche gli inviti rifiutati</label>
+       <button class="btn ghost" data-act="signout" style="margin-top:8px">Scollega Google</button>`;
+  }
+  return head('Impostazioni', '', false) +
+    `<div class="card"><h2>Google Calendar</h2>
+      <div class="field"><label for="cid">ID client OAuth di Google</label>
+      <input type="text" id="cid" value="${esc(S.settings.clientId)}" placeholder="${esc((window.BUJO_CONFIG || {}).googleClientId || '…apps.googleusercontent.com')}">
+      <button class="btn" data-act="savecid" style="margin-top:8px">Salva</button></div>
+      <h2 style="margin-top:10px">Calendari da trasformare</h2>${cals}</div>
+     <div class="card"><h2>Legenda</h2><div class="key">
+      <b>•</b><span>Attività da fare</span><b>×</b><span>Attività fatta</span><b>></b><span>Migrata (spostata a un altro giorno)</span>
+      <b><</b><span>Programmata nel log futuro</span><b>○</b><span>Evento (dal calendario o scritto da te)</span><b>●</b><span>Evento avvenuto</span>
+      <b>–</b><span>Nota</span><b style="color:var(--accent)">★</b><span>Priorità</span></div>
+      <p class="muted">Tocca il simbolo per segnare fatto; ⋯ per migrare, programmare, modificare o eliminare.</p></div>
+     <div class="card"><h2>Dati</h2><p class="muted">Attività, note e abitudini restano solo su questo telefono. Il calendario viene solo letto, mai modificato.</p>
+      <button class="btn ghost" data-act="export">Scarica backup</button> <label class="btn ghost" style="display:inline-block">Ripristina backup<input type="file" accept="application/json" data-act="import" hidden></label></div>`;
+}
+
+// ---------- foglio azioni ----------
+function sheet(html) { $('#sheetCard').innerHTML = html; $('#sheet').classList.remove('hidden'); }
+function closeSheet() { $('#sheet').classList.add('hidden'); }
+// finestre interne al posto di prompt/confirm
+function askText(title, value = '') {
+  return new Promise(res => {
+    sheet(`<h3>${esc(title)}</h3><form id="askF" class="add"><input id="askI" value="${esc(value)}" autocomplete="off"><button type="submit">✓</button></form>
+      <div style="margin-top:10px"><button class="btn ghost" id="askX">Annulla</button></div>`);
+    const i = $('#askI'); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
+    $('#askF').onsubmit = ev => { ev.preventDefault(); ev.stopPropagation(); closeSheet(); res(i.value.trim() || null); };
+    $('#askX').onclick = () => { closeSheet(); res(null); };
+  });
+}
+function askYes(title) {
+  return new Promise(res => {
+    sheet(`<h3>${esc(title)}</h3><div style="display:flex;gap:8px"><button class="btn danger" id="yY">Elimina</button><button class="btn ghost" id="yN">Annulla</button></div>`);
+    $('#yY').onclick = () => { closeSheet(); res(true); };
+    $('#yN').onclick = () => { closeSheet(); res(false); };
+  });
+}
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+
+function entryMenu(id) {
+  const f = findEntry(id); if (!f) return;
+  const e = f.e, isTask = e.type === 'task';
+  const base = f.key.length === 10 ? fromDk(f.key) : today();
+  sheet(`<h3>${esc(e.text)}</h3><div class="acts" data-id="${id}">
+    <button data-act="m-toggle"><b>${e.status === 'done' ? '•' : '×'}</b>${e.status === 'done' ? 'Riapri' : 'Segna fatto'}</button>
+    <button data-act="m-prio"><b>★</b>${e.prio ? 'Togli priorità' : 'Priorità'}</button>
+    ${isTask ? `<button data-act="m-tomorrow"><b>></b>Migra a ${f.key.length === 10 ? 'domani' : 'oggi'}</button>
+    <div><button data-act="m-date" style="width:100%"><b>></b>Migra a un giorno…</button><input type="date" id="mDate" value="${dk(addDays(base, 1))}"></div>
+    <div><button data-act="m-future" style="width:100%"><b><</b>Programma in un mese futuro…</button><input type="month" id="mMonth" value="${mk(addMonths(base, 1))}"></div>` : ''}
+    <button data-act="m-edit"><b>✎</b>Modifica testo</button>
+    <button data-act="m-cancel"><b>⌀</b>${e.status === 'cancelled' ? 'Ripristina' : 'Annulla (non serve più)'}</button>
+    <button data-act="m-del" style="color:#a8402a"><b>🗑</b>Elimina</button></div>`);
+}
+function eventMenu(id, day) {
+  const e = shownEvents[id]; if (!e) return;
+  const when = e.allDay ? 'Tutto il giorno' : `${fmt(e.start, { weekday: 'short', day: 'numeric', month: 'short' })} ${hhmm(e.start)}–${hhmm(e.end)}`;
+  sheet(`<h3>${esc(e.title)}</h3><p class="muted">${when} · ${esc(e.cal)}${e.location ? ' · ' + esc(e.location) : ''}</p>
+    ${e.description ? `<p style="font-size:14px;white-space:pre-wrap;max-height:120px;overflow:auto">${esc(e.description.replace(/<[^>]+>/g, ' '))}</p>` : ''}
+    <div class="acts" data-ev="${esc(id)}" data-day="${day}">
+    <button data-act="e-task"><b>•</b>Crea un'attività per questo evento</button>
+    <button data-act="e-note"><b>–</b>Aggiungi una nota al giorno</button>
+    <button data-act="e-cancel"><b>⌀</b>${S.eventMarks[id + '|' + day] === 'cancelled' ? 'Ripristina' : 'Segna come saltato'}</button>
+    ${e.link ? `<button data-act="e-open"><b>↗</b>Apri in Google Calendar</button>` : ''}</div>`);
+}
+
+// ---------- eventi di interazione ----------
+document.addEventListener('submit', e => {
+  const f = e.target; if (!f.matches('form.add') || !(f.dataset.key || f.dataset.habit)) return;
+  e.preventDefault();
+  const text = f.text.value;
+  if (f.dataset.habit) { if (text.trim()) { S.habits.push({ id: uid(), name: text.trim() }); save(); } render(); return; }
+  const star = f.querySelector('.star');
+  addEntry(f.dataset.key, f.type.value, text, star && star.classList.contains('on'));
+  const type = f.type.value;
+  render().then(() => { const nf = document.querySelector(`form.add[data-key="${f.dataset.key}"]`); if (nf) { nf.type.value = type; nf.text.focus(); } });
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target, act = t.dataset.act;
+  if (act === 'cal') {
+    const ids = [...document.querySelectorAll('input[data-act=cal]:checked')].map(x => x.value);
+    S.settings.calendars = ids; save(); evCache.clear();
+  } else if (act === 'declined') { S.settings.showDeclined = t.checked; save(); evCache.clear(); }
+  else if (act === 'import' && t.files[0]) {
+    try { const data = JSON.parse(await t.files[0].text()); S = Object.assign(defaults(), data); S.settings = Object.assign(defaults().settings, data.settings || {}); save(); flash('Backup ripristinato.'); render(); }
+    catch { flash('File di backup non valido.'); }
+  }
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return;
+  const act = b.dataset.act;
+  const li = b.closest('.entry');
+  const acts = b.closest('.acts');
+  if (b.tagName === 'A') e.preventDefault();
+
+  switch (act) {
+    case 'prev': case 'next': {
+      const dir = act === 'next' ? 1 : -1;
+      cursor = view === 'day' ? addDays(cursor, dir) : view === 'week' ? addDays(cursor, 7 * dir) : addMonths(cursor, dir * (view === 'future' ? 6 : 1));
+      if (view !== 'day' && view !== 'week') cursor = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+      return render();
+    }
+    case 'now': cursor = today(); return render();
+    case 'goday': return setView('day', fromDk(b.dataset.day));
+    case 'gomonth': return setView('month', fromDk(b.dataset.month));
+    case 'star': b.classList.toggle('on'); return;
+    case 'signin': { const ok = await signIn(true); if (ok) { calList = null; evCache.clear(); } return render(); }
+    case 'signout':
+      if (token && window.google) google.accounts.oauth2.revoke(token, () => {});
+      token = null; calList = null; evCache.clear(); sessionStorage.removeItem('bujo.tok'); return render();
+    case 'retry': evCache.clear(); return render();
+    case 'savecid':
+      S.settings.clientId = $('#cid').value.trim(); save(); token = null; calList = null; evCache.clear();
+      flash(S.settings.clientId ? 'ID salvato. Ora accedi con Google.' : 'Modalità demo attiva.'); return render();
+    case 'export': {
+      const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bullet-journal-${dk(today())}.json`; a.click();
+      return;
+    }
+    case 'migrateAll': {
+      const k = dk(today());
+      openTasksBefore(k).forEach(({ e: x }) => migrate(x.id, k));
+      flash('Attività migrate a oggi.'); return render();
+    }
+    case 'mood': S.mood[b.dataset.day] = S.mood[b.dataset.day] === +b.dataset.v ? undefined : +b.dataset.v; save(); return render();
+    case 'habit': {
+      const k = b.dataset.day, arr = S.habitLog[k] = S.habitLog[k] || [];
+      const i = arr.indexOf(b.dataset.id); i >= 0 ? arr.splice(i, 1) : arr.push(b.dataset.id); save();
+      b.classList.toggle('on'); return;
+    }
+    case 'delhabit':
+      if (await askYes('Eliminare questa abitudine?')) { S.habits = S.habits.filter(h => h.id !== b.dataset.id); save(); render(); }
+      return;
+    case 'toggle': {
+      const f = findEntry(li.dataset.id); if (!f) return;
+      if (f.e.status === 'migrated' || f.e.status === 'scheduled') return flash('Voce già spostata: la trovi ' + (f.e.status === 'scheduled' ? 'nel log futuro.' : 'nel giorno di destinazione.'));
+      f.e.status = f.e.status === 'open' ? 'done' : 'open'; save(); return render();
+    }
+    case 'menu': return entryMenu(li.dataset.id);
+    case 'evtoggle': {
+      const k = li.dataset.ev + '|' + li.dataset.day;
+      S.eventMarks[k] = S.eventMarks[k] === 'done' ? undefined : 'done';
+      if (!S.eventMarks[k]) delete S.eventMarks[k]; save(); return render();
+    }
+    case 'evmenu': return eventMenu(li.dataset.ev, li.dataset.day);
+  }
+
+  if (acts && acts.dataset.id) {
+    const f = findEntry(acts.dataset.id); if (!f) return closeSheet();
+    const x = f.e;
+    if (act === 'm-edit' || act === 'm-del') closeSheet();
+    if (act === 'm-toggle') x.status = x.status === 'done' ? 'open' : 'done';
+    else if (act === 'm-prio') x.prio = !x.prio;
+    else if (act === 'm-tomorrow') migrate(x.id, f.key.length === 10 ? dk(addDays(fromDk(f.key), 1)) : dk(today()));
+    else if (act === 'm-date') { const v = $('#mDate').value; if (!v) return; migrate(x.id, v); }
+    else if (act === 'm-future') { const v = $('#mMonth').value; if (!v) return; migrate(x.id, v, 'scheduled'); }
+    else if (act === 'm-edit') { const t = await askText('Modifica', x.text); if (t && t.trim()) x.text = t.trim(); }
+    else if (act === 'm-cancel') x.status = x.status === 'cancelled' ? 'open' : 'cancelled';
+    else if (act === 'm-del') { if (!(await askYes('Eliminare questa voce?'))) return; S.logs[f.key].splice(f.i, 1); }
+    save(); closeSheet(); return render();
+  }
+  if (acts && acts.dataset.ev) {
+    const ev = shownEvents[acts.dataset.ev], day = acts.dataset.day, k = acts.dataset.ev + '|' + day;
+    closeSheet();
+    if (act === 'e-task') { const t = await askText('Nuova attività', 'Preparare: ' + ev.title); if (t) addEntry(day, 'task', t); }
+    else if (act === 'e-note') { const t = await askText('Nota su ' + ev.title); if (t) addEntry(day, 'note', ev.title + ': ' + t); }
+    else if (act === 'e-cancel') { if (S.eventMarks[k] === 'cancelled') delete S.eventMarks[k]; else S.eventMarks[k] = 'cancelled'; save(); }
+    else if (act === 'e-open') { window.open(ev.link, '_blank'); }
+    closeSheet(); return render();
+  }
+});
+
+// ---------- avvio ----------
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (isDemo()) flash('Modalità demo: eventi di esempio. Collega Google Calendar da ⚙︎.', 5000);
+render();
+// tornando sull'app dopo un po', ricarica gli eventi
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); if (view !== 'settings') render(); } });
+})();
