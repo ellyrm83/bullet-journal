@@ -276,7 +276,9 @@ async function render() {
   render.sig = sig;
   const slow = setTimeout(() => { if (my === renderToken && !same) page.innerHTML = '<p class="muted">Caricamento…</p>'; }, 120);
   try {
-    const html = await (Object.assign({ day: vDay, week: vWeek, month: vMonth, future: vFuture, habits: vHabits, settings: vSettings }, API.views)[view])();
+    const fn = Object.assign({ day: vDay, week: vWeek, month: vMonth, future: vFuture, habits: vHabits, settings: vSettings }, API.views)[view];
+    if (!fn) { clearTimeout(slow); page.innerHTML = `<div class="card"><h2>Aggiornamento in corso</h2><p>Questa sezione si sta ancora scaricando. Chiudi e riapri l'app, o ricarica la pagina.</p><button class="btn" onclick="location.reload()">Ricarica</button></div>`; return; }
+    const html = await fn();
     clearTimeout(slow);
     if (my !== renderToken) return;
     page.innerHTML = html;
