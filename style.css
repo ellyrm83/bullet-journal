@@ -93,8 +93,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .habits .del{border:none;background:none;color:var(--soft);margin-left:4px}
 
 .moods{display:flex;flex-wrap:wrap;gap:4px}
-.moods button{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.moods button .e{font-size:15px}
+.moods button{width:50px;height:54px;gap:2px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.moods button .e{line-height:0}
 
 .key{display:grid;grid-template-columns:28px 1fr;gap:2px 6px;font-size:14px}
 .key b{text-align:center;font-size:18px}
@@ -133,7 +133,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .bcard.sum{display:flex;align-items:center;gap:12px}
 .sumtxt{flex:1}
 .hand{font-family:var(--hand);font-size:24px;color:#8a6f68;margin-bottom:6px;line-height:1.1}
-.barrow,.hbar{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.barrow,.hbar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:8px;font-size:13px;margin:4px 0}
 .hbar{grid-template-columns:minmax(0,1.2fr) 1fr 28px}
 .hbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar{height:8px;background:#f3ebe5;border-radius:6px;overflow:hidden}
@@ -267,7 +267,7 @@ details.off summary{cursor:pointer;padding:4px 0}
 .skint td{padding:3px 0;border-bottom:1px solid #f6efe9}
 .skint .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .bmini .bar i{background:#A8B8A5}
-.bmini .barrow{grid-template-columns:110px 1fr 34px}
+.bmini .barrow{grid-template-columns:124px 1fr 34px}
 .bform .calrow,.beauty .calrow{font-size:14px}
 
 /* ================= STAMPA / PDF ================= */
@@ -311,3 +311,61 @@ details.off summary{cursor:pointer;padding:4px 0}
   .ptab.small{font-size:7.5pt}
   .ptab.small td.pn{text-align:left;font-size:6.5pt}
 }
+
+
+/* ================= STILE BULLET JOURNAL: icone, washi tape, decorazioni ================= */
+.ic{display:inline-block;vertical-align:-3px;flex:none}
+.hi{color:var(--accent2);margin-right:4px;vertical-align:-2px}
+.brand{display:flex;align-items:center;gap:4px}
+.brand .sprig{margin:-6px 0 -10px -6px;transform:rotate(-8deg)}
+.tabs button{display:inline-flex;align-items:center;gap:5px}
+.tabs button .ic{opacity:.85}
+/* washi tape su alcune carte */
+.card,.bcard{position:relative}
+.page>.card:nth-of-type(3n+1)::before,.page .week .card:nth-child(4n+1)::before,.page .futgrid .card:nth-child(3n+1)::before,
+.beauty>.bcard:nth-of-type(4n+2)::before,.beauty>.bcard.sum::before{
+  content:"";position:absolute;top:-9px;left:50%;width:78px;height:18px;transform:translateX(-50%) rotate(-3deg);opacity:.85;
+  background:repeating-linear-gradient(45deg,#E8CFCB 0 6px,#f6e6e2 6px 12px);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.page>.card:nth-of-type(3n+2)::before,.page .futgrid .card:nth-child(3n+2)::before,.beauty>.bcard:nth-of-type(4n+3)::before{
+  content:"";position:absolute;top:-8px;right:18px;width:64px;height:17px;transform:rotate(4deg);opacity:.85;
+  background:radial-gradient(#fff 1.6px,transparent 1.8px) 0 0/8px 8px,#C9D5C6;border-radius:2px}
+.page .week .card:nth-child(4n+3)::before,.page .futgrid .card:nth-child(3n)::before,.beauty>.bcard:nth-of-type(4n)::before{
+  content:"";position:absolute;top:-8px;left:16px;width:60px;height:17px;transform:rotate(-5deg);opacity:.85;
+  background:linear-gradient(90deg,transparent 48%,#d9c7b4 48% 52%,transparent 52%) 0 0/10px 10px,linear-gradient(transparent 48%,#d9c7b4 48% 52%,transparent 52%) 0 0/10px 10px,#efe5d8;border-radius:2px}
+/* titoli con pennellata */
+.card h2,.bcard h2{display:inline-block;position:relative;padding-bottom:3px}
+.card h2::after,.bcard h2::after{content:"";position:absolute;left:0;right:-6px;bottom:-1px;height:7px;opacity:.75;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C20 2 40 6 60 3.5S90 4 99 3' fill='none' stroke='%23E8CFCB' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.mhead h2::after{right:0}
+.moodrow{display:flex;flex-wrap:wrap;gap:4px}
+.md{display:inline-flex;flex-direction:column;align-items:center;width:26px;font-size:9px;color:var(--soft)}
+.md i{width:20px;height:20px;border:1px dashed var(--line);border-radius:50%;display:block;margin:1px}
+.week .day h3{align-items:center}
+/* beauty */
+.beauty .mi{color:var(--saD);vertical-align:-3px}
+.beauty .bcard h2 .mi{margin-right:2px}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px}
+.bnav button .ic{opacity:.6}
+.bnav button.on .ic{opacity:1;color:var(--saD)}
+.quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:70px}
+.quick button .ic{color:var(--saD)}
+.quick button:first-child .ic{color:#fff}
+.th.artw{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fbf8f5,#f4ece6);overflow:hidden}
+.th.artw .art{width:40px;height:40px}
+.prow .th.artw .art{width:48px;height:48px}
+.art.faded{opacity:.75;filter:saturate(.8)}
+.icw{display:flex!important;align-items:center;justify-content:center;background:#fbf3f1!important;color:var(--saD)}
+.gimg.ph{background:radial-gradient(circle at 50% 40%,#fff,#f3e7e2)}
+.gimg.ph .art{width:120px;height:120px}
+.bcard.deco{overflow:hidden}
+.bcard.deco>.flo{position:absolute;right:10px;bottom:8px;opacity:.55}
+.bcard.sum.deco>.flo{right:auto;left:-6px;bottom:auto;top:-6px;opacity:.6;transform:rotate(-18deg)}
+.bcard.deco>.sprig{position:absolute;right:-6px;bottom:-8px;opacity:.45}
+.deco-empty{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:4px auto}
+.deco-empty .flo{margin-bottom:6px}
+.chk{display:inline-flex;align-items:center;justify-content:center}
+.tri{display:flex;align-items:center;gap:4px}
+.photo .ph{color:var(--gr)}
+.warn .ic{vertical-align:-3px}
+.bbtn .ic{vertical-align:-2px}
+@media print{.ppage .mi{width:11px;height:11px;vertical-align:-1px}}

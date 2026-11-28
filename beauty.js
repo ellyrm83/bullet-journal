@@ -6,6 +6,9 @@
 const A = window.BUJO;
 const { esc, uid, dk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek } = A;
 const $ = s => document.querySelector(s);
+const I = window.ICONS;
+const mi = (name, size = 18) => I.ic(name, size, 'mi');
+const CAM = () => `<div class="ph" id="phPrev">${I.ic('camera', 28)}</div>`;
 const pad = n => String(n).padStart(2, '0');
 const wdOf = d => (d.getDay() + 6) % 7;                 // 0 = lunedì
 const WDS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
@@ -15,7 +18,7 @@ const ALLW = [0, 1, 2, 3, 4, 5, 6];
 const MODULES = {
   viso: {
     name: 'Viso',
-    moments: [['mattina', 'Mattina', '☀︎'], ['pomeriggio', 'Pomeriggio', '◐'], ['sera', 'Sera', '☾']],
+    moments: [['mattina', 'Mattina', 'sun'], ['pomeriggio', 'Pomeriggio', 'sunset'], ['sera', 'Sera', 'moon']],
     categories: ['Detergenti', 'Tonici', 'Sieri', 'Vitamina C', 'Acidi ed esfolianti', 'Retinoidi e altri attivi', 'Creme viso', 'Contorno occhi', 'Protezione solare', 'Maschere', 'Trattamenti specifici', 'Dispositivi beauty'],
     deviceTypes: ['LED Mask', 'Microcorrente', 'EMS', 'Radiofrequenza', 'Ultrasuoni', 'Massaggiatore viso', 'Gua sha', 'Roller', 'Altro'],
     defaults: {
@@ -60,7 +63,7 @@ const save = () => A.save();
 let sub = 'oggi', subArg = null, bday = today(), calMonth = new Date(today().getFullYear(), today().getMonth(), 1), statRange = 30, prodFilter = { q: '', cat: '' };
 A.sub = () => (sub + ':' + (subArg || '') + ':' + dk(bday));
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('beauty'); }
-const SUBNAV = [['oggi', 'Oggi'], ['calendario', 'Calendario'], ['prodotti', 'Prodotti'], ['progressi', 'Progressi'], ['altro', 'Altro']];
+const SUBNAV = [['oggi', 'Oggi', 'today'], ['calendario', 'Calendario', 'calendar'], ['prodotti', 'Prodotti', 'bottle'], ['progressi', 'Progressi', 'chart'], ['altro', 'Altro', 'sparkle']];
 
 // ---------- utilità ----------
 const prodById = id => B().products.find(p => p.id === id) || B().devices.find(d => d.id === id);
@@ -93,10 +96,10 @@ function ring(pct, size = 54) {
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#A8B8A5" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
     <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${size / 4.2}" fill="#6E6E6E" font-family="Montserrat,sans-serif">${pct}%</text></svg>`;
 }
-const leaf = `<svg class="leaf" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h56" stroke="#A8B8A5" stroke-width="1"/><path d="M30 12c-6-9-14-9-18-6 5 1 10 4 18 6zm0 0c6-9 14-9 18-6-5 1-10 4-18 6z" fill="#A8B8A5" opacity=".7"/><circle cx="30" cy="12" r="2.4" fill="#E8CFCB"/></svg>`;
-function thumb(p, cls = 'th') {
+const leaf = `<div class="deco-empty">${I.sprigDeco(64)}${I.flowerDeco(30)}</div>`;
+function thumb(p, cls = 'th', label = '') {
   if (p && p.photo) return `<img class="${cls}" src="${p.photo}" alt="">`;
-  return `<span class="${cls} ph">${p ? (p.kind === 'device' ? '✧' : '💧') : '○'}</span>`;
+  return `<span class="${cls} artw">${I.artFor(p, label, 44)}</span>`;
 }
 function resizeImg(file, max = 420) {
   return new Promise((res, rej) => {
@@ -112,7 +115,7 @@ function resizeImg(file, max = 420) {
 }
 function shell(title, sub2, body, back) {
   return `<div class="beauty">
-    <div class="bnav">${SUBNAV.map(([k, l]) => `<button data-b="nav" data-s="${k}" class="${(k === sub || (k === 'altro' && ['ordine', 'dispositivi', 'pelle', 'pdf', 'regole', 'dispositivo', 'notifiche', 'trattamenti'].includes(sub)) || (k === 'prodotti' && sub === 'prodotto') || (k === 'calendario' && sub === 'giorno')) ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="bnav">${SUBNAV.map(([k, l, icn]) => `<button data-b="nav" data-s="${k}" class="${(k === sub || (k === 'altro' && ['ordine', 'dispositivi', 'pelle', 'pdf', 'regole', 'dispositivo', 'notifiche', 'trattamenti'].includes(sub)) || (k === 'prodotti' && sub === 'prodotto') || (k === 'calendario' && sub === 'giorno')) ? 'on' : ''}">${I.ic(icn, 20)}<span>${l}</span></button>`).join('')}</div>
     <div class="bhead">${back ? `<button class="bback" data-b="nav" data-s="${back}">‹</button>` : ''}<div><h1>${title}</h1>${sub2 ? `<div class="bsub">${sub2}</div>` : ''}</div></div>
     ${body}</div>`;
 }
@@ -124,23 +127,23 @@ function vOggi() {
   const tr = treatmentsOn(key);
   const g = B().guided;
   const resume = g && g.date === key ? `<div class="bnote">Routine ${MOM[g.moment][1].toLowerCase()} interrotta al passo ${g.idx + 1}. <button class="bbtn" data-b="guide" data-m="${g.moment}">Riprendi</button></div>` : '';
-  let html = `<div class="bcard sum"><div class="sumtxt"><div class="hand">${isT ? greet() : fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-    <div class="bars">${M.moments.map(([m, l, ic]) => `<div class="barrow"><span>${ic} ${l}</span><div class="bar"><i style="width:${p.per[m].tot ? p.per[m].done / p.per[m].tot * 100 : 0}%"></i></div><b>${p.per[m].done}/${p.per[m].tot}</b></div>`).join('')}</div></div>${ring(p.pct, 74)}</div>
+  let html = `<div class="bcard sum deco">${I.flowerDeco(38)}<div class="sumtxt"><div class="hand">${isT ? greet() : fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+    <div class="bars">${M.moments.map(([m, l, ic]) => `<div class="barrow"><span>${mi(ic)} ${l}</span><div class="bar"><i style="width:${p.per[m].tot ? p.per[m].done / p.per[m].tot * 100 : 0}%"></i></div><b>${p.per[m].done}/${p.per[m].tot}</b></div>`).join('')}</div></div>${ring(p.pct, 74)}</div>
     <div class="bday-nav"><button data-b="dprev">‹</button><button data-b="dtoday">${isT ? 'Oggi' : 'Torna a oggi'}</button><button data-b="dnext">›</button></div>
     ${resume}
-    ${tr.length ? `<div class="bcard gold"><h2>Trattamenti e appuntamenti</h2>${tr.map(trHTML).join('')}</div>` : ''}
+    ${tr.length ? `<div class="bcard gold"><h2>${mi('flower')} Trattamenti e appuntamenti</h2>${tr.map(trHTML).join('')}</div>` : ''}
     <div class="quick">
-      <button data-b="guide" data-m="${defaultMoment()}">▶︎ Inizia routine</button>
-      <button data-b="nav" data-s="prodotti">I miei prodotti</button>
-      <button data-b="nav" data-s="calendario">Calendario</button>
-      <button data-b="nav" data-s="progressi">Progressi</button>
-      <button data-b="nav" data-s="trattamenti">Archivio trattamenti</button>
-      <button data-b="nav" data-s="pelle">Scheda pelle</button>
+      <button data-b="guide" data-m="${defaultMoment()}">${I.ic('play', 22)}<span>Inizia routine</span></button>
+      <button data-b="nav" data-s="prodotti">${I.ic('bottle', 22)}<span>I miei prodotti</span></button>
+      <button data-b="nav" data-s="calendario">${I.ic('calendar', 22)}<span>Calendario</span></button>
+      <button data-b="nav" data-s="progressi">${I.ic('chart', 22)}<span>Progressi</span></button>
+      <button data-b="nav" data-s="trattamenti">${I.ic('flower', 22)}<span>Trattamenti</span></button>
+      <button data-b="nav" data-s="pelle">${I.ic('face', 22)}<span>Scheda pelle</span></button>
     </div>`;
   for (const [m, l, ic] of M.moments) {
     const st = stepsFor(d, m), off = V().routines[m].filter(s => !s.days.includes(wdOf(d)));
-    html += `<div class="bcard"><div class="mhead"><h2>${ic} ${l}</h2><span class="muted">${p.per[m].done}/${p.per[m].tot}</span>
-      ${st.length ? `<button class="bbtn sm" data-b="guide" data-m="${m}">Guidata ▶︎</button>` : ''}</div>
+    html += `<div class="bcard"><div class="mhead"><h2>${mi(ic)} ${l}</h2><span class="muted">${p.per[m].done}/${p.per[m].tot}</span>
+      ${st.length ? `<button class="bbtn sm" data-b="guide" data-m="${m}">${I.ic('play', 13)} Guidata</button>` : ''}</div>
       <ul class="steps">${st.map((s, i) => stepHTML(s, i, log)).join('') || '<li class="muted">Nessun passaggio previsto oggi.</li>'}</ul>
       ${off.length ? `<details class="off"><summary>${off.length} passaggi non previsti oggi</summary>${off.map(s => `<div class="offrow"><span>${esc(s.label)}${stepItem(s) ? ' · ' + esc(stepItem(s).name) : ''}</span><button data-b="addonce" data-id="${s.id}" data-m="${m}">+ oggi</button><button data-b="editstep" data-id="${s.id}" data-m="${m}">⋯</button></div>`).join('')}</details>` : ''}
       <button class="addstep" data-b="newstep" data-m="${m}">+ Aggiungi passaggio</button></div>`;
@@ -151,10 +154,10 @@ function greet() { const h = new Date().getHours(); return (h < 13 ? 'Buongiorno
 function defaultMoment() { const h = new Date().getHours(); return h < 12 ? 'mattina' : h < 18 ? 'pomeriggio' : 'sera'; }
 function stepHTML(s, i, log) {
   const it = stepItem(s), done = log.done[s.id], skip = log.skip[s.id];
-  const det = [s.qty && `${esc(s.qty)}`, s.minutes && `⏱ ${esc(s.minutes)} min`].filter(Boolean).join(' · ');
+  const det = [s.qty && `${esc(s.qty)}`, s.minutes && `${I.ic('clock', 13)} ${esc(s.minutes)} min`].filter(Boolean).join(' · ');
   return `<li class="step ${done ? 'done' : ''} ${skip ? 'skip' : ''}">
     <button class="chk" data-b="check" data-id="${s.id}" aria-label="Completa ${esc(s.label)}">${done ? '✓' : ''}</button>
-    <span class="ord">${i + 1}</span>${thumb(it)}
+    <span class="ord">${i + 1}</span>${thumb(it, 'th', s.label)}
     <div class="sinfo" data-b="editstep" data-id="${s.id}" data-m="${momentOf(s.id)}"><b>${esc(s.label)}</b>
       <div class="pname">${it ? esc(it.name) + (it.brand ? ` <span class="muted">${esc(it.brand)}</span>` : '') : '<span class="muted">tocca per scegliere il prodotto</span>'}</div>
       ${det ? `<div class="muted">${det}</div>` : ''}${s.desc ? `<div class="muted">${esc(s.desc)}</div>` : ''}${skip ? '<div class="muted">saltato</div>' : ''}</div></li>`;
@@ -203,14 +206,14 @@ function vGuida() {
   const body = `<div class="gprog">${steps.map((x, i) => `<i class="${log.done[x.id] ? 'ok' : log.skip[x.id] ? 'sk' : ''} ${i === g.idx ? 'cur' : ''}"></i>`).join('')}</div>
     <div class="bcard guide">
       <div class="gnum">Passo ${g.idx + 1} di ${steps.length}</div>
-      ${it && it.photo ? `<img class="gimg" src="${it.photo}" alt="">` : `<div class="gimg ph">${it && it.kind === 'device' ? '✧' : '💧'}</div>`}
+      ${it && it.photo ? `<img class="gimg" src="${it.photo}" alt="">` : `<div class="gimg ph">${I.artFor(it, s.label, 120)}</div>`}
       <h2>${esc(s.label)}</h2>
       <div class="gprod">${it ? esc(it.name) + (it.brand ? ' · ' + esc(it.brand) : '') : 'Nessun prodotto associato'}</div>
       ${s.qty ? `<p><b>Quantità:</b> ${esc(s.qty)}</p>` : ''}
       ${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
       ${it && it.usage ? `<p class="muted">${esc(it.usage)}</p>` : ''}
-      ${it && it.kind === 'device' && it.warnings ? `<p class="warn">⚠︎ ${esc(it.warnings)}</p>` : ''}
-      ${s.minutes ? `<button class="bbtn ghost" data-b="timer" data-min="${esc(s.minutes)}" id="timerBtn">⏱ Avvia timer ${esc(s.minutes)} min</button>` : ''}
+      ${it && it.kind === 'device' && it.warnings ? `<p class="warn">${I.ic('warn', 15)} ${esc(it.warnings)}</p>` : ''}
+      ${s.minutes ? `<button class="bbtn ghost" data-b="timer" data-min="${esc(s.minutes)}" id="timerBtn">${I.ic('clock', 16)} Avvia timer ${esc(s.minutes)} min</button>` : ''}
       ${log.done[s.id] ? '<p class="okmsg">✓ Fatto</p>' : ''}
     </div>
     <div class="gbtns"><button class="bbtn ghost" data-b="gback" ${g.idx === 0 ? 'disabled' : ''}>‹ Indietro</button>
@@ -235,7 +238,7 @@ function runTimer(btn, min) {
   let left = Math.round(min * 60);
   const tick = () => {
     const b = document.getElementById('timerBtn'); if (!b) return clearInterval(timerInt);
-    b.textContent = left > 0 ? `⏱ ${Math.floor(left / 60)}:${pad(left % 60)}` : '✓ Tempo finito';
+    b.innerHTML = left > 0 ? `${I.ic('clock', 16)} ${Math.floor(left / 60)}:${pad(left % 60)}` : '✓ Tempo finito';
     if (left <= 0) { clearInterval(timerInt); try { navigator.vibrate && navigator.vibrate(300); } catch {} }
     left--;
   };
@@ -263,17 +266,17 @@ function vCalendario() {
   const body = `<div class="bday-nav"><button data-b="mprev">‹</button><button data-b="mtoday">${fmt(s, { month: 'long', year: 'numeric' })}</button><button data-b="mnext">›</button></div>
     <div class="bcard"><div class="cal">${cells}</div>
     <div class="legend"><span><i class="c-ok"></i>Completata</span><span><i class="c-part"></i>Parziale</span><span><i class="c-none"></i>Non eseguita</span><span><i class="tdot"></i>Trattamento</span></div></div>
-    <div class="bcard"><div class="mhead"><h2>In programma</h2><button class="bbtn sm" data-b="newtr">+ Programma</button></div>
+    <div class="bcard"><div class="mhead"><h2>${mi('flower')} In programma</h2><button class="bbtn sm" data-b="newtr">+ Programma</button></div>
     ${upcoming.length ? upcoming.map(t => `<div class="tr"><div data-b="tredit" data-id="${t.id}" style="flex:1"><b>${fmt(fromDk(t.date), { day: 'numeric', month: 'short' })}${t.time ? ' · ' + esc(t.time) : ''} — ${esc(t.title)}</b><div class="muted">${t.type === 'appuntamento' ? 'Appuntamento estetico' : 'Trattamento'}</div></div></div>`).join('') : '<p class="muted">Nessun trattamento programmato.</p>'}</div>`;
   return shell('Calendario beauty', '', body);
 }
 function vGiorno() {
   const d = fromDk(subArg), key = subArg, log = V().log[key] || { done: {}, skip: {} }, p = dayProgress(d), sk = V().skin[key];
   const done = Object.values(log.done);
-  const body = `<div class="bcard sum"><div class="sumtxt"><div class="bars">${M.moments.map(([m, l, ic]) => `<div class="barrow"><span>${ic} ${l}</span><div class="bar"><i style="width:${p.per[m].tot ? p.per[m].done / p.per[m].tot * 100 : 0}%"></i></div><b>${p.per[m].done}/${p.per[m].tot}</b></div>`).join('')}</div></div>${ring(p.pct, 64)}</div>
+  const body = `<div class="bcard sum"><div class="sumtxt"><div class="bars">${M.moments.map(([m, l, ic]) => `<div class="barrow"><span>${mi(ic)} ${l}</span><div class="bar"><i style="width:${p.per[m].tot ? p.per[m].done / p.per[m].tot * 100 : 0}%"></i></div><b>${p.per[m].done}/${p.per[m].tot}</b></div>`).join('')}</div></div>${ring(p.pct, 64)}</div>
     <div class="row"><button class="bbtn" data-b="gotoday" data-day="${key}">Apri la checklist del giorno</button><button class="bbtn ghost" data-b="newtr" data-day="${key}">+ Trattamento</button></div>
     <div class="bcard gold"><h2>Trattamenti e appuntamenti</h2>${treatmentsOn(key).map(trHTML).join('') || '<p class="muted">Nessuno.</p>'}</div>
-    <div class="bcard"><h2>Storico: prodotti usati</h2>${done.length ? `<ul class="hist">${done.map(x => `<li>${MOM[x.moment] ? MOM[x.moment][2] : ''} <b>${esc(x.label)}</b>${x.product ? ' — ' + esc(x.product) : ''}</li>`).join('')}</ul>` : '<p class="muted">Nessun passaggio registrato.</p>'}</div>
+    <div class="bcard"><h2>Storico: prodotti usati</h2>${done.length ? `<ul class="hist">${done.map(x => `<li>${MOM[x.moment] ? mi(MOM[x.moment][2], 15) : ''} <b>${esc(x.label)}</b>${x.product ? ' — ' + esc(x.product) : ''}</li>`).join('')}</ul>` : '<p class="muted">Nessun passaggio registrato.</p>'}</div>
     <div class="bcard"><h2>Pelle</h2>${sk ? `<p>${M.skin.filter(([k]) => sk.p && sk.p[k]).map(([k, l]) => `${l}: <b>${sk.p[k]}</b>`).join(' · ')}</p>${sk.notes ? `<p>${esc(sk.notes)}</p>` : ''}` : '<p class="muted">Nessuna osservazione.</p>'}
     <button class="bbtn ghost" data-b="skinday" data-day="${key}">Compila scheda pelle</button></div>`;
   return shell(fmt(d, { weekday: 'long', day: 'numeric' }), fmt(d, { month: 'long', year: 'numeric' }), body, 'calendario');
@@ -330,7 +333,7 @@ function vProdotto() {
   const r = !isNew ? (B().reviews[p.id] || []) : [];
   const last = r[r.length - 1];
   const body = `<form id="prodF" class="bform bcard" data-id="${isNew ? '' : p.id}">
-    <div class="photo">${p.photo ? `<img src="${p.photo}" alt="" id="phPrev">` : '<div class="ph" id="phPrev">📷</div>'}
+    <div class="photo">${p.photo ? `<img src="${p.photo}" alt="" id="phPrev">` : CAM()}
       <label class="bbtn ghost">Foto<input type="file" accept="image/*" data-b="photo" hidden></label><input type="hidden" name="photo" value="${p.photo || ''}"></div>
     ${f.slice(0, 4).join('')}
     <div class="lbl">Momento di applicazione (associa alle routine)</div>
@@ -402,7 +405,7 @@ function vDispositivo() {
   if (!d) { sub = 'dispositivi'; return vDispositivi(); }
   const hist = (d.history || []).slice(-12).reverse();
   const body = `<form id="devF" class="bform bcard" data-id="${isNew ? '' : d.id}">
-    <div class="photo">${d.photo ? `<img src="${d.photo}" alt="" id="phPrev">` : '<div class="ph" id="phPrev">📷</div>'}
+    <div class="photo">${d.photo ? `<img src="${d.photo}" alt="" id="phPrev">` : CAM()}
       <label class="bbtn ghost">Foto<input type="file" accept="image/*" data-b="photo" hidden></label><input type="hidden" name="photo" value="${d.photo || ''}"></div>
     <label>Nome<input name="name" value="${esc(d.name || '')}" required></label>
     <div class="two"><label>Marca<input name="brand" value="${esc(d.brand || '')}"></label><label>Tipo<select name="type">${M.deviceTypes.map(t => `<option ${t === d.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -453,9 +456,9 @@ function vOrdine() {
   const body = M.moments.map(([m, l, ic]) => {
     const st = V().routines[m], act = st.filter(s => s.days.length);
     const hits = ruleHits(m);
-    return `<div class="bcard"><h2>${ic} ${l}</h2>
+    return `<div class="bcard"><h2>${mi(ic)} ${l}</h2>
       <p class="chain">${act.map(s => esc(stepItem(s) ? stepItem(s).name : s.label)).join(' <span>→</span> ') || '—'}</p>
-      ${hits.map(h => `<div class="warn">⚠︎ ${esc(h.r.msg || 'Attenzione')}: ${esc(h.a.map(x => x.name).join(', '))} + ${esc(h.b.map(x => x.name).join(', '))}</div>`).join('')}
+      ${hits.map(h => `<div class="warn">${I.ic('warn', 15)} ${esc(h.r.msg || 'Attenzione')}: ${esc(h.a.map(x => x.name).join(', '))} + ${esc(h.b.map(x => x.name).join(', '))}</div>`).join('')}
       <ul class="ordlist">${st.map((s, i) => `<li class="${s.days.length ? '' : 'offl'}"><span class="ord">${i + 1}</span><span class="otxt">${esc(s.label)}${stepItem(s) ? ' · ' + esc(stepItem(s).name) : ''}${s.days.length ? (s.days.length < 7 ? ` <span class="muted">(${s.days.map(x => WDS[x]).join(' ')})</span>` : '') : ' <span class="muted">(disattivato)</span>'}</span>
         <button data-b="up" data-m="${m}" data-i="${i}" ${i === 0 ? 'disabled' : ''}>↑</button><button data-b="down" data-m="${m}" data-i="${i}" ${i === st.length - 1 ? 'disabled' : ''}>↓</button><button data-b="editstep" data-id="${s.id}" data-m="${m}">⋯</button></li>`).join('')}</ul>
       <button class="addstep" data-b="newstep" data-m="${m}">+ Aggiungi passaggio</button></div>`;
@@ -482,7 +485,7 @@ function vPelle() {
     <label>Note libere<textarea name="notes" rows="2">${esc(rec.notes || '')}</textarea></label>
     <label>Eventuali reazioni<input name="reactions" value="${esc(rec.reactions || '')}"></label>
     <div class="lbl">Prodotti usati oggi</div><p class="muted">${used.length ? esc([...new Set(used)].join(', ')) : 'Si compilano spuntando la routine.'}</p>
-    <div class="photo">${rec.photo ? `<img src="${rec.photo}" alt="" id="phPrev">` : '<div class="ph" id="phPrev">📷</div>'}
+    <div class="photo">${rec.photo ? `<img src="${rec.photo}" alt="" id="phPrev">` : CAM()}
       <label class="bbtn ghost">Foto facoltativa<input type="file" accept="image/*" data-b="photo" data-consent="1" hidden></label><input type="hidden" name="photo" value="${rec.photo || ''}">
       ${rec.photo ? '<button type="button" class="bbtn ghost" data-b="rmphoto">Rimuovi</button>' : ''}</div>
     <button class="bbtn" type="submit">Salva scheda</button></form>
@@ -519,11 +522,11 @@ function vProgressi() {
     <div class="kpis"><div class="bcard kpi">${ring(costanza, 70)}<span>Costanza</span></div>
       <div class="bcard kpi"><b>${full}</b><span>giorni con routine completa</span></div>
       <div class="bcard kpi"><b>${any}</b><span>giorni con almeno un passaggio</span></div></div>
-    <div class="bcard"><h2>Prodotti più usati</h2>${top.length ? top.map(([p, c]) => `<div class="hbar"><span>${esc(p.name)}</span><div class="bar"><i style="width:${c / maxUse * 100}%"></i></div><b>${c}</b></div>`).join('') : '<p class="muted">Spunta le routine per vedere i dati.</p>'}</div>
-    <div class="bcard"><h2>Meglio valutati</h2>${ranked.length ? `<ol class="rank">${ranked.map(([p, r]) => `<li data-b="openprod" data-id="${p.id}">${esc(p.name)} <span class="stars">${stars(reviewScore(r))}</span> <span class="muted">${reviewScore(r).toFixed(1)}</span></li>`).join('')}</ol>` : '<p class="muted">Valuta i prodotti dalla loro scheda.</p>'}</div>
-    <div class="bcard"><h2>Preferiti</h2>${favs.length ? favs.map(p => `<span class="tag" data-b="openprod" data-id="${p.id}">♥ ${esc(p.name)}</span>`).join(' ') : '<p class="muted">Nessun preferito.</p>'}</div>
-    <div class="bcard"><h2>Evoluzione della pelle</h2><table class="skint">${M.skin.map(([k, l]) => `<tr><td>${l}</td><td>${spark(series[k])}</td><td class="num">${avg(series[k])}</td></tr>`).join('')}</table></div>
-    <div class="bcard"><h2>Storico trattamenti</h2>${trs.length ? `<ul class="hist">${trs.map(t => `<li>${fmt(fromDk(t.date), { day: 'numeric', month: 'short' })} — ${esc(t.title)} ${t.done ? '✓' : ''}</li>`).join('')}</ul>` : '<p class="muted">Nessun trattamento nel periodo.</p>'}</div>`;
+    <div class="bcard"><h2>${mi('bottle')} Prodotti più usati</h2>${top.length ? top.map(([p, c]) => `<div class="hbar"><span>${esc(p.name)}</span><div class="bar"><i style="width:${c / maxUse * 100}%"></i></div><b>${c}</b></div>`).join('') : '<p class="muted">Spunta le routine per vedere i dati.</p>'}</div>
+    <div class="bcard"><h2>${mi('star')} Meglio valutati</h2>${ranked.length ? `<ol class="rank">${ranked.map(([p, r]) => `<li data-b="openprod" data-id="${p.id}">${esc(p.name)} <span class="stars">${stars(reviewScore(r))}</span> <span class="muted">${reviewScore(r).toFixed(1)}</span></li>`).join('')}</ol>` : '<p class="muted">Valuta i prodotti dalla loro scheda.</p>'}</div>
+    <div class="bcard"><h2>${mi('heart')} Preferiti</h2>${favs.length ? favs.map(p => `<span class="tag" data-b="openprod" data-id="${p.id}">♥ ${esc(p.name)}</span>`).join(' ') : '<p class="muted">Nessun preferito.</p>'}</div>
+    <div class="bcard"><h2>${mi('face')} Evoluzione della pelle</h2><table class="skint">${M.skin.map(([k, l]) => `<tr><td>${l}</td><td>${spark(series[k])}</td><td class="num">${avg(series[k])}</td></tr>`).join('')}</table></div>
+    <div class="bcard"><h2>${mi('book')} Storico trattamenti</h2>${trs.length ? `<ul class="hist">${trs.map(t => `<li>${fmt(fromDk(t.date), { day: 'numeric', month: 'short' })} — ${esc(t.title)} ${t.done ? '✓' : ''}</li>`).join('')}</ul>` : '<p class="muted">Nessun trattamento nel periodo.</p>'}</div>`;
   return shell('Progressi', '', body);
 }
 
@@ -531,12 +534,12 @@ function vProgressi() {
 function vAltro() {
   const items = [['ordine', 'Ordine di applicazione', 'Sequenza dei prodotti e avvisi'], ['dispositivi', 'Dispositivi beauty', 'LED, microcorrente, gua sha…'], ['pelle', 'Scheda pelle', 'Osservazioni giornaliere e foto'],
     ['trattamenti', 'Archivio trattamenti', 'Trattamenti e appuntamenti'], ['pdf', 'Esporta PDF / Planner', 'A5 per agenda a 6 fori, o A4'], ['regole', 'Regole di compatibilità', 'Avvisi personalizzati'], ['notifiche', 'Promemoria', 'Cosa ricordare']];
-  const body = `<div class="plist">${items.map(([k, t, d]) => `<button class="prow" data-b="nav" data-s="${k}"><span class="th ph">${leafIcon(k)}</span><div><b>${t}</b><div class="muted">${d}</div></div></button>`).join('')}</div>
-    <div class="bcard"><h2>Dati e privacy</h2><p class="muted">Prodotti, routine, schede e foto restano solo su questo dispositivo: nessuna condivisione automatica. Il backup completo si scarica da ⚙︎ Impostazioni del journal.</p>
+  const body = `<div class="plist">${items.map(([k, t, d]) => `<button class="prow" data-b="nav" data-s="${k}"><span class="th icw">${I.ic(leafIcon(k), 24)}</span><div><b>${t}</b><div class="muted">${d}</div></div></button>`).join('')}</div>
+    <div class="bcard deco">${I.sprigDeco(60)}<h2>Dati e privacy</h2><p class="muted">Prodotti, routine, schede e foto restano solo su questo dispositivo: nessuna condivisione automatica. Il backup completo si scarica da ⚙︎ Impostazioni del journal.</p>
     <button class="bbtn danger" data-b="wipe">Elimina tutti i dati beauty</button></div>`;
   return shell('Altro', '', body);
 }
-const leafIcon = k => ({ ordine: '⇣', dispositivi: '✧', pelle: '◌', trattamenti: '❀', pdf: '⎙', regole: '⚠︎', notifiche: '◔' }[k] || '•');
+const leafIcon = k => ({ ordine: 'order', dispositivi: 'wand', pelle: 'face', trattamenti: 'flower', pdf: 'printer', regole: 'warn', notifiche: 'bell' }[k] || 'sparkle');
 function vTrattamenti() {
   const all = B().treatments.slice().sort((a, b) => b.date.localeCompare(a.date));
   const body = `<div class="row"><button class="bbtn" data-b="newtr">+ Nuovo</button></div>
@@ -554,7 +557,7 @@ function reminders() {
   if (n.mattina !== false && h < 12 && !dayProgress(today()).per.mattina.done && stepsFor(today(), 'mattina').length) out.push('☀︎ È ora della routine mattutina');
   if (n.spf !== false && h >= 11 && h < 17 && stepsFor(today(), 'pomeriggio').some(s => /protezione/i.test(s.label) && !dayLog(key).done[s.id])) out.push('Ricordati la protezione solare');
   if (n.maschera !== false && stepsFor(today(), 'sera').some(s => /maschera/i.test(s.label))) out.push('Stasera è programmata una maschera');
-  if (n.trattamento !== false) treatmentsOn(key).filter(t => !t.done).forEach(t => out.push(`❀ Oggi: ${t.title}${t.time ? ' alle ' + t.time : ''}`));
+  if (n.trattamento !== false) treatmentsOn(key).filter(t => !t.done).forEach(t => out.push(`Oggi: ${t.title}${t.time ? ' alle ' + t.time : ''}`));
   if (n.finisce !== false) B().products.filter(p => p.qty !== '' && +p.qty <= 20).forEach(p => out.push(`${p.name} sta per terminare`));
   if (n.scade !== false) B().products.forEach(p => { const e = expiryInfo(p); if (e && e.days <= 15) out.push(`${p.name} ${e.days < 0 ? 'è scaduto' : 'scade tra ' + e.days + ' giorni'}`); });
   return out;
@@ -589,8 +592,8 @@ function buildPrint(o) {
       pages.push(pageW(est ? 'La mia routine' : 'Routine viso', days.length === 1 ? fmt(days[0], { weekday: 'long', day: 'numeric', month: 'long' }) : `${fmt(days[0], { day: 'numeric', month: 'short' })} – ${fmt(days[days.length - 1], { day: 'numeric', month: 'short', year: 'numeric' })}`,
         days.map(d => `<div class="pday ${est ? 'est' : ''}">${days.length > 1 ? `<h2>${fmt(d, { weekday: 'long', day: 'numeric' })}</h2>` : ''}${M.moments.map(([m, l, ic]) => {
           const st = stepsFor(d, m); if (!st.length) return '';
-          return `<div class="pmom"><h3>${ic} ${l}</h3><ul>${st.map(s => `<li><span class="box"></span>${esc(s.label)}${stepItem(s) ? ` — <i>${esc(stepItem(s).name)}</i>` : ''}${s.qty ? ` <small>(${esc(s.qty)})</small>` : ''}</li>`).join('')}</ul></div>`;
-        }).join('')}${treatmentsOn(dk(d)).map(t => `<div class="ptr">❀ ${esc(t.title)}${t.time ? ' · ' + esc(t.time) : ''}</div>`).join('')}
+          return `<div class="pmom"><h3>${mi(ic)} ${l}</h3><ul>${st.map(s => `<li><span class="box"></span>${esc(s.label)}${stepItem(s) ? ` — <i>${esc(stepItem(s).name)}</i>` : ''}${s.qty ? ` <small>(${esc(s.qty)})</small>` : ''}</li>`).join('')}</ul></div>`;
+        }).join('')}${treatmentsOn(dk(d)).map(t => `<div class="ptr">${mi('flower', 12)} ${esc(t.title)}${t.time ? ' · ' + esc(t.time) : ''}</div>`).join('')}
         ${est ? `${L}<div class="pnotes"><h3>Come sta la mia pelle</h3><div class="dots"></div></div><div class="pmood">Idratazione ○○○○○ &nbsp; Luminosità ○○○○○ &nbsp; Comfort ○○○○○</div>` : '<div class="pline">Note: ____________________________</div>'}</div>`).join('')));
     }
   } else if (o.kind === 'prodotti') {
@@ -602,10 +605,10 @@ function buildPrint(o) {
   } else if (o.kind === 'calendario') {
     const s = new Date(from.getFullYear(), from.getMonth(), 1), first = (s.getDay() + 6) % 7, n = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
     let c = WDS.map(w => `<div class="pwd">${w}</div>`).join(''); for (let i = 0; i < first; i++) c += '<div></div>';
-    for (let i = 1; i <= n; i++) { const key = dk(new Date(s.getFullYear(), s.getMonth(), i)); c += `<div class="pcell"><b>${i}</b>${treatmentsOn(key).map(t => `<small>❀ ${esc(t.title)}</small>`).join('')}<span class="mini">☀︎○ ☾○</span></div>`; }
+    for (let i = 1; i <= n; i++) { const key = dk(new Date(s.getFullYear(), s.getMonth(), i)); c += `<div class="pcell"><b>${i}</b>${treatmentsOn(key).map(t => `<small>✿ ${esc(t.title)}</small>`).join('')}<span class="mini">☀︎○ ☾○</span></div>`; }
     pages.push(pageW(fmt(s, { month: 'long' }), String(s.getFullYear()), `<div class="pcal">${c}</div><div class="pline">Obiettivi del mese: ____________________________</div>`));
   } else if (o.kind === 'routine') {
-    pages.push(pageW('Routine settimanale', 'Ordine di applicazione', M.moments.map(([m, l, ic]) => `<div class="pmom"><h3>${ic} ${l}</h3><table class="ptab"><tr><th>#</th><th>Passaggio</th>${WDS.map(w => `<th>${w[0]}</th>`).join('')}</tr>
+    pages.push(pageW('Routine settimanale', 'Ordine di applicazione', M.moments.map(([m, l, ic]) => `<div class="pmom"><h3>${mi(ic)} ${l}</h3><table class="ptab"><tr><th>#</th><th>Passaggio</th>${WDS.map(w => `<th>${w[0]}</th>`).join('')}</tr>
       ${V().routines[m].filter(s => s.days.length).map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.label)}${stepItem(s) ? `<br><small>${esc(stepItem(s).name)}</small>` : ''}</td>${ALLW.map(d => `<td>${s.days.includes(d) ? '<span class="box"></span>' : ''}</td>`).join('')}</tr>`).join('')}</table></div>`).join('')));
   } else if (o.kind === 'diario') {
     const s = new Date(from.getFullYear(), from.getMonth(), 1), n = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
@@ -633,11 +636,11 @@ A.views.beauty = () => {
     ordine: vOrdine, regole: vRegole, pelle: vPelle, progressi: vProgressi, altro: vAltro, trattamenti: vTrattamenti, notifiche: vNotifiche, pdf: vPdf }[sub] || vOggi)();
 };
 A.dayExtras.push(key => {
-  B(); const d = fromDk(key), p = dayProgress(d), tr = treatmentsOn(key), rem = sameDay(d, today()) ? reminders().filter(r => !r.startsWith('❀')) : [];
+  B(); const d = fromDk(key), p = dayProgress(d), tr = treatmentsOn(key), rem = sameDay(d, today()) ? reminders().filter(r => !r.startsWith('Oggi: ')) : [];
   if (!p.tot && !tr.length) return '';
-  return `<div class="card bmini"><h2>Beauty · viso</h2>
-    ${M.moments.map(([m, l, ic]) => p.per[m].tot ? `<div class="barrow"><span>${ic} ${l}</span><div class="bar"><i style="width:${p.per[m].done / p.per[m].tot * 100}%"></i></div><b>${p.per[m].done}/${p.per[m].tot}</b></div>` : '').join('')}
-    ${tr.map(t => `<div class="muted">❀ ${esc(t.title)}${t.time ? ' · ' + esc(t.time) : ''}</div>`).join('')}
+  return `<div class="card bmini"><h2>${I.ic('drop', 20, 'hi')} Beauty · viso</h2>
+    ${M.moments.map(([m, l, ic]) => p.per[m].tot ? `<div class="barrow"><span>${mi(ic)} ${l}</span><div class="bar"><i style="width:${p.per[m].done / p.per[m].tot * 100}%"></i></div><b>${p.per[m].done}/${p.per[m].tot}</b></div>` : '').join('')}
+    ${tr.map(t => `<div class="muted tri">${mi('flower', 14)} ${esc(t.title)}${t.time ? ' · ' + esc(t.time) : ''}</div>`).join('')}
     ${rem.slice(0, 3).map(r => `<div class="bnote small">${esc(r)}</div>`).join('')}
     <button class="btn" data-b="fromjournal" data-day="${key}" style="margin-top:8px">Apri routine</button></div>`;
 });
@@ -709,7 +712,7 @@ document.addEventListener('click', async e => {
       subArg = b === 'stoday' ? dk(today()) : dk(addDays(cur, b === 'sprev' ? -1 : 1)); return R();
     }
     case 'skinday': return go('pelle', ds.day);
-    case 'rmphoto': { const f = el.closest('form'); f.photo.value = ''; $('#phPrev').outerHTML = '<div class="ph" id="phPrev">📷</div>'; el.remove(); return; }
+    case 'rmphoto': { const f = el.closest('form'); f.photo.value = ''; $('#phPrev').outerHTML = CAM(); el.remove(); return; }
     case 'range': statRange = +ds.v; return R();
     case 'wipe': {
       if (!(await A.askYes('Eliminare TUTTI i dati beauty (prodotti, routine, foto, schede)?'))) return;

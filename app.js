@@ -251,6 +251,14 @@ function addBar(key, placeholder) {
 let shownEvents = {};
 
 // ---------- viste ----------
+const hi = n => window.ICONS.ic(n, 20, 'hi');
+// icone nelle schede in alto
+document.querySelectorAll('#tabs button').forEach(b => {
+  const n = { day: 'today', week: 'week', month: 'calendar', future: 'future', beauty: 'drop', habits: 'habit', settings: 'gear' }[b.dataset.view];
+  b.innerHTML = window.ICONS.ic(n, 17) + (b.dataset.view === 'settings' ? '' : `<span>${b.textContent}</span>`);
+  if (b.dataset.view === 'settings') b.setAttribute('aria-label', 'Impostazioni');
+});
+document.querySelector('.brand').insertAdjacentHTML('afterbegin', window.ICONS.sprigDeco(34));
 async function render() {
   const my = ++renderToken;
   const sig = view + '|' + dk(cursor) + '|' + (API.sub ? API.sub() : ''), same = sig === render.sig, y = window.scrollY;
@@ -294,17 +302,17 @@ async function vDay() {
   }
   const isToday = sameDay(d, today());
   return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + banner +
-    `<div class="card"><h2>Dall'agenda</h2>${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
-     <div class="card"><h2>Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p>'}
+    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
+     <div class="card"><h2>${hi('journal')} Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p>'}
      ${addBar(key, 'Scrivi una voce…')}</div>
      ${API.dayExtras.map(f => f(key)).join('')}
      ${moodPicker(key)}`;
 }
 
-const MOODS = [['😞', 'giù'], ['😕', 'così'], ['😐', 'ok'], ['🙂', 'bene'], ['😄', 'top']];
+const MOODS = [['giù'], ['così'], ['ok'], ['bene'], ['top']].map((m, i) => [window.ICONS.mood(i + 1, 30), m[0]]);
 function moodPicker(key) {
   const v = S.mood[key];
-  return `<div class="card"><h2>Umore</h2><div class="moods">${MOODS.map((m, i) =>
+  return `<div class="card"><h2>${hi('face')} Umore</h2><div class="moods">${MOODS.map((m, i) =>
     `<button data-act="mood" data-v="${i + 1}" data-day="${key}" style="${v === i + 1 ? 'background:#efe4d0;border-color:#c9b48d' : ''}"><span class="e">${m[0]}</span>${m[1]}</button>`).join('')}</div></div>`;
 }
 
@@ -337,8 +345,8 @@ async function vMonth() {
   const done = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task' && x.status === 'done').length, 0);
   const tot = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task').length, 0);
   return head(fmt(s, { month: 'long' }), String(s.getFullYear())) +
-    `<div class="card"><h2>Calendario del mese</h2><ul class="mlog">${rows}</ul></div>
-     <div class="card"><h2>Attività del mese</h2>${mt.length ? `<ul class="entries">${mt.map(entryHTML).join('')}</ul>` : '<p class="muted">Obiettivi e cose da fare entro il mese.</p>'}${addBar(mkey, 'Da fare questo mese…')}
+    `<div class="card"><h2>${hi('calendar')} Calendario del mese</h2><ul class="mlog">${rows}</ul></div>
+     <div class="card"><h2>${hi('pen')} Attività del mese</h2>${mt.length ? `<ul class="entries">${mt.map(entryHTML).join('')}</ul>` : '<p class="muted">Obiettivi e cose da fare entro il mese.</p>'}${addBar(mkey, 'Da fare questo mese…')}
      ${tot ? `<p class="muted">Attività giornaliere completate: ${done} su ${tot}</p>` : ''}</div>`;
 }
 
@@ -381,12 +389,12 @@ async function vHabits() {
   let moods = '';
   for (let i = 1; i <= n; i++) {
     const v = S.mood[dk(new Date(s.getFullYear(), s.getMonth(), i))];
-    moods += `<span title="${i}" style="display:inline-block;width:20px;text-align:center">${v ? MOODS[v - 1][0] : '·'}</span>`;
+    moods += `<span class="md" title="${i}">${v ? window.ICONS.mood(v, 22) : '<i></i>'}<small>${i}</small></span>`;
   }
   return head('Abitudini', fmt(s, { month: 'long', year: 'numeric' })) +
     `<div class="card"><div class="habits" id="habitsScroll">${S.habits.length ? t : '<p class="muted">Aggiungi le abitudini da seguire (acqua, passi, lettura…).</p>'}</div>
       <form class="add" data-habit="1"><input name="text" placeholder="Nuova abitudine…" autocomplete="off"><button type="submit">+</button></form></div>
-     <div class="card"><h2>Umore del mese</h2><div style="font-size:15px;line-height:1.8">${moods}</div></div>`;
+     <div class="card"><h2>${hi('face')} Umore del mese</h2><div class="moodrow">${moods}</div></div>`;
 }
 
 async function vSettings() {
