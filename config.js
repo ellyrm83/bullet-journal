@@ -2,5 +2,5 @@
 // Se resta vuoto, l'app parte in modalità demo con eventi di esempio,
 // e puoi comunque inserirlo dalle Impostazioni (⚙︎) dell'app.
 window.BUJO_CONFIG = {
-  googleClientId: ""
+  googleClientId: "936588622397-qn083li2oocfrqbpgomq697b0o9ka5et.apps.googleusercontent.com"
 };
