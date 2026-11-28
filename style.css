@@ -369,3 +369,52 @@ details.off summary{cursor:pointer;padding:4px 0}
 .warn .ic{vertical-align:-3px}
 .bbtn .ic{vertical-align:-2px}
 @media print{.ppage .mi{width:11px;height:11px;vertical-align:-1px}}
+
+/* ================= PER TE ================= */
+.carecard{background:linear-gradient(170deg,#fff8f5,#fffdf9);border-color:#ecd3cc;overflow:hidden}
+.carecard>.flo{position:absolute;right:8px;top:8px;opacity:.7}
+.carecard>.sprig{position:absolute;right:-8px;bottom:-10px;opacity:.35}
+.carecard p{margin:6px 0;line-height:1.45;font-size:15px;position:relative}
+.carecard.big p{font-size:16px}
+.carecard .hand{font-family:var(--hand);font-size:30px;color:#a0675a;line-height:1}
+.cfrom{font-family:var(--hand);font-size:22px;color:#a0675a;display:flex;align-items:center;gap:5px}
+.cfrom .ic{color:#d48c7e}
+.sign{font-family:var(--hand);font-size:20px;color:#a0675a;text-align:right;margin-top:6px}
+.clink{border:none;background:none;color:#a0675a;font-weight:700;padding:4px 0;font-size:14px}
+.ci{color:#c27a6b;margin-right:3px;vertical-align:-3px}
+.care .card h2 .ci{vertical-align:-2px}
+.cnav{display:flex;gap:2px;margin:2px 0 10px}
+.cnav button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--soft);padding:6px 2px;border-bottom:2px solid transparent}
+.cnav button.on{color:var(--ink);border-bottom-color:#E8CFCB}
+.cnav button.on .ic{color:#c27a6b}
+.chead{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.chead h1{font-family:var(--hand);font-size:36px;margin:0;line-height:1}
+.cback{border:1px solid var(--line);background:var(--card);border-radius:50%;width:36px;height:36px;font-size:20px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.gest{list-style:none;margin:6px 0 0;padding:0}
+.gest li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:15px}
+.gest li:last-child{border-bottom:none}
+.gest button{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #E8CFCB;background:#fff;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.gest li.on button{background:#d99a8d;border-color:#d99a8d}
+.gest li.on span{color:var(--soft)}
+.cedit{margin-top:8px;font-size:13px;color:var(--soft)}
+.cedit textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:15px;margin:6px 0}
+.vrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:none;border-bottom:1px dotted var(--line);background:none;padding:9px 0;font-family:inherit;color:var(--ink)}
+.vrow:last-child{border-bottom:none}
+.vdate{flex:none;width:46px;height:50px;border-radius:12px;background:#fbeee9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#a0675a;text-transform:uppercase}
+.vdate b{font-size:20px;line-height:1;font-family:var(--hand)}
+.vrow.soon .vdate{background:#d99a8d;color:#fff}
+.vtxt{display:flex;flex-direction:column;font-size:15px}
+.cform label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:8px 0}
+.cform input:not([type=checkbox]),.cform select,.cform textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.cform .chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink)}
+.cform .chk input{width:20px;height:20px}
+.jar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jar .note{position:relative;padding:12px 12px 14px;border-radius:4px;font-family:var(--hand);font-size:20px;line-height:1.15;box-shadow:0 2px 6px rgba(0,0,0,.07);transform:rotate(-1.2deg)}
+.jar .note:nth-child(even){transform:rotate(1.4deg)}
+.jar .note small{display:block;font-family:var(--sans);font-size:10.5px;color:var(--soft);margin-bottom:4px}
+.jar .n0{background:#fbe7e3}.jar .n1{background:#e8efe6}.jar .n2{background:#f6efd8}.jar .n3{background:#ece6f2}
+.jar .note button{position:absolute;top:2px;right:4px;border:none;background:none;color:var(--soft);font-size:16px}
+
+.connect{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3f6f2;border:1px dashed #c9d5c6;border-radius:12px;padding:8px 10px;margin:4px 0 6px;font-size:14px}

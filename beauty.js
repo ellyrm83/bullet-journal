@@ -554,7 +554,7 @@ function vNotifiche() {
 }
 function reminders() {
   const n = B().notify, out = [], key = dk(today()), h = new Date().getHours();
-  if (n.mattina !== false && h < 12 && !dayProgress(today()).per.mattina.done && stepsFor(today(), 'mattina').length) out.push('☀︎ È ora della routine mattutina');
+  if (n.mattina !== false && h >= 5 && h < 12 && !dayProgress(today()).per.mattina.done && stepsFor(today(), 'mattina').length) out.push('☀︎ È ora della routine mattutina');
   if (n.spf !== false && h >= 11 && h < 17 && stepsFor(today(), 'pomeriggio').some(s => /protezione/i.test(s.label) && !dayLog(key).done[s.id])) out.push('Ricordati la protezione solare');
   if (n.maschera !== false && stepsFor(today(), 'sera').some(s => /maschera/i.test(s.label))) out.push('Stasera è programmata una maschera');
   if (n.trattamento !== false) treatmentsOn(key).filter(t => !t.done).forEach(t => out.push(`Oggi: ${t.title}${t.time ? ' alle ' + t.time : ''}`));

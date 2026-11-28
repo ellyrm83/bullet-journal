@@ -82,9 +82,9 @@ async function signIn(interactive) {
   return new Promise(res => {
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: clientId(),
-      scope: 'https://www.googleapis.com/auth/calendar.readonly',
+      scope: 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events',
       callback: r => {
-        if (r.error) { flash('Accesso a Google non riuscito: ' + r.error); return res(false); }
+        if (r.error) { if (interactive) flash('Accesso a Google non riuscito: ' + r.error); return res(false); }
         token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 60) * 1000;
         sessionStorage.setItem('bujo.tok', JSON.stringify({ v: token, exp: tokenExp }));
         res(true);
@@ -93,6 +93,16 @@ async function signIn(interactive) {
     });
     tokenClient.requestAccessToken({ prompt: interactive ? '' : 'none' });
   });
+}
+// crea un evento nel calendario principale (usato per visite e cose importanti, con promemoria di Google)
+async function gcalInsert(body) {
+  if (isDemo()) throw new Error('demo');
+  if (!token || Date.now() > tokenExp) { const ok = await signIn(true); if (!ok) throw new Error('auth'); }
+  const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 401 || r.status === 403) { token = null; sessionStorage.removeItem('bujo.tok'); throw new Error('auth'); }
+  if (!r.ok) throw new Error('Errore Google ' + r.status);
+  evCache.clear();
+  return r.json();
 }
 async function gapi(path, params = {}) {
   if (!token || Date.now() > tokenExp) { token = null; throw new Error('auth'); }
@@ -124,8 +134,9 @@ async function fetchEvents(start, end) {
   if (evCache.has(key)) return evCache.get(key);
   let events;
   if (isDemo()) events = demoEvents(start, end);
+  else if (!token || Date.now() > tokenExp) { API.needAuth = true; return []; }
   else {
-    if (!token) throw new Error('auth');
+    API.needAuth = false;
     const cals = activeCalendars(await getCalendars());
     const lists = await Promise.all(cals.map(async c => {
       const items = []; let pageToken;
@@ -254,7 +265,7 @@ let shownEvents = {};
 const hi = n => window.ICONS.ic(n, 20, 'hi');
 // icone nelle schede in alto
 document.querySelectorAll('#tabs button').forEach(b => {
-  const n = { day: 'today', week: 'week', month: 'calendar', future: 'future', beauty: 'drop', habits: 'habit', settings: 'gear' }[b.dataset.view];
+  const n = { day: 'today', week: 'week', month: 'calendar', future: 'future', care: 'heart', beauty: 'drop', habits: 'habit', settings: 'gear' }[b.dataset.view];
   b.innerHTML = window.ICONS.ic(n, 17) + (b.dataset.view === 'settings' ? '' : `<span>${b.textContent}</span>`);
   if (b.dataset.view === 'settings') b.setAttribute('aria-label', 'Impostazioni');
 });
@@ -277,7 +288,7 @@ async function render() {
     if (my !== renderToken) return;
     if (err.message === 'auth') {
       page.innerHTML = `<div class="card"><h2>Collega Google Calendar</h2>
-        <p>Per trasformare la tua agenda nel journal serve l'accesso (solo lettura) al tuo Google Calendar.</p>
+        <p>Per trasformare la tua agenda nel journal serve l'accesso al tuo Google Calendar.</p>
         <button class="btn" data-act="signin">Accedi con Google</button></div>`;
     } else {
       page.innerHTML = `<div class="card"><h2>Ops</h2><p>${esc(err.message)}</p><button class="btn" data-act="retry">Riprova</button></div>`;
@@ -301,8 +312,8 @@ async function vDay() {
     if (open.length) banner = `<div class="banner"><span>Hai <b>${open.length}</b> attività aperte dai giorni passati.</span><button class="btn" data-act="migrateAll">Migra a oggi ></button></div>`;
   }
   const isToday = sameDay(d, today());
-  return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + banner +
-    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
+  return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + API.dayTop.map(f => f(key, evs)).join('') + banner +
+    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${API.needAuth ? `<div class="connect"><span>Collega Google Calendar per vedere qui i tuoi impegni.</span><button class="btn" data-act="signin">Accedi</button></div>` : ''}${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
      <div class="card"><h2>${hi('journal')} Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p>'}
      ${addBar(key, 'Scrivi una voce…')}</div>
      ${API.dayExtras.map(f => f(key)).join('')}
@@ -582,13 +593,15 @@ document.addEventListener('click', async e => {
 const API = window.BUJO = {
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
-  views: {}, dayExtras: []
+  views: {}, dayExtras: [], dayTop: [], gcalInsert, isDemo
 };
 
 // ---------- avvio ----------
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (isDemo()) flash('Modalità demo: eventi di esempio. Collega Google Calendar da ⚙︎.', 5000);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => render()); else render();
+// prova a ricollegarsi a Google in silenzio (se hai già dato il consenso)
+if (!isDemo() && !token) gisReady().then(() => signIn(false)).then(ok => { if (ok) { calList = null; evCache.clear(); render(); } }).catch(() => {});
 // tornando sull'app dopo un po', ricarica gli eventi
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); if (view !== 'settings') render(); } });
 })();
