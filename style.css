@@ -418,3 +418,13 @@ details.off summary{cursor:pointer;padding:4px 0}
 .jar .note button{position:absolute;top:2px;right:4px;border:none;background:none;color:var(--soft);font-size:16px}
 
 .connect{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3f6f2;border:1px dashed #c9d5c6;border-radius:12px;padding:8px 10px;margin:4px 0 6px;font-size:14px}
+
+/* illustrazioni */
+.scene{display:block;flex:none}
+.withscene{padding-right:96px;min-height:96px}
+.carecard.big.withscene{padding-right:14px;padding-top:14px}
+.carecard.big .sc-right{float:right;margin:-4px -4px 4px 8px}
+.carecard .sc-right{position:absolute;right:8px;top:10px}
+.carecard.big .sc-right{position:static}
+.emptysc{display:flex;align-items:center;gap:12px}
+.emptysc p{margin:0}

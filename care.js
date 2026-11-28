@@ -8,6 +8,7 @@ const A = window.BUJO, I = window.ICONS;
 const { esc, uid, dk, fromDk, addDays, addMonths, today, fmt, sameDay } = A;
 const $ = s => document.querySelector(s);
 const hi = (n, s = 18) => I.ic(n, s, 'ci');
+const todayScene = (off = 0) => I.SCENES[(Math.floor(Date.now() / 864e5) + off) % I.SCENES.length];
 
 function C() {
   const S = A.state();
@@ -82,7 +83,8 @@ function careMessages(evs = []) {
 A.dayTop.push((key, evs) => {
   if (key !== dk(today())) return '';
   const m = careMessages(evs);
-  return `<div class="card carecard">${I.flowerDeco(30)}<div class="cfrom">${hi('heart', 16)} Per te, ${esc(C().name)}</div>
+  const h = new Date().getHours();
+  return `<div class="card carecard withscene">${I.scene(h < 5 || h >= 21 ? 'cagnolino' : todayScene(), 78, 'sc-right')}<div class="cfrom">${hi('heart', 16)} Per te, ${esc(C().name)}</div>
     ${m.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}
     <button class="clink" data-c="open">Apri "Per te" ›</button></div>`;
 });
@@ -99,12 +101,12 @@ function vHome() {
   const up = c.visits.filter(v => !v.done && daysTo(v.date) >= 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 3);
   const imp = c.important.filter(x => !x.done).sort((a, b) => (a.date || '9').localeCompare(b.date || '9')).slice(0, 4);
   const doneN = c.gestures.filter((_, i) => g[i]).length;
-  const body = `<div class="card carecard big">${I.flowerDeco(36)}${I.sprigDeco(60)}<div class="hand">Ciao ${esc(c.name)},</div>${msgs.map(x => `<p>${esc(x)}</p>`).join('')}<div class="sign">— con affetto, il tuo journal</div></div>
+  const body = `<div class="card carecard big withscene">${I.scene(new Date().getHours() < 5 || new Date().getHours() >= 21 ? 'cagnolino' : todayScene(), 104, 'sc-right')}${I.sprigDeco(60)}<div class="hand">Ciao ${esc(c.name)},</div>${msgs.map(x => `<p>${esc(x)}</p>`).join('')}<div class="sign">— con affetto, il tuo journal</div></div>
     <div class="card"><h2>${hi('leaf')} Prenditi cura di te oggi</h2><div class="muted">${doneN} su ${c.gestures.length}</div>
       <ul class="gest">${c.gestures.map((t, i) => `<li class="${g[i] ? 'on' : ''}"><button data-c="gest" data-i="${i}" aria-label="${esc(t)}">${g[i] ? I.ic('heart', 16) : ''}</button><span>${esc(t)}</span></li>`).join('')}</ul>
       <details class="cedit"><summary>Modifica i gesti</summary><textarea id="gestT" rows="6">${esc(c.gestures.join('\n'))}</textarea><button class="btn" data-c="savegest">Salva</button></details></div>
     <div class="card"><div class="crow"><h2>${hi('calendar')} Prossime visite</h2><button class="btn ghost sm" data-c="newvisit">+ Visita</button></div>
-      ${up.length ? up.map(visitRow).join('') : '<p class="muted">Nessuna visita in programma. Quando prenoti, segnala qui: te la ricordo io.</p>'}</div>
+      ${up.length ? up.map(visitRow).join('') : `<div class="emptysc">${I.scene('finestra', 90)}<p class="muted">Nessuna visita in programma. Quando prenoti, segnala qui: te la ricordo io.</p></div>`}</div>
     <div class="card"><div class="crow"><h2>${hi('star')} Cose importanti</h2><button class="btn ghost sm" data-c="nav" data-s="importanti">Tutte</button></div>
       ${imp.length ? `<ul class="entries">${imp.map(impRow).join('')}</ul>` : '<p class="muted">Niente in sospeso.</p>'}</div>
     <div class="card"><h2>${hi('pen')} Come ti chiami qui?</h2><div class="add"><input id="cname" value="${esc(c.name)}"><button data-c="savename">✓</button></div><p class="muted">Il nome con cui l'app ti saluta.</p></div>`;
@@ -126,7 +128,7 @@ function vVisite() {
   const up = c.visits.filter(v => !v.done).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const past = c.visits.filter(v => v.done).sort((a, b) => b.date.localeCompare(a.date));
   const body = `<button class="btn" data-c="newvisit" style="margin-bottom:12px">+ Nuova visita o esame</button>
-    <div class="card"><h2>${hi('calendar')} In programma</h2>${up.length ? up.map(visitRow).join('') : '<p class="muted">Nessuna.</p>'}</div>
+    <div class="card"><h2>${hi('calendar')} In programma</h2>${up.length ? up.map(visitRow).join('') : `<div class="emptysc">${I.scene('ombrello', 90)}<p class="muted">Nessuna visita in programma.</p></div>`}</div>
     <div class="card"><h2>${hi('book')} Storico</h2>${past.length ? past.map(visitRow).join('') : '<p class="muted">Qui restano le visite fatte, con le tue note.</p>'}</div>
     <p class="muted">Le informazioni sulla salute restano solo su questo telefono. In Google Calendar va solo il titolo che scegli tu.</p>`;
   return shell('Visite mediche', body);
@@ -156,18 +158,18 @@ function vImportanti() {
     <div class="two"><label>Entro il<input type="date" name="date"></label><label class="chk" style="align-self:end"><input type="checkbox" name="prio"> ★ Molto importante</label></div>
     <label class="chk"><input type="checkbox" name="gcal"> Mettilo anche in Google Calendar</label>
     <button class="btn" type="submit">Aggiungi</button></form>
-    <div class="card"><h2>${hi('star')} Da fare</h2>${open.length ? `<ul class="entries">${open.map(impRow).join('')}</ul>` : '<p class="muted">Tutto fatto. Respira.</p>'}</div>
+    <div class="card"><h2>${hi('star')} Da fare</h2>${open.length ? `<ul class="entries">${open.map(impRow).join('')}</ul>` : `<div class="emptysc">${I.scene('tazza', 90)}<p class="muted">Tutto fatto. Respira, e prenditi un tè.</p></div>`}</div>
     ${done.length ? `<div class="card"><h2>${hi('heart')} Fatte</h2><ul class="entries">${done.map(impRow).join('')}</ul></div>` : ''}`;
   return shell('Cose importanti', body);
 }
 function vCose() {
   const c = C();
   const items = c.jar.slice().reverse();
-  const body = `<div class="card carecard">${I.flowerDeco(30)}<p>Ogni giorno, una cosa bella. Anche piccola: un caffè buono, una risata, un abbraccio. Quando la giornata è storta, apri il barattolo.</p></div>
+  const body = `<div class="card carecard withscene">${I.scene('cestino', 84, 'sc-right')}<p>Ogni giorno, una cosa bella. Anche piccola: un caffè buono, una risata, un abbraccio. Quando la giornata è storta, apri il barattolo.</p></div>
     <form id="jarF" class="add" style="margin-bottom:12px"><input name="text" placeholder="Oggi è stato bello quando…" required><button type="submit">+</button></form>
     <button class="btn ghost" data-c="randjar" style="margin-bottom:12px">${I.ic('sparkle', 16)} Pesca un ricordo bello</button>
     <div id="jarPick"></div>
-    <div class="jar">${items.map((j, i) => `<div class="note n${i % 4}"><small>${fmt(fromDk(j.date), { day: 'numeric', month: 'short', year: '2-digit' })}</small>${esc(j.text)}<button data-c="jardel" data-id="${j.id}">×</button></div>`).join('') || '<p class="muted">Il barattolo è vuoto, per ora.</p>'}</div>`;
+    <div class="jar">${items.map((j, i) => `<div class="note n${i % 4}"><small>${fmt(fromDk(j.date), { day: 'numeric', month: 'short', year: '2-digit' })}</small>${esc(j.text)}<button data-c="jardel" data-id="${j.id}">×</button></div>`).join('') || `<div class="emptysc" style="grid-column:1/-1">${I.scene('lettera', 90)}<p class="muted">Il barattolo è vuoto, per ora.</p></div>`}</div>`;
   return shell('Il barattolo delle cose belle', body);
 }
 A.views.care = () => ({ home: vHome, visite: vVisite, visita: vVisita, importanti: vImportanti, cose: vCose }[sub] || vHome)();

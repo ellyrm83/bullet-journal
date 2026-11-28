@@ -315,8 +315,8 @@ async function vDay() {
   }
   const isToday = sameDay(d, today());
   return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + API.dayTop.map(f => f(key, evs)).join('') + banner +
-    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${API.needAuth ? `<div class="connect"><span>Collega Google Calendar per vedere qui i tuoi impegni.</span><button class="btn" data-act="signin">Accedi</button></div>` : ''}${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : '<p class="muted">Nessun impegno in calendario.</p>'}</div>
-     <div class="card"><h2>${hi('journal')} Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p>'}
+    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${API.needAuth ? `<div class="connect"><span>Collega Google Calendar per vedere qui i tuoi impegni.</span><button class="btn" data-act="signin">Accedi</button></div>` : ''}${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('finestra', 70)}<p class="muted">Nessun impegno in calendario: una giornata tutta tua.</p></div>`}</div>
+     <div class="card"><h2>${hi('journal')} Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('tazza', 76)}<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p></div>`}
      ${addBar(key, 'Scrivi una voce…')}</div>
      ${API.dayExtras.map(f => f(key)).join('')}
      ${moodPicker(key)}`;

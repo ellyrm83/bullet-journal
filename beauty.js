@@ -96,7 +96,7 @@ function ring(pct, size = 54) {
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#A8B8A5" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
     <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${size / 4.2}" fill="#6E6E6E" font-family="Montserrat,sans-serif">${pct}%</text></svg>`;
 }
-const leaf = `<div class="deco-empty">${I.sprigDeco(64)}${I.flowerDeco(30)}</div>`;
+const leaf = `<div class="deco-empty">${I.scene('cestino', 100)}</div>`;
 function thumb(p, cls = 'th', label = '') {
   if (p && p.photo) return `<img class="${cls}" src="${p.photo}" alt="">`;
   return `<span class="${cls} artw">${I.artFor(p, label, 44)}</span>`;

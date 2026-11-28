@@ -94,5 +94,54 @@ function mood(n, size = 30) {
 const sprigDeco = (w = 70) => `<svg class="sprig" width="${w}" height="${w}" viewBox="0 0 70 70" aria-hidden="true" fill="none" stroke="#A8B8A5" stroke-width="1.3" stroke-linecap="round"><path d="M10 64C26 50 40 34 60 8"/>${[[20, 54, -1], [28, 45, 1], [36, 36, -1], [44, 27, 1], [51, 18, -1]].map(([x, y, s]) => `<path d="M${x} ${y}c${s * 9} ${-2} ${s * 13} ${-8} ${s * 12} ${-14}c${-s * 7} ${2} ${-s * 12} ${7} ${-s * 12} ${14}z" fill="#C9D5C6" fill-opacity=".55"/>`).join('')}<circle cx="60" cy="8" r="2.4" fill="#E8CFCB" stroke="none"/></svg>`;
 const flowerDeco = (s = 34, c = '#E8CFCB') => `<svg class="flo" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="12" cy="6.8" rx="3.2" ry="4.6" fill="${c}" stroke="#c9a9a2" stroke-width=".6" transform="rotate(${a} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="2.4" fill="#F2E6BC" stroke="#c9b27a" stroke-width=".6"/></svg>`;
 
-window.ICONS = { ic, art, artFor, mood, sprigDeco, flowerDeco, C };
+
+// ---------- illustrazioni originali "casa e tenerezza" (stile vintage acquerello) ----------
+const O = 'stroke="#7a6a62" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"';
+const wash = (id, a, b) => `<defs><radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>`;
+const SC = {
+  tazza: () => `${wash('gT', '#fff6f2', '#f1d9d2')}<ellipse cx="60" cy="86" rx="40" ry="8" fill="#efe3d6" ${O}/>
+    <path d="M30 50h52l-5 26a10 10 0 0 1-10 8H45a10 10 0 0 1-10-8z" fill="url(#gT)" ${O}/>
+    <path d="M82 56c12 0 13 16 0 17" fill="none" ${O}/>
+    <ellipse cx="56" cy="50" rx="26" ry="5" fill="#d9b8a0" ${O}/>
+    <g transform="translate(48 63)"><circle r="3.2" fill="#e9a99c"/><circle cx="-5" cy="2" r="2.4" fill="#f3c9bf"/><circle cx="5" cy="2" r="2.4" fill="#f3c9bf"/><path d="M-2 5c-3 4-7 4-9 3M2 5c3 4 7 4 9 3" stroke="#9fb39a" stroke-width="1.2" fill="none"/></g>
+    <path d="M50 40c-4-6 4-9 0-16M62 40c-4-6 4-9 0-16" fill="none" stroke="#c9b9b0" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M56 22c-3-4-9-1-6 4l6 5 6-5c3-5-3-8-6-4z" fill="#ecb2a6" stroke="#c98c80" stroke-width="1"/>`,
+  cestino: () => `${wash('gB', '#f6e9d6', '#e2c9a6')}<path d="M30 52c0-26 60-26 60 0" fill="none" stroke="#b9956f" stroke-width="3" stroke-linecap="round"/>
+    ${[[44, 44, '#ecb2a6'], [58, 38, '#f3d58f'], [72, 44, '#d9c3e3'], [52, 48, '#f6d3cb'], [66, 48, '#c7dcc3']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-4" rx="3" ry="4.5" fill="${c}" stroke="#b88f84" stroke-width=".7" transform="rotate(${a})"/>`).join('')}<circle r="2.2" fill="#f5e3a8" stroke="#c4a659" stroke-width=".6"/></g>`).join('')}
+    <path d="M36 50c-6-6-12-4-14 0 5 2 10 2 14 0zM84 50c6-6 12-4 14 0-5 2-10 2-14 0z" fill="#b8cbb3" ${O}/>
+    <path d="M26 54h68l-7 30a6 6 0 0 1-6 5H39a6 6 0 0 1-6-5z" fill="url(#gB)" ${O}/>
+    <path d="M28 64h64M30 74h60" stroke="#c9a77f" stroke-width="1.1"/><path d="M40 55l3 33M52 55l1 34M64 55v34M76 55l-1 34M86 55l-3 33" stroke="#c9a77f" stroke-width="1"/>
+    <path d="M26 54h68" stroke="#7a6a62" stroke-width="2"/>`,
+  finestra: () => `<rect x="24" y="14" width="72" height="66" rx="6" fill="#eaf1f4" ${O}/>
+    <circle cx="76" cy="32" r="8" fill="#f6dc9a" opacity=".9"/><path d="M30 64c10-8 20-8 30 0s20 8 34 0v14H30z" fill="#cfe0cb" opacity=".9"/>
+    <path d="M60 14v66M24 47h72" ${O}/>
+    <path d="M24 14c14 0 18 20 8 34-4 6-4 14-8 18z" fill="#f3d4cc" ${O}/><path d="M96 14c-14 0-18 20-8 34 4 6 4 14 8 18z" fill="#f3d4cc" ${O}/>
+    <circle cx="29" cy="48" r="2.2" fill="#d99a8d"/><circle cx="91" cy="48" r="2.2" fill="#d99a8d"/>
+    <rect x="18" y="80" width="84" height="7" rx="2" fill="#e8d8c6" ${O}/>
+    <path d="M50 80l3-10h14l3 10z" fill="#e3a98d" ${O}/><path d="M60 70c0-8-6-12-10-12M60 70c0-9 5-14 10-14M60 70v-12" fill="none" stroke="#8fa98a" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="50" cy="58" r="3" fill="#ecb2a6"/><circle cx="70" cy="56" r="3" fill="#f3d58f"/><circle cx="60" cy="56" r="3" fill="#d9c3e3"/>`,
+  cagnolino: () => `${wash('gD', '#fbf3e6', '#ecd6b8')}<ellipse cx="60" cy="80" rx="44" ry="12" fill="#f1d9d2" ${O}/><path d="M20 80c0-6 18-10 40-10s40 4 40 10" fill="#f7e4de" ${O}/>
+    <path d="M36 74c-2-14 10-24 28-24 16 0 26 8 26 18 0 4-2 7-6 8z" fill="url(#gD)" ${O}/>
+    <path d="M84 76c8 1 12-4 9-9" fill="none" ${O}/>
+    <path d="M40 72c-8-2-12-10-8-18 4-6 12-8 18-4 4 3 5 8 4 12" fill="url(#gD)" ${O}/>
+    <path d="M33 56l-8-14 13 7M47 50l4-15 5 14" fill="#f2d4c4" ${O}/>
+    <path d="M36 62c1.5 1 3 1 4 0M44 61c1.5 1 3 1 4 0" fill="none" stroke="#6b5a52" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="42" cy="66" rx="2" ry="1.4" fill="#6b5a52"/><circle cx="34" cy="66" r="2.2" fill="#efb3a8" opacity=".7"/><circle cx="50" cy="65" r="2.2" fill="#efb3a8" opacity=".7"/>
+    <text x="74" y="40" font-family="Caveat,cursive" font-size="14" fill="#a79a92">z</text><text x="82" y="30" font-family="Caveat,cursive" font-size="11" fill="#bdb1aa">z</text>`,
+  lettera: () => `<path d="M22 36h76v48H22z" fill="#fffaf3" ${O}/><path d="M22 36l38 28 38-28" fill="#f6ece0" ${O}/><path d="M22 84l28-22M98 84L70 62" fill="none" ${O}/>
+    <path d="M60 58c-4-5-11-1-7 5l7 6 7-6c4-6-3-10-7-5z" fill="#e39a8c" stroke="#b9776b" stroke-width="1"/>
+    ${[[26, 26, '#ecb2a6'], [94, 28, '#d9c3e3'], [100, 74, '#f3d58f']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-3.5" rx="2.6" ry="4" fill="${c}" stroke="#b88f84" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle r="1.8" fill="#f5e3a8"/></g>`).join('')}
+    <path d="M30 92c8 4 16 4 24 0" fill="none" stroke="#b8cbb3" stroke-width="1.4" stroke-linecap="round"/>`,
+  ombrello: () => `<path d="M24 54c0-22 16-34 36-34s36 12 36 34c-6-5-12-5-18 0-6-5-12-5-18 0-6-5-12-5-18 0-6-5-12-5-18 0z" fill="#f3d4cc" ${O}/>
+    <path d="M42 54c0-18 6-30 18-34M78 54c0-18-6-30-18-34" fill="none" stroke="#d6aba0" stroke-width="1.2"/>
+    <path d="M60 20v-5M60 54v26c0 6 8 6 8 0" fill="none" ${O}/>
+    ${[[30, 70], [40, 82], [86, 70], [94, 84], [20, 84]].map(([x, y]) => `<path d="M${x} ${y}c-2 3-2 5 0 6 2-1 2-3 0-6z" fill="#cfe0ea" stroke="#9fb7c4" stroke-width=".8"/>`).join('')}`
+};
+const SCENES = Object.keys(SC);
+function scene(name, size = 96, cls = '') {
+  const f = SC[name] || SC.tazza;
+  return `<svg class="scene ${cls}" width="${size}" height="${Math.round(size * 100 / 120)}" viewBox="0 0 120 100" aria-hidden="true">${f()}</svg>`;
+}
+
+window.ICONS = { ic, art, artFor, mood, sprigDeco, flowerDeco, C, scene, SCENES };
 })();
