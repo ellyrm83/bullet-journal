@@ -16,6 +16,14 @@ const sameDay = (a, b) => dk(a) === dk(b);
 const today = () => startOfDay(new Date());
 const fmt = (d, o) => d.toLocaleDateString('it-IT', o);
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+// orari dei codici turno (es. AVP = 05:00–11:00), definiti dall'utente in Impostazioni
+function codeTime(title) {
+  const codes = (S && S.settings && S.settings.codes) || [];
+  const t = String(title || '').trim();
+  const c = codes.find(c => c.code && (new RegExp('(^|[^A-Za-z0-9])' + c.code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9])', 'i')).test(t));
+  if (!c) return '';
+  return c.from && c.to ? `${c.from}–${c.to}` : c.from || (c.note || '');
+}
 const WD = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -290,7 +298,7 @@ function eventHTML(e, dayKey, compact) {
   const status = mark || 'open';
   const sym = SYMBOL.event[status];
   const multi = eventDays(e).length > 1;
-  const time = e.allDay ? (multi ? 'tutto il g.' : '') : (sameDay(e.start, fromDk(dayKey)) ? hhmm(e.start) : 'cont.');
+  const time = e.allDay ? (codeTime(e.title) || (multi ? 'tutto il g.' : '')) : (sameDay(e.start, fromDk(dayKey)) ? hhmm(e.start) : 'cont.');
   return `<li class="entry event ${status}" data-ev="${esc(e.id)}" data-day="${dayKey}">
     <button class="bullet" data-act="evtoggle">${sym}</button>
     <div class="txt"><span class="cal" style="background:${esc(e.color)}"></span>${time ? `<span class="time">${time}</span>` : ''}${esc(e.title)}${!compact && e.location ? ` <span class="muted">· ${esc(e.location)}</span>` : ''}</div>
@@ -399,7 +407,7 @@ async function vMonth() {
     const wd = (d.getDay() + 6) % 7;
     const evRows = evs.map(x => {
       const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
-      const t = x.allDay ? (multi ? 'tutto il g.' : 'tutto il giorno') : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
+      const t = x.allDay ? (codeTime(x.title) || (multi ? 'tutto il g.' : 'tutto il giorno')) : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
       return `<div class="mi"><span class="mt">${t}</span><span class="cal" style="background:${esc(x.color)}"></span><span class="mtx">${esc(x.title)}${x.location ? ` <span class="muted">· ${esc(x.location)}</span>` : ''}</span></div>`;
     });
     const myRows = mine.map(x => `<div class="mi ${x.status}"><span class="mt">${x.status === 'done' ? '×' : x.type === 'event' ? '○' : '•'}</span><span class="mtx">${x.prio ? '★ ' : ''}${esc(x.text)}</span></div>`);
@@ -462,6 +470,15 @@ async function vHabits() {
      <div class="card"><h2>${hi('face')} Umore del mese</h2><div class="moodrow">${moods}</div></div>`;
 }
 
+async function suggestCodes() {
+  // codici trovati nel calendario come eventi di tutto il giorno, senza orario impostato
+  try {
+    const s = new Date(today().getFullYear(), today().getMonth(), 1), evs = await fetchEvents(s, addMonths(s, 2));
+    const known = new Set((S.settings.codes || []).map(c => c.code.toUpperCase()));
+    const found = [...new Set(evs.filter(e => e.allDay && /^[A-Za-zÀ-ú0-9]{1,6}$/.test(e.title.trim()) && !/^riposo|^r[12]$|^fer/i.test(e.title.trim())).map(e => e.title.trim().toUpperCase()))].filter(c => !known.has(c)).slice(0, 12);
+    return found.length ? `<p class="muted" style="margin-top:8px">Trovati nel calendario: ${found.map(c => `<button class="chipbtn" data-act="addcode" data-c="${esc(c)}">${esc(c)}</button>`).join(' ')}</p>` : '';
+  } catch { return ''; }
+}
 async function vSettings() {
   let cals = '';
   if (isDemo()) cals = '<p class="muted">Modalità demo: stai vedendo eventi di esempio. Inserisci l\'ID client qui sopra per collegare il tuo Google Calendar.</p>';
@@ -483,6 +500,11 @@ async function vSettings() {
       <input type="text" id="cid" value="${esc(S.settings.clientId)}" placeholder="${esc((window.BUJO_CONFIG || {}).googleClientId || '…apps.googleusercontent.com')}">
       <button class="btn" data-act="savecid" style="margin-top:8px">Salva</button></div>
       <h2 style="margin-top:10px">Calendari da trasformare</h2>${cals}</div>
+     <div class="card"><h2>${hi('clock')} Orari dei codici turno</h2>
+      <p class="muted">I turni scritti nel calendario come evento di tutto il giorno (es. AVP) non hanno orario: scrivilo qui e lo vedrai nel giorno, nella settimana e nel mese.</p>
+      ${(S.settings.codes || []).map((c, i) => `<div class="coderow"><input value="${esc(c.code)}" data-code="${i}" data-f="code" placeholder="codice"><input type="time" value="${esc(c.from || '')}" data-code="${i}" data-f="from"><span>–</span><input type="time" value="${esc(c.to || '')}" data-code="${i}" data-f="to"><button data-act="delcode" data-i="${i}">×</button></div>`).join('')}
+      <button class="btn ghost" data-act="addcode" style="margin-top:6px">+ Aggiungi codice</button>
+      ${await suggestCodes()}</div>
      <div class="card"><h2>${hi('printer')} Stampa</h2><p class="muted">Pagine A6, A5 o A4 con margine per forarle e metterle nel raccoglitore.</p><button class="btn" data-act="goprint">Apri stampa</button></div>
      <div class="card"><h2>Legenda</h2><div class="key">
       <b>•</b><span>Attività da fare</span><b>×</b><span>Attività fatta</span><b>></b><span>Migrata (spostata a un altro giorno)</span>
@@ -555,6 +577,10 @@ document.addEventListener('submit', e => {
 
 document.addEventListener('change', async e => {
   const t = e.target, act = t.dataset.act;
+  if (t.dataset.code != null) {
+    const c = S.settings.codes[+t.dataset.code]; if (c) { c[t.dataset.f] = t.dataset.f === 'code' ? t.value.trim().toUpperCase() : t.value; save(); }
+    return;
+  }
   if (act === 'cal') {
     const ids = [...document.querySelectorAll('input[data-act=cal]:checked')].map(x => x.value);
     S.settings.calendars = ids; save(); evCache.clear();
@@ -581,6 +607,8 @@ document.addEventListener('click', async e => {
     }
     case 'now': cursor = today(); return render();
     case 'goprint': return setView('print');
+    case 'addcode': { (S.settings.codes = S.settings.codes || []).push({ code: b.dataset.c || '', from: '', to: '' }); save(); return render(); }
+    case 'delcode': { S.settings.codes.splice(+b.dataset.i, 1); save(); evCache.clear(); return render(); }
     case 'goday': return setView('day', fromDk(b.dataset.day));
     case 'gomonth': return setView('month', fromDk(b.dataset.month));
     case 'star': b.classList.toggle('on'); return;
