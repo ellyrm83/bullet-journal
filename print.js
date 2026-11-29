@@ -21,11 +21,32 @@ function render(pages, o) {
   el.className = 'print sz-' + size;
   el.innerHTML = `<style>${css}</style>` + pages.join('');
 }
-const page = (title, sub, inner, sc) => `<section class="ppage">${sc ? `<div class="psc">${I.scene(sc, 120)}</div>` : ''}<header><h1>${title}</h1><div class="psub">${sub || ''}</div></header>${inner}<footer>${I.ic('heart', 9)} il mio journal</footer></section>`;
+// ---------- decorazioni stampabili (tutte originali) ----------
+const PAL = ['#F3D4CC', '#D6E3D2', '#F2E6BC', '#E3DAEC', '#F6DDD3', '#D7E5EA'];
+const fl = (x, y, r, c, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="${-r * .55}" rx="${r * .36}" ry="${r * .55}" fill="${c}" stroke="#b9928a" stroke-width=".4" transform="rotate(${a})"/>`).join('')}<circle r="${r * .26}" fill="#f4dc95" stroke="#c4a659" stroke-width=".3"/></g>`;
+const lf = (x, y, rot, s = 1) => `<path transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" d="M0 0c3-4 9-5 12-3-3 4-8 5-12 3z" fill="#bcd0b6" stroke="#8fa98a" stroke-width=".35"/>`;
+const corner = (cls, seed = 0) => `<svg class="pcorner ${cls}" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 58C10 40 22 24 50 6" fill="none" stroke="#9fb39a" stroke-width=".8" stroke-linecap="round"/>
+  ${lf(8, 46, -60)}${lf(14, 38, 20)}${lf(20, 30, -50)}${lf(30, 22, 15)}${lf(38, 15, -40, .8)}${lf(10, 50, 60, .8)}
+  ${fl(24, 28, 7, PAL[seed % 6])}${fl(42, 11, 5, PAL[(seed + 2) % 6], 20)}${fl(9, 44, 5.5, PAL[(seed + 4) % 6], -15)}
+  <circle cx="33" cy="30" r="1.3" fill="#e8b2a6"/><circle cx="18" cy="20" r="1" fill="#f0d68f"/><circle cx="48" cy="22" r=".9" fill="#c9b6dd"/></svg>`;
+const tape = (i = 0) => `<span class="ptape tp${i % 4}"></span>`;
+const heartsDoodle = () => `<svg class="pdood" viewBox="0 0 40 12" aria-hidden="true"><path d="M5 7c-1.5-2-4-.6-2.6 1.4L5 10.5l2.6-2.1C9 6.4 6.5 5 5 7z" fill="#ecb2a6"/><circle cx="14" cy="8" r=".9" fill="#c9b6dd"/><path d="M20 4l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#f0d68f"/><circle cx="27" cy="7" r=".9" fill="#b8cbb3"/><path d="M35 7c-1.5-2-4-.6-2.6 1.4L35 10.5l2.6-2.1C39 6.4 36.5 5 35 7z" fill="#d9c3e3"/></svg>`;
+let pageN = 0;
+const page = (title, sub, inner, sc) => {
+  const n = pageN++;
+  return `<section class="ppage fancy">${corner('tl', n)}${corner('br', n + 3)}
+    <header class="pban">${tape(n)}<h1>${title}</h1>${sub ? `<div class="psub">${sub}</div>` : ''}</header>
+    ${sc ? `<div class="psc">${I.scene(sc, 120)}</div>` : ''}
+    <div class="pbody">${inner}</div>
+    <footer>${heartsDoodle()}</footer></section>`;
+};
+const pbox = (title, inner, c = 0, cls = '') => `<div class="pbox ${cls}" style="--bc:${PAL[c % 6]}"><div class="pbh">${title}</div><div class="pbi">${inner}</div></div>`;
 const dots = h => `<div class="dots" style="height:${h}"></div>`;
 const lines = n => `<div class="plines">${'<div></div>'.repeat(n)}</div>`;
-const moodRow = () => `<div class="pmoods">${[1, 2, 3, 4, 5].map(i => I.mood(i, 14)).join('')}</div>`;
+const moodRow = (s = 14) => `<div class="pmoods">${[1, 2, 3, 4, 5].map(i => I.mood(i, s)).join('')}</div>`;
 const box = '<span class="box"></span>';
+const drops = n => `<div class="pdrops">${Array.from({ length: n }, () => `<svg viewBox="0 0 10 13"><path d="M5 1C7.5 4 9 6.2 9 8.2A4 4 0 0 1 1 8.2C1 6.2 2.5 4 5 1z" fill="#eaf2f6" stroke="#8fb0c0" stroke-width=".6"/></svg>`).join('')}</div>`;
+const iconRow = ['drop', 'sun', 'book', 'leaf', 'heart', 'moon', 'sparkle', 'face', 'pen', 'star'];
 
 // ---------- pagine con i tuoi dati ----------
 async function evsFor(s, e) { try { return A.byDay(await A.fetchEvents(s, e)); } catch { return {}; } }
@@ -89,22 +110,56 @@ function pJar(o) {
 
 // ---------- kit di pagine vuote ----------
 function kit(o) {
-  const a6 = o.size === 'A6', y = new Date().getFullYear();
-  const P = [];
-  P.push(`<section class="ppage cover">${I.scene('cestino', 200)}<h1>Il mio journal</h1><div class="psub">${y}</div><div class="pname">di ________________</div></section>`);
-  P.push(page('Legenda', '', `<div class="pkey">${[['•', 'attività'], ['×', 'fatta'], ['>', 'migrata'], ['<', 'nel futuro'], ['○', 'evento'], ['●', 'evento avvenuto'], ['–', 'nota'], ['★', 'priorità']].map(([s, t]) => `<div><b>${s}</b>${t}</div>`).join('')}</div>${moodRow()}<p class="pnote">giù · così · ok · bene · top</p>`, 'lettera'));
-  P.push(page('Oggi', 'data ____ / ____ / ________', `${dots(a6 ? '84mm' : '130mm')}<div class="pdrow"><span>Umore</span>${moodRow()}</div><div class="pdrow"><span>Acqua</span>${'<i class="drop"></i>'.repeat(8)}</div>`, 'tazza'));
-  P.push(page('Settimana', 'dal ____ al ____', ['Lun', 'Mar', 'Mer', 'Gio'].map(d => `<div class="pwday"><h3>${d}</h3>${dots(a6 ? '18mm' : '34mm')}</div>`).join(''), 'finestra'));
-  P.push(page('Settimana', '', ['Ven', 'Sab', 'Dom', 'Note'].map(d => `<div class="pwday"><h3>${d}</h3>${dots(a6 ? '18mm' : '34mm')}</div>`).join('')));
-  P.push(page('Mese', '______________', `<div class="pmonth">${Array.from({ length: 31 }, (_, i) => `<div class="pm"><b>${i + 1}</b><i>_</i><span></span></div>`).join('')}</div>`, 'cestino'));
-  P.push(page('Abitudini', 'mese di __________', `<table class="ptrack"><tr><th></th>${Array.from({ length: 31 }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr>${Array.from({ length: a6 ? 7 : 10 }, () => `<tr><td class="hn"></td>${'<td>○</td>'.repeat(31)}</tr>`).join('')}</table>`, 'tazza'));
-  P.push(page('Umore del mese', 'mese di __________', `<div class="pmoodgrid">${Array.from({ length: 31 }, (_, i) => `<div><small>${i + 1}</small><span></span></div>`).join('')}</div>${moodRow()}`, 'ombrello'));
-  P.push(page('Visite mediche', '', blankVisits(a6 ? 4 : 7), 'finestra'));
-  P.push(page('Cose importanti', 'da non dimenticare', `<ul class="pcheck">${('<li>' + box + '<span class="ul"></span></li>').repeat(a6 ? 11 : 18)}</ul>`, 'lettera'));
-  P.push(page('Prenditi cura di te', 'settimana dal ________', `<table class="ptrack wk"><tr><th></th>${WD.map(w => `<th>${w}</th>`).join('')}</tr>${['Acqua', 'Una pausa vera', 'Aria aperta', 'Pasto con calma', 'Un messaggio a chi amo', 'A letto presto', ''].map(t => `<tr><td class="hn">${t}</td>${WD.map(() => `<td>${I.ic('heart', 9)}</td>`).join('')}</tr>`).join('')}</table>`, 'tazza'));
-  P.push(page('Cose belle', 'il mio barattolo', '<div class="pj blank"><small>__/__</small></div>'.repeat(a6 ? 9 : 15), 'cestino'));
-  P.push(page('Routine viso', 'mattina', `<ul class="pcheck">${['Detersione', 'Tonico', 'Siero', 'Contorno occhi', 'Crema', 'Protezione solare', ''].map(t => `<li>${box}${t}<span class="ul"></span></li>`).join('')}</ul>`, 'finestra'));
-  P.push(page('Routine viso', 'sera', `<ul class="pcheck">${['Struccaggio', 'Detersione', 'Trattamento', 'Siero', 'Contorno occhi', 'Crema notte', 'Maschera'].map(t => `<li>${box}${t}<span class="ul"></span></li>`).join('')}</ul>`, 'cagnolino'));
+  pageN = 0;
+  const a6 = o.size === 'A6', y = new Date().getFullYear(), P = [];
+  const hours = a6 ? [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] : [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+  // copertina
+  P.push(`<section class="ppage cover">${corner('tl', 1)}${corner('tr', 2)}${corner('bl', 4)}${corner('br', 5)}
+    <div class="wreathbox"><svg class="wreath" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#a9bea4" stroke-width=".9"/>
+    ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, x = 60 + 50 * Math.cos(a), yy = 60 + 50 * Math.sin(a); return i % 3 === 0 ? fl(x, yy, 7, PAL[i % 6], i * 20) : lf(x, yy, a * 57 + (i % 2 ? 40 : -40), 1.1); }).join('')}</svg>${I.scene('cestino', 120)}</div>
+    <h1>Il mio journal</h1><div class="cy">${y}</div>
+    <div class="pname">di ______________________</div></section>`);
+  // legenda
+  P.push(page('Legenda', 'come leggo le mie pagine', `<div class="pkey2">${[['•', 'da fare', 0], ['×', 'fatto', 1], ['>', 'spostato', 2], ['<', 'nel futuro', 3], ['○', 'evento', 4], ['●', 'è successo', 5], ['–', 'nota', 0], ['★', 'importante', 2], ['♡', 'per me', 4]].map(([s, t, c]) => `<div><b style="background:${PAL[c]}">${s}</b>${t}</div>`).join('')}</div>
+    ${pbox('Il mio umore', `<div class="moodkey">${['giù', 'così', 'ok', 'bene', 'top'].map((t, i) => `<div>${I.mood(i + 1, a6 ? 16 : 22)}<span>${t}</span></div>`).join('')}</div>`, 1)}`, 'lettera'));
+  // giornaliera
+  P.push(page('Oggi', 'data ___ / ___ / ______', `<div class="pcols">
+      ${pbox('Programma', `<div class="phours">${hours.map(h => `<div><b>${h}</b><span></span></div>`).join('')}</div>`, 0, 'col')}
+      <div class="col">${pbox('Da fare', `<ul class="pcheck">${('<li>' + box + '<span class="ul"></span></li>').repeat(a6 ? 6 : 8)}</ul>`, 2)}
+        ${pbox('Acqua', drops(8), 5)}${pbox('Umore', moodRow(a6 ? 13 : 18), 3)}</div></div>
+    ${pbox('Una cosa bella di oggi', lines(2), 4)}`, 'tazza'));
+  // settimana (2 pagine)
+  const wd = (d, i) => pbox(d, `<div class="wdots"></div>`, i, 'wk');
+  P.push(page('Settimana', 'dal _____ al _____', ['Lunedì', 'Martedì', 'Mercoledì'].map(wd).join('') + pbox('Obiettivi della settimana', `<ul class="pcheck">${('<li>' + box + '<span class="ul"></span></li>').repeat(3)}</ul>`, 3), 'finestra'));
+  P.push(page('Settimana', '', ['Giovedì', 'Venerdì', 'Sabato', 'Domenica'].map((d, i) => wd(d, i + 3)).join(''), 'ombrello'));
+  // mese: calendario + log
+  P.push(page('Il mio mese', 'mese di ____________', `<div class="pgrid">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((w, i) => `<div class="gh" style="background:${PAL[i % 6]}">${w}</div>`).join('')}${'<div class="gc"><i></i></div>'.repeat(35)}</div>
+    <div class="pcols">${pbox('Obiettivi', `<ul class="pcheck">${('<li>' + box + '<span class="ul"></span></li>').repeat(3)}</ul>`, 1, 'col')}${pbox('Da ricordare', lines(3), 4, 'col')}</div>`, 'cestino'));
+  P.push(page('Mese a colpo d\'occhio', '', `<div class="pmonth2">${Array.from({ length: 31 }, (_, i) => `<div style="--bc:${PAL[i % 6]}"><b>${i + 1}</b><i></i><span></span></div>`).join('')}</div>`));
+  // abitudini
+  const half = (a, b) => `<table class="ptrack2 half"><tr><th></th><th></th>${Array.from({ length: b - a + 1 }, (_, i) => `<th>${a + i}</th>`).join('')}</tr>${iconRow.slice(0, a6 ? 7 : 10).map((ic, r) => `<tr style="--bc:${PAL[r % 6]}"><td class="ti">${I.ic(ic, 9)}</td><td class="hn"></td>${'<td><span></span></td>'.repeat(b - a + 1)}</tr>`).join('')}</table>`;
+  P.push(page('Abitudini', 'mese di ____________', half(1, 16) + half(17, 31) + `<p class="pnote">Scrivi l'abitudine accanto all'icona e colora un cerchietto ogni giorno.</p>`, 'tazza'));
+  // umore del mese
+  P.push(page('Umore del mese', 'mese di ____________', `<div class="hgrid">${Array.from({ length: 31 }, (_, i) => `<div><svg viewBox="0 0 24 22"><path d="M12 20S2 13.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5C22 13.5 12 20 12 20z" fill="#fff" stroke="#d6a79c" stroke-width="1"/></svg><small>${i + 1}</small></div>`).join('')}</div>
+    ${pbox('Colori', `<div class="moodkey">${['giù', 'così', 'ok', 'bene', 'top'].map((t, i) => `<div><span class="sw" style="background:${['#E3DAEC', '#DCCFC2', '#F2E6BC', '#F3D4CC', '#D6E3D2'][i]}"></span>${I.mood(i + 1, 12)}<span>${t}</span></div>`).join('')}</div>`, 2)}`, 'ombrello'));
+  // visite (2 schede per pagina)
+  const vcard = i => `<div class="pvcard" style="--bc:${PAL[i % 6]}"><div class="vh">${I.ic('calendar', 10)} Visita</div>
+    <div class="vf"><span>Data</span><i></i><span>Ora</span><i></i></div><div class="vf"><span>Medico</span><i></i></div><div class="vf"><span>Dove</span><i></i></div>
+    <div class="vf"><span>Da portare</span><i></i></div><div class="vf"><span>Domande</span><i></i></div><div class="vf"><span>Com'è andata</span><i></i></div></div>`;
+  P.push(page('Visite mediche', 'per non dimenticare niente', vcard(0) + vcard(3), 'finestra'));
+  // cose importanti
+  P.push(page('Cose importanti', 'da non dimenticare', `<div class="pimp">${Array.from({ length: a6 ? 9 : 14 }, (_, i) => `<div><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#fff" stroke="#d4b06a" stroke-width="1.2"/></svg><span class="ul"></span><em>entro ___/___</em></div>`).join('')}</div>`, 'lettera'));
+  // cura di sé
+  const gest = [['drop', 'Acqua'], ['leaf', 'Aria aperta'], ['sun', 'Una pausa vera'], ['heart', 'Un messaggio a chi amo'], ['book', 'Qualcosa solo per me'], ['moon', 'A letto presto'], ['sparkle', '']];
+  P.push(page('Prenditi cura di te', 'settimana dal _______', `<table class="ptrack2 wk"><tr><th></th><th></th>${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(w => `<th>${w}</th>`).join('')}</tr>${gest.map(([ic, t], r) => `<tr style="--bc:${PAL[r % 6]}"><td class="ti">${I.ic(ic, 10)}</td><td class="hn">${t}</td>${'<td><svg viewBox="0 0 24 22"><path d="M12 20S2 13.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5C22 13.5 12 20 12 20z" fill="#fff" stroke="#d6a79c" stroke-width="1.4"/></svg></td>'.repeat(7)}</tr>`).join('')}</table>
+    ${pbox('Questa settimana mi regalo…', lines(2), 4)}`, 'tazza'));
+  // cose belle: note adesive
+  P.push(page('Cose belle', 'il mio barattolo', `<div class="pnotes">${Array.from({ length: a6 ? 6 : 8 }, (_, i) => `<div class="sn" style="--bc:${PAL[i % 6]};--r:${[-2, 1.5, -1, 2, -1.5, 1, -2, 1.5][i]}deg"><small>___/___</small><div class="ln"></div><div class="ln"></div></div>`).join('')}</div>`, 'cestino'));
+  // routine viso con illustrazioni dei prodotti
+  const rv = (title, steps, sc) => page('Routine viso', title, `<table class="prv"><tr><th></th><th></th>${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(w => `<th>${w}</th>`).join('')}</tr>${steps.map(([lab, kind, col]) => `<tr><td class="ra">${I.art(kind, col, a6 ? 22 : 30)}</td><td class="rl"><b>${lab}</b><i></i></td>${'<td>' + box + '</td>'.repeat(1)}${('<td>' + box + '</td>').repeat(6)}</tr>`).join('')}</table>`, sc);
+  const C = I.C;
+  P.push(rv('mattina ☀', [['Detersione', 'pump', C.cipria], ['Tonico', 'spray', C.menta], ['Siero', 'dropper', C.pesca], ['Contorno occhi', 'eye', C.beige], ['Crema', 'jar', C.rosa], ['Protezione solare', 'spf', C.burro]], 'finestra'));
+  P.push(rv('sera ☾', [['Struccaggio', 'makeup', C.cipria], ['Detersione', 'pump', C.cipria], ['Trattamento', 'ampoule', C.lavanda], ['Siero', 'dropper', C.lavanda], ['Crema notte', 'jar', C.lavanda], ['Maschera', 'mask', C.salvia]], 'cagnolino'));
   return P;
 }
 
