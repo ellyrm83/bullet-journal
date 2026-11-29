@@ -109,6 +109,7 @@ function vHome() {
       ${up.length ? up.map(visitRow).join('') : `<div class="emptysc">${I.scene('finestra', 90)}<p class="muted">Nessuna visita in programma. Quando prenoti, segnala qui: te la ricordo io.</p></div>`}</div>
     <div class="card"><div class="crow"><h2>${hi('star')} Cose importanti</h2><button class="btn ghost sm" data-c="nav" data-s="importanti">Tutte</button></div>
       ${imp.length ? `<ul class="entries">${imp.map(impRow).join('')}</ul>` : '<p class="muted">Niente in sospeso.</p>'}</div>
+    <button class="btn ghost" data-act="goprint" style="margin-bottom:12px">${I.ic('printer', 16)} Stampa le pagine per il raccoglitore</button>
     <div class="card"><h2>${hi('pen')} Come ti chiami qui?</h2><div class="add"><input id="cname" value="${esc(c.name)}"><button data-c="savename">✓</button></div><p class="muted">Il nome con cui l'app ti saluta.</p></div>`;
   return shell('Per te', body);
 }

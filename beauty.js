@@ -570,9 +570,9 @@ function vPdf() {
       <option value="operativo">Planner operativo con checkbox (settimana)</option><option value="estetico">Planner estetico stile bullet journal (settimana)</option>
       <option value="prodotti">Scheda prodotti</option><option value="calendario">Calendario mensile</option>
       <option value="routine">Routine settimanale (ordine di applicazione)</option><option value="diario">Diario dei progressi (mese)</option></select></label>
-    <div class="two"><label>Formato<select name="size"><option value="A5">A5 (148×210 mm)</option><option value="A4">A4</option></select></label>
+    <div class="two"><label>Formato<select name="size"><option value="A6">A6 (105×148 mm)</option><option value="A5">A5 (148×210 mm)</option><option value="A4">A4</option></select></label>
     <label>Periodo da<input type="date" name="from" value="${dk(startOfWeek(today()))}"></label></div>
-    <label class="inline"><input type="checkbox" name="holes" checked> Agenda a 6 fori: margine libero di 30 mm</label>
+    <label class="inline"><input type="checkbox" name="holes" checked> Margine libero per i fori</label><label>Larghezza margine fori (mm)<input type="number" name="margin" min="8" max="35" value="15"></label>
     <label class="inline"><input type="checkbox" name="duplex" checked> Fronte/retro (il margine fori si alterna sulle pagine pari)</label>
     <button class="bbtn" type="submit">Crea e stampa / salva PDF</button>
     <p class="muted">Si apre la stampa del telefono: scegli "Salva come PDF" oppure la stampante. Imposta scala 100% e nessun margine aggiuntivo.</p></form>`;
@@ -598,7 +598,7 @@ function buildPrint(o) {
     }
   } else if (o.kind === 'prodotti') {
     const ps = B().products.slice().sort((a, b) => M.categories.indexOf(a.cat) - M.categories.indexOf(b.cat));
-    const per = o.size === 'A4' ? 6 : 3;
+    const per = o.size === 'A4' ? 6 : o.size === 'A6' ? 2 : 3;
     for (let i = 0; i < Math.max(ps.length, 1); i += per) pages.push(pageW('Scheda prodotti', `${ps.length} prodotti`, ps.slice(i, i + per).map(p => `<div class="pprod">${p.photo ? `<img src="${p.photo}" alt="">` : '<div class="pimg"></div>'}<div><h3>${esc(p.name)}</h3><div class="psub">${esc(p.brand || '')} · ${esc(p.cat || '')}</div>
       ${p.actives ? `<p><b>Attivi:</b> ${esc(p.actives)}</p>` : ''}${p.usage ? `<p><b>Uso:</b> ${esc(p.usage)}</p>` : ''}
       <p><small>${p.opened ? 'Aperto ' + fmt(fromDk(p.opened), { day: 'numeric', month: 'short', year: '2-digit' }) : ''}${p.pao ? ' · PAO ' + esc(p.pao) + 'M' : ''}${p.expiry ? ' · Scad. ' + fmt(fromDk(p.expiry), { month: 'short', year: '2-digit' }) : ''}</small></p></div></div>`).join('') || '<p>Nessun prodotto in archivio.</p>'));
@@ -622,11 +622,7 @@ function buildPrint(o) {
       pages.push(pageW('Diario dei progressi', fmt(s, { month: 'long', year: 'numeric' }), `<table class="ptab small"><tr><th>G</th>${M.skin.slice(0, 7).map(([, l]) => `<th>${l.slice(0, 4)}.</th>`).join('')}<th>Note</th></tr>${rows}</table><p><small>Scala 1–5. Idrat., Lumin., Elast., Unif., Secch., Ross., Sens.</small></p>`));
     });
   }
-  const holes = o.holes ? 30 : 12, other = 12;
-  const pageCss = o.duplex && o.holes
-    ? `@page{size:${o.size};margin:12mm ${other}mm 12mm ${holes}mm}@page :left{margin-left:${other}mm;margin-right:${holes}mm}@page :right{margin-left:${holes}mm;margin-right:${other}mm}`
-    : `@page{size:${o.size};margin:12mm ${other}mm 12mm ${holes}mm}`;
-  $('#print').innerHTML = `<style>${pageCss}</style>` + pages.join('');
+  window.PRINT.render(pages, o);
 }
 
 // ---------- registrazione nel journal ----------
@@ -784,7 +780,7 @@ document.addEventListener('submit', e => {
     save(); A.flash('Scheda pelle salvata.'); return A.render();
   }
   if (id === 'pdfF') {
-    buildPrint({ kind: fd.get('kind'), size: fd.get('size'), from: fd.get('from'), holes: !!fd.get('holes'), duplex: !!fd.get('duplex') });
+    buildPrint({ kind: fd.get('kind'), size: fd.get('size'), from: fd.get('from'), holes: !!fd.get('holes'), duplex: !!fd.get('duplex'), margin: +fd.get('margin') || 15 });
     try { window.print(); } catch { A.flash('Stampa non disponibile qui: apri l\'app pubblicata.'); }
   }
 });

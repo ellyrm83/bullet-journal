@@ -426,6 +426,7 @@ async function vSettings() {
       <input type="text" id="cid" value="${esc(S.settings.clientId)}" placeholder="${esc((window.BUJO_CONFIG || {}).googleClientId || '…apps.googleusercontent.com')}">
       <button class="btn" data-act="savecid" style="margin-top:8px">Salva</button></div>
       <h2 style="margin-top:10px">Calendari da trasformare</h2>${cals}</div>
+     <div class="card"><h2>${hi('printer')} Stampa</h2><p class="muted">Pagine A6, A5 o A4 con margine per forarle e metterle nel raccoglitore.</p><button class="btn" data-act="goprint">Apri stampa</button></div>
      <div class="card"><h2>Legenda</h2><div class="key">
       <b>•</b><span>Attività da fare</span><b>×</b><span>Attività fatta</span><b>></b><span>Migrata (spostata a un altro giorno)</span>
       <b><</b><span>Programmata nel log futuro</span><b>○</b><span>Evento (dal calendario o scritto da te)</span><b>●</b><span>Evento avvenuto</span>
@@ -522,6 +523,7 @@ document.addEventListener('click', async e => {
       return render();
     }
     case 'now': cursor = today(); return render();
+    case 'goprint': return setView('print');
     case 'goday': return setView('day', fromDk(b.dataset.day));
     case 'gomonth': return setView('month', fromDk(b.dataset.month));
     case 'star': b.classList.toggle('on'); return;
@@ -595,7 +597,7 @@ document.addEventListener('click', async e => {
 const API = window.BUJO = {
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
-  views: {}, dayExtras: [], dayTop: [], gcalInsert, isDemo
+  views: {}, dayExtras: [], dayTop: [], gcalInsert, isDemo, fetchEvents, byDay
 };
 
 // ---------- avvio ----------
