@@ -408,7 +408,7 @@ async function vMonth() {
     const evRows = evs.map(x => {
       const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
       const t = x.allDay ? (codeTime(x.title) || (multi ? 'tutto il g.' : 'tutto il giorno')) : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
-      return `<div class="mi"><span class="mt">${t}</span><span class="cal" style="background:${esc(x.color)}"></span><span class="mtx">${esc(x.title)}${x.location ? ` <span class="muted">· ${esc(x.location)}</span>` : ''}</span></div>`;
+      return `<div class="mi"><span class="mt">${t}</span><span class="cal" style="background:${esc(x.color)}"></span><span class="mtx">${esc(x.title)}</span></div>`;
     });
     const myRows = mine.map(x => `<div class="mi ${x.status}"><span class="mt">${x.status === 'done' ? '×' : x.type === 'event' ? '○' : '•'}</span><span class="mtx">${x.prio ? '★ ' : ''}${esc(x.text)}</span></div>`);
     const items = evRows.concat(myRows);
