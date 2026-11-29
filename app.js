@@ -397,8 +397,14 @@ async function vMonth() {
   for (let d = new Date(s); d < e; d = addDays(d, 1)) {
     const k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.type !== 'note');
     const wd = (d.getDay() + 6) % 7;
-    const items = [...evs.map(x => esc(x.title)), ...mine.map(x => (x.status === 'done' ? '× ' : '• ') + esc(x.text))];
-    rows += `<li class="${wd > 4 ? 'we' : ''} ${sameDay(d, today()) ? 'today' : ''}" data-act="goday" data-day="${k}"><span class="n">${d.getDate()}</span><span class="w">${WD[wd]}</span><span class="ev">${items.slice(0, 3).join(' · ')}${items.length > 3 ? ` <span class="muted">+${items.length - 3}</span>` : ''}</span></li>`;
+    const evRows = evs.map(x => {
+      const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
+      const t = x.allDay ? (multi ? 'tutto il g.' : 'tutto il giorno') : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
+      return `<div class="mi"><span class="mt">${t}</span><span class="cal" style="background:${esc(x.color)}"></span><span class="mtx">${esc(x.title)}${x.location ? ` <span class="muted">· ${esc(x.location)}</span>` : ''}</span></div>`;
+    });
+    const myRows = mine.map(x => `<div class="mi ${x.status}"><span class="mt">${x.status === 'done' ? '×' : x.type === 'event' ? '○' : '•'}</span><span class="mtx">${x.prio ? '★ ' : ''}${esc(x.text)}</span></div>`);
+    const items = evRows.concat(myRows);
+    rows += `<li class="${wd > 4 ? 'we' : ''} ${sameDay(d, today()) ? 'today' : ''} ${items.length ? '' : 'empty'}" data-act="goday" data-day="${k}"><span class="n">${d.getDate()}</span><span class="w">${WD[wd]}</span><span class="ev">${items.join('') || '<span class="muted">—</span>'}</span></li>`;
   }
   const mt = list(mkey);
   const done = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task' && x.status === 'done').length, 0);

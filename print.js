@@ -76,8 +76,8 @@ async function pMonth(o) {
   const f = fromDk(o.from), s = new Date(f.getFullYear(), f.getMonth(), 1), e = addMonths(s, 1), map = await evsFor(s, e), S = A.state();
   let rows = '';
   for (let d = new Date(s); d < e; d = addDays(d, 1)) {
-    const k = dk(d), w = (d.getDay() + 6) % 7, it = [...(map[k] || []).map(x => esc(x.title)), ...(S.logs[k] || []).filter(x => x.type !== 'note').map(x => esc(x.text))];
-    rows += `<div class="pm ${w > 4 ? 'we' : ''}"><b>${d.getDate()}</b><i>${WD[w][0]}</i><span>${it.slice(0, 2).join(' · ')}</span></div>`;
+    const k = dk(d), w = (d.getDay() + 6) % 7, it = [...(map[k] || []).map(x => (x.allDay ? '' : String(x.start.getHours()).padStart(2, '0') + ':' + String(x.start.getMinutes()).padStart(2, '0') + ' ') + esc(x.title)), ...(S.logs[k] || []).filter(x => x.type !== 'note').map(x => esc(x.text))];
+    rows += `<div class="pm ${w > 4 ? 'we' : ''}"><b>${d.getDate()}</b><i>${WD[w][0]}</i><span>${it.join(' · ')}</span></div>`;
   }
   const mt = (S.logs[dk(s).slice(0, 7)] || []).map(x => `<li><b>${(SYM[x.type] || SYM.task)[x.status] || '•'}</b>${esc(x.text)}</li>`).join('');
   return [page(fmt(s, { month: 'long' }), String(s.getFullYear()), `<div class="pmonth">${rows}</div>`, 'cestino'), page('Obiettivi del mese', fmt(s, { month: 'long', year: 'numeric' }), `<ul class="plog">${mt}</ul>${lines(o.size === 'A6' ? 12 : 20)}`)];

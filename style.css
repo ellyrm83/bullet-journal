@@ -634,3 +634,15 @@ details.off summary{cursor:pointer;padding:4px 0}
 }
 .accbox{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}
 .acchead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px;word-break:break-all}
+
+/* mese dettagliato con orari */
+.mlog li{align-items:flex-start;padding:7px 0}
+.mlog .n,.mlog .w{padding-top:1px}
+.mlog .ev{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mlog .mi{display:flex;align-items:baseline;gap:6px;font-size:13.5px;line-height:1.3}
+.mlog .mt{flex:0 0 78px;font-variant-numeric:tabular-nums;color:var(--soft);font-size:12.5px;white-space:nowrap}
+.mlog .mi .cal{flex:none;width:7px;height:7px;border-radius:50%;align-self:center}
+.mlog .mtx{min-width:0;word-break:break-word}
+.mlog .mi.done .mtx{text-decoration:line-through;color:var(--soft)}
+.mlog .mi:not(:has(.cal)) .mt{flex-basis:91px;text-align:left;padding-left:0}
+.mlog li.empty .ev{padding-top:0}
