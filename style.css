@@ -632,3 +632,5 @@ details.off summary{cursor:pointer;padding:4px 0}
   #print.sz-A6 .ptrack2 td span{width:2.6mm;height:2.6mm}
   #print.sz-A6 .ptrack2{font-size:.68em}
 }
+.accbox{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}
+.acchead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px;word-break:break-all}

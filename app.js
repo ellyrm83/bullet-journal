@@ -62,13 +62,22 @@ function setView(v, c) {
 }
 $('#syncBtn').addEventListener('click', async () => {
   evCache.clear();
-  if (!isDemo() && !token) { await signIn(true); }
+  if (!isDemo()) { const miss = accounts.find(x => !tokOf(x)); if (miss) await signIn(true, miss); }
   render();
 });
 
 // ---------- Google Calendar ----------
-let token = null, tokenExp = 0, tokenClient = null, calList = null;
-try { const t = JSON.parse(sessionStorage.getItem('bujo.tok') || 'null'); if (t && t.exp > Date.now()) { token = t.v; tokenExp = t.exp; } } catch {}
+// ---------- account Google collegati (ognuno separato, nessun dato condiviso tra loro) ----------
+let accounts = Array.isArray(S.settings.accounts) && S.settings.accounts.length ? S.settings.accounts : [{ id: 'a0', email: '' }];
+S.settings.accounts = accounts;
+const toks = {};
+try { Object.assign(toks, JSON.parse(sessionStorage.getItem('bujo.toks') || '{}')); } catch {}
+try { const t = JSON.parse(sessionStorage.getItem('bujo.tok') || 'null'); if (t && !toks.a0) toks.a0 = t; } catch {}
+const saveToks = () => { try { sessionStorage.setItem('bujo.toks', JSON.stringify(toks)); } catch {} };
+const tokOf = a => { const t = toks[a.id]; return t && t.exp > Date.now() ? t.v : null; };
+const anyToken = () => accounts.some(tokOf);
+const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events';
+let calList = null;
 
 function gisReady() {
   return new Promise(res => {
@@ -76,55 +85,89 @@ function gisReady() {
     check();
   });
 }
-async function signIn(interactive) {
+// interactive: con finestra di Google; pick: scegli un account (per aggiungerne uno nuovo)
+async function signIn(interactive, acc = accounts[0], pick = false) {
   if (isDemo()) return false;
   await gisReady();
   return new Promise(res => {
-    tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: clientId(),
-      scope: 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events',
-      callback: r => {
+    const cfg = {
+      client_id: clientId(), scope: SCOPE,
+      callback: async r => {
         if (r.error) { if (interactive) flash('Accesso a Google non riuscito: ' + r.error); return res(false); }
-        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 60) * 1000;
-        sessionStorage.setItem('bujo.tok', JSON.stringify({ v: token, exp: tokenExp }));
-        res(true);
+        toks[acc.id] = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 }; saveToks();
+        try { const p = await gapiAs(acc, 'calendars/primary'); acc.email = p.id; } catch {}
+        const dup = accounts.find(x => x !== acc && x.email && x.email === acc.email);
+        if (dup) { delete toks[acc.id]; saveToks(); accounts = S.settings.accounts = accounts.filter(x => x !== acc); toks[dup.id] = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 }; saveToks(); flash(acc.email + ' è già collegato.'); }
+        save(); calList = null; evCache.clear(); res(true);
       },
       error_callback: () => res(false)
-    });
-    tokenClient.requestAccessToken({ prompt: interactive ? '' : 'none' });
+    };
+    if (acc.email && !pick) { cfg.login_hint = acc.email; cfg.hint = acc.email; }
+    const tc = google.accounts.oauth2.initTokenClient(cfg);
+    tc.requestAccessToken({ prompt: pick ? 'select_account' : (interactive ? '' : 'none') });
   });
 }
-// crea un evento nel calendario principale (usato per visite e cose importanti, con promemoria di Google)
+async function addAccount() {
+  const acc = { id: 'a' + Date.now().toString(36), email: '' };
+  accounts.push(acc); S.settings.accounts = accounts;
+  const ok = await signIn(true, acc, true);
+  if (!ok || !toks[acc.id]) { accounts = S.settings.accounts = accounts.filter(x => x !== acc); save(); return false; }
+  flash('Collegato: ' + (acc.email || 'nuovo account'));
+  return true;
+}
+function removeAccount(id) {
+  const acc = accounts.find(a => a.id === id); if (!acc) return;
+  const t = tokOf(acc); if (t && window.google) google.accounts.oauth2.revoke(t, () => {});
+  delete toks[id]; saveToks();
+  if (accounts.length > 1) accounts = S.settings.accounts = accounts.filter(a => a.id !== id);
+  else acc.email = '';
+  if (Array.isArray(S.settings.calendars)) S.settings.calendars = S.settings.calendars.filter(k => !k.startsWith(id + '|'));
+  save(); calList = null; evCache.clear();
+}
+// crea un evento nel calendario principale del primo account (visite e cose importanti, con promemoria di Google)
 async function gcalInsert(body) {
   if (isDemo()) throw new Error('demo');
-  if (!token || Date.now() > tokenExp) { const ok = await signIn(true); if (!ok) throw new Error('auth'); }
-  const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (r.status === 401 || r.status === 403) { token = null; sessionStorage.removeItem('bujo.tok'); throw new Error('auth'); }
+  const acc = accounts[0];
+  if (!tokOf(acc)) { const ok = await signIn(true, acc); if (!ok) throw new Error('auth'); }
+  const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', headers: { Authorization: 'Bearer ' + tokOf(acc), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 401 || r.status === 403) { delete toks[acc.id]; saveToks(); throw new Error('auth'); }
   if (!r.ok) throw new Error('Errore Google ' + r.status);
   evCache.clear();
   return r.json();
 }
-async function gapi(path, params = {}) {
-  if (!token || Date.now() > tokenExp) { token = null; throw new Error('auth'); }
+async function gapiAs(acc, path, params = {}) {
+  const t = tokOf(acc); if (!t) throw new Error('auth');
   const u = new URL('https://www.googleapis.com/calendar/v3/' + path);
   Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
-  const r = await fetch(u, { headers: { Authorization: 'Bearer ' + token } });
-  if (r.status === 401) { token = null; sessionStorage.removeItem('bujo.tok'); throw new Error('auth'); }
+  const r = await fetch(u, { headers: { Authorization: 'Bearer ' + t } });
+  if (r.status === 401) { delete toks[acc.id]; saveToks(); throw new Error('auth'); }
   if (!r.ok) throw new Error('Errore Google ' + r.status);
   return r.json();
 }
 async function getCalendars() {
   if (calList) return calList;
-  const out = []; let pageToken;
-  do {
-    const r = await gapi('users/me/calendarList', pageToken ? { pageToken } : {});
-    out.push(...r.items); pageToken = r.nextPageToken;
-  } while (pageToken);
-  calList = out.map(c => ({ id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor, selected: !!c.selected, primary: !!c.primary }));
+  const all = [];
+  for (const acc of accounts) {
+    if (!tokOf(acc)) continue;
+    try {
+      let pageToken;
+      do {
+        const r = await gapiAs(acc, 'users/me/calendarList', pageToken ? { pageToken } : {});
+        (r.items || []).forEach(c => all.push({ key: acc.id + '|' + c.id, id: c.id, acc, name: c.summaryOverride || c.summary, color: c.backgroundColor, selected: !!c.selected, primary: !!c.primary }));
+        pageToken = r.nextPageToken;
+      } while (pageToken);
+    } catch {}
+  }
+  calList = all;
   return calList;
 }
 function activeCalendars(list) {
-  if (Array.isArray(S.settings.calendars)) return list.filter(c => S.settings.calendars.includes(c.id));
+  if (Array.isArray(S.settings.calendars)) {
+    const sel = S.settings.calendars.map(k => k.includes('|') && /^a[0-9a-z]+\|/.test(k) ? k : 'a0|' + k);
+    const known = new Set(sel.map(k => k.split('|')[0]));
+    // calendari di un account appena aggiunto: di base attivi quelli visibili
+    return list.filter(c => sel.includes(c.key) || (!known.has(c.acc.id) && (c.selected || c.primary)));
+  }
   return list.filter(c => c.selected || c.primary);
 }
 
@@ -134,16 +177,24 @@ async function fetchEvents(start, end) {
   if (evCache.has(key)) return evCache.get(key);
   let events;
   if (isDemo()) events = demoEvents(start, end);
-  else if (!token || Date.now() > tokenExp) { API.needAuth = true; return []; }
+  else if (!anyToken()) { API.needAuth = true; API.missing = accounts.slice(); return []; }
   else {
-    API.needAuth = false;
+    API.needAuth = false; API.missing = accounts.filter(x => !tokOf(x));
     const cals = activeCalendars(await getCalendars());
-    const lists = await Promise.all(cals.map(async c => {
+    const lists = await Promise.all(cals.map(c => fetchCal(c, start, end).catch(() => [])));
+    events = lists.flat();
+  }
+  events.sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+  evCache.set(key, events);
+  return events;
+}
+async function fetchCal(c, start, end) {
+  {
       const items = []; let pageToken;
       do {
         const p = { timeMin: start.toISOString(), timeMax: end.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '2500' };
         if (pageToken) p.pageToken = pageToken;
-        const r = await gapi('calendars/' + encodeURIComponent(c.id) + '/events', p);
+        const r = await gapiAs(c.acc, 'calendars/' + encodeURIComponent(c.id) + '/events', p);
         items.push(...(r.items || [])); pageToken = r.nextPageToken;
       } while (pageToken);
       return items.filter(e => e.status !== 'cancelled').filter(e => {
@@ -157,15 +208,10 @@ async function fetchEvents(start, end) {
           start: allDay ? fromDk(e.start.date) : new Date(e.start.dateTime),
           end: allDay ? fromDk(e.end.date) : new Date(e.end.dateTime),
           location: e.location || '', description: e.description || '',
-          color: c.color || '#4f7a6b', cal: c.name, link: e.htmlLink
+          color: c.color || '#4f7a6b', cal: c.name + (accounts.length > 1 && c.acc.email ? ' · ' + c.acc.email : ''), link: e.htmlLink
         };
       });
-    }));
-    events = lists.flat();
   }
-  events.sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
-  evCache.set(key, events);
-  return events;
 }
 // giorni toccati da un evento
 function eventDays(e) {
@@ -315,7 +361,7 @@ async function vDay() {
   }
   const isToday = sameDay(d, today());
   return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + API.dayTop.map(f => f(key, evs)).join('') + banner +
-    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${API.needAuth ? `<div class="connect"><span>Collega Google Calendar per vedere qui i tuoi impegni.</span><button class="btn" data-act="signin">Accedi</button></div>` : ''}${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('finestra', 70)}<p class="muted">Nessun impegno in calendario: una giornata tutta tua.</p></div>`}</div>
+    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${(API.missing || []).map(x => `<div class="connect"><span>${x.email ? 'Ricollega ' + esc(x.email) : 'Collega Google Calendar per vedere qui i tuoi impegni.'}</span><button class="btn" data-act="signin" data-acc="${x.id}">Accedi</button></div>`).join('')}${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('finestra', 70)}<p class="muted">Nessun impegno in calendario: una giornata tutta tua.</p></div>`}</div>
      <div class="card"><h2>${hi('journal')} Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('tazza', 76)}<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p></div>`}
      ${addBar(key, 'Scrivi una voce…')}</div>
      ${API.dayExtras.map(f => f(key)).join('')}
@@ -413,12 +459,17 @@ async function vHabits() {
 async function vSettings() {
   let cals = '';
   if (isDemo()) cals = '<p class="muted">Modalità demo: stai vedendo eventi di esempio. Inserisci l\'ID client qui sopra per collegare il tuo Google Calendar.</p>';
-  else if (!token) cals = '<button class="btn" data-act="signin">Accedi con Google</button>';
   else {
-    const all = await getCalendars(), act = activeCalendars(all).map(c => c.id);
-    cals = all.map(c => `<label class="calrow"><input type="checkbox" data-act="cal" value="${esc(c.id)}" ${act.includes(c.id) ? 'checked' : ''}><span class="cal" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(c.color)}"></span>${esc(c.name)}</label>`).join('') +
-      `<label class="calrow"><input type="checkbox" data-act="declined" ${S.settings.showDeclined ? 'checked' : ''}>Mostra anche gli inviti rifiutati</label>
-       <button class="btn ghost" data-act="signout" style="margin-top:8px">Scollega Google</button>`;
+    const all = await getCalendars(), act = activeCalendars(all).map(c => c.key);
+    cals = accounts.map(acc => {
+      const on = !!tokOf(acc), mine = all.filter(c => c.acc === acc);
+      return `<div class="accbox"><div class="acchead"><b>${acc.email ? esc(acc.email) : 'Account Google'}</b><span class="muted">${on ? 'collegato' : 'da collegare'}</span></div>
+        ${on ? mine.map(c => `<label class="calrow"><input type="checkbox" data-act="cal" value="${esc(c.key)}" ${act.includes(c.key) ? 'checked' : ''}><span class="cal" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(c.color)}"></span>${esc(c.name)}</label>`).join('') : ''}
+        <div class="row" style="display:flex;gap:6px;margin-top:6px">${on ? '' : `<button class="btn" data-act="signin" data-acc="${acc.id}">Accedi</button>`}${acc.email || accounts.length > 1 ? `<button class="btn ghost" data-act="signout" data-acc="${acc.id}">Scollega</button>` : ''}</div></div>`;
+    }).join('') +
+      `<button class="btn" data-act="addacc" style="margin:6px 0 10px">+ Aggiungi un altro account Google</button>
+       <p class="muted">Ogni account resta separato: l'app legge i calendari di ciascuno senza unirli né copiare contatti.</p>
+       <label class="calrow"><input type="checkbox" data-act="declined" ${S.settings.showDeclined ? 'checked' : ''}>Mostra anche gli inviti rifiutati</label>`;
   }
   return head('Impostazioni', '', false) +
     `<div class="card"><h2>Google Calendar</h2>
@@ -432,7 +483,7 @@ async function vSettings() {
       <b><</b><span>Programmata nel log futuro</span><b>○</b><span>Evento (dal calendario o scritto da te)</span><b>●</b><span>Evento avvenuto</span>
       <b>–</b><span>Nota</span><b style="color:var(--accent)">★</b><span>Priorità</span></div>
       <p class="muted">Tocca il simbolo per segnare fatto; ⋯ per migrare, programmare, modificare o eliminare.</p></div>
-     <div class="card"><h2>Dati</h2><p class="muted">Attività, note e abitudini restano solo su questo telefono. Il calendario viene solo letto, mai modificato.</p>
+     <div class="card"><h2>Dati</h2><p class="muted">Attività, note e abitudini restano solo su questo telefono. Il calendario viene solo letto; ci scrivo solo le visite e le cose importanti che scegli tu, nel primo account.</p>
       <button class="btn ghost" data-act="export">Scarica backup</button> <label class="btn ghost" style="display:inline-block">Ripristina backup<input type="file" accept="application/json" data-act="import" hidden></label></div>`;
 }
 
@@ -527,13 +578,12 @@ document.addEventListener('click', async e => {
     case 'goday': return setView('day', fromDk(b.dataset.day));
     case 'gomonth': return setView('month', fromDk(b.dataset.month));
     case 'star': b.classList.toggle('on'); return;
-    case 'signin': { const ok = await signIn(true); if (ok) { calList = null; evCache.clear(); } return render(); }
-    case 'signout':
-      if (token && window.google) google.accounts.oauth2.revoke(token, () => {});
-      token = null; calList = null; evCache.clear(); sessionStorage.removeItem('bujo.tok'); return render();
+    case 'signin': { const acc = accounts.find(x => x.id === b.dataset.acc) || accounts.find(x => !tokOf(x)) || accounts[0]; await signIn(true, acc); return render(); }
+    case 'addacc': { await addAccount(); return render(); }
+    case 'signout': { const acc = accounts.find(x => x.id === b.dataset.acc) || accounts[0]; if (!(await askYes('Scollegare ' + (acc.email || 'questo account') + '?'))) return; removeAccount(acc.id); return render(); }
     case 'retry': evCache.clear(); return render();
     case 'savecid':
-      S.settings.clientId = $('#cid').value.trim(); save(); token = null; calList = null; evCache.clear();
+      S.settings.clientId = $('#cid').value.trim(); save(); Object.keys(toks).forEach(k => delete toks[k]); saveToks(); calList = null; evCache.clear();
       flash(S.settings.clientId ? 'ID salvato. Ora accedi con Google.' : 'Modalità demo attiva.'); return render();
     case 'export': {
       const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
@@ -605,7 +655,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 if (isDemo()) flash('Modalità demo: eventi di esempio. Collega Google Calendar da ⚙︎.', 5000);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => render()); else render();
 // prova a ricollegarsi a Google in silenzio (se hai già dato il consenso)
-if (!isDemo() && !token) gisReady().then(() => signIn(false)).then(ok => { if (ok) { calList = null; evCache.clear(); render(); } }).catch(() => {});
+if (!isDemo()) gisReady().then(async () => {
+  let any = false;
+  for (const acc of accounts) if (!tokOf(acc) && acc.email) { if (await signIn(false, acc)) any = true; }
+  if (!accounts[0].email && !tokOf(accounts[0])) any = (await signIn(false, accounts[0])) || any;
+  if (any) render();
+}).catch(() => {});
 // tornando sull'app dopo un po', ricarica gli eventi
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); if (view !== 'settings') render(); } });
 })();
