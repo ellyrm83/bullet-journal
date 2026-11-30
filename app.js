@@ -368,12 +368,68 @@ async function vDay() {
     if (open.length) banner = `<div class="banner"><span>Hai <b>${open.length}</b> attività aperte dai giorni passati.</span><button class="btn" data-act="migrateAll">Migra a oggi ></button></div>`;
   }
   const isToday = sameDay(d, today());
-  return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) + API.dayTop.map(f => f(key, evs)).join('') + banner +
-    `<div class="card"><h2>${hi('calendar')} Dall'agenda</h2>${(API.missing || []).map(x => `<div class="connect"><span>${x.email ? 'Ricollega ' + esc(x.email) : 'Collega Google Calendar per vedere qui i tuoi impegni.'}</span><button class="btn" data-act="signin" data-acc="${x.id}">Accedi</button></div>`).join('')}${evs.length ? `<ul class="entries">${evs.map(e => eventHTML(e, key)).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('finestra', 70)}<p class="muted">Nessun impegno in calendario: una giornata tutta tua.</p></div>`}</div>
-     <div class="card"><h2>${hi('journal')} Log del giorno</h2>${mine.length ? `<ul class="entries">${mine.map(entryHTML).join('')}</ul>` : `<div class="emptysc">${window.ICONS.scene('tazza', 76)}<p class="muted">Scrivi attività, eventi o note: un tocco sul simbolo per segnarle fatte.</p></div>`}
-     ${addBar(key, 'Scrivi una voce…')}</div>
-     ${API.dayExtras.map(f => f(key)).join('')}
-     ${moodPicker(key)}`;
+  const connect = (API.missing || []).map(x => `<div class="connect"><span>${x.email ? 'Ricollega ' + esc(x.email) : 'Collega Google Calendar per vedere qui i tuoi impegni.'}</span><button class="btn" data-act="signin" data-acc="${x.id}">Accedi</button></div>`).join('');
+  return head(isToday ? 'Oggi' : fmt(d, { weekday: 'long' }), fmt(d, { weekday: isToday ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' })) +
+    API.dayTop.map(f => f(key, evs)).join('') + banner + connect +
+    plannerPage(d, key, evs, mine) +
+    API.dayExtras.map(f => f(key)).join('');
+}
+
+// ---------- pagina "quaderno" del giorno ----------
+const MONTHS_S = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+const TABC = ['#F3B9AE', '#F6CF9A', '#F2E08E', '#C9DFA8', '#A8D5C2', '#A9CDE3', '#B9BEE8', '#D3B5E3', '#EDB3CF', '#F3B9AE', '#F6CF9A', '#C9DFA8'];
+const HL = ['#FFE96B', '#FF9EDB', '#9EF0C8', '#9ED8FF', '#FFC48A', '#D6B5FF'];
+const MOTTI = ['Un passo alla volta', 'Oggi scelgo la calma', 'Respira, ce la fai', 'Gentile con me stessa', 'Piccole cose, grande cuore', 'Fai spazio alla gioia', 'Vai piano, vai lontano'];
+function sideTabs(d) {
+  return `<div class="ptabs">${MONTHS_S.map((m, i) => `<button class="${i === d.getMonth() ? 'on' : ''}" style="--tc:${TABC[i]}" data-act="gomonth" data-month="${d.getFullYear()}-${pad(i + 1)}">${m}</button>`).join('')}</div>`;
+}
+function plannerPage(d, key, evs, mine) {
+  const I = window.ICONS, seed = d.getDate() + d.getMonth() * 31;
+  S.focus = S.focus || {};
+  const tasks = mine.filter(x => x.type === 'task' && x.status !== 'migrated' && x.status !== 'scheduled');
+  const top = tasks.filter(x => x.prio).slice(0, 3), rest = tasks.filter(x => !top.includes(x));
+  const notes = mine.filter(x => x.type !== 'task');
+  const moved = mine.filter(x => x.status === 'migrated' || x.status === 'scheduled');
+  const allDay = evs.filter(e => e.allDay || !sameDay(e.start, d));
+  const timed = evs.filter(e => !e.allDay && sameDay(e.start, d));
+  const h0 = Math.min(7, ...timed.map(e => e.start.getHours())), h1 = Math.max(22, ...timed.map(e => e.end.getHours()));
+  const check = x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><button class="pcirc" data-act="toggle">${x.status === 'done' ? '✓' : ''}</button><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`;
+  let hours = '';
+  for (let h = h0; h <= h1; h++) {
+    const here = timed.filter(e => e.start.getHours() === h);
+    hours += `<div class="hr"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(e.title)}</span></span>`).join('')}</div></div>`;
+  }
+  const v = S.mood[key];
+  return `<div class="planner">
+    <div class="spiral">${'<i></i>'.repeat(14)}</div>
+    ${sideTabs(d)}
+    <div class="ppaper">
+      <div class="pphead"><div class="ppday"><span>${fmt(d, { weekday: 'long' })}</span><b>${d.getDate()}</b><span>${fmt(d, { month: 'long' })}</span></div>
+        <div class="ppstick">${I.scene(I.SCENES[seed % I.SCENES.length], 74)}</div></div>
+      ${allDay.length ? `<div class="pallday">${allDay.map((e, i) => `<span class="tag2 entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(i + 3) % HL.length]}">${codeTime(e.title) ? `<i>${codeTime(e.title)}</i> ` : ''}<span class="hw">${esc(e.title)}</span></span>`).join('')}</div>` : ''}
+      <div class="pgrid2">
+        <div class="pcolL">
+          <section class="psec"><h3><span class="lbl" style="--lc:#F6C7BD">Le mie 3 cose</span></h3>
+            <ol class="ptop">${[0, 1, 2].map(i => top[i] ? `<li class="entry pl task ${top[i].status}" data-id="${top[i].id}"><button class="pbox2" data-act="toggle">${top[i].status === 'done' ? '✓' : ''}</button><span class="hw">${esc(top[i].text)}</span><button class="more" data-act="menu">⋯</button></li>` : `<li class="emptyl"><span class="pbox2"></span><span class="line"></span></li>`).join('')}</ol></section>
+          <section class="psec"><h3><span class="lbl" style="--lc:#CFE3C0">Da fare</span></h3>
+            <ul class="plist">${rest.map(check).join('')}${rest.length < 4 ? '<li class="emptyl"><span class="pcirc"></span><span class="line"></span></li>'.repeat(4 - rest.length) : ''}</ul></section>
+          ${notes.length ? `<section class="psec"><h3><span class="lbl" style="--lc:#E3D5F0">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}</ul></section>` : ''}
+        </div>
+        <div class="pcolR">
+          <section class="psec"><h3><span class="lbl" style="--lc:#BFE0EE">Programma</span></h3><div class="phrs">${hours}</div></section>
+        </div>
+      </div>
+      <div class="pgrid2 low">
+        <section class="psec focus"><h3><span class="lbl" style="--lc:#F7E3A1">Il mio focus</span></h3>
+          <textarea class="hw focusin" data-focus="${key}" rows="2" placeholder="${MOTTI[seed % MOTTI.length]}…">${esc(S.focus[key] || '')}</textarea>
+          <div class="motto">${MOTTI[(seed + 3) % MOTTI.length]}</div></section>
+        <section class="psec"><h3><span class="lbl" style="--lc:#F1C9DA">Spostato a un altro giorno</span></h3>
+          <ul class="plist small">${moved.map(x => `<li><span class="pdash">${x.status === 'scheduled' ? '<' : '>'}</span><span class="hw">${esc(x.text)}</span></li>`).join('') || '<li class="emptyl"><span class="line"></span></li><li class="emptyl"><span class="line"></span></li>'}</ul></section>
+      </div>
+      <div class="pmood"><span class="hw">Come mi sento</span>${MOODS.map((m, i) => `<button data-act="mood" data-v="${i + 1}" data-day="${key}" class="${v === i + 1 ? 'on' : ''}" aria-label="${m[1]}">${m[0]}</button>`).join('')}</div>
+      ${addBar(key, 'Scrivi una voce… (★ = tra le 3 cose)')}
+    </div>
+  </div>`;
 }
 
 const MOODS = [['giù'], ['così'], ['ok'], ['bene'], ['top']].map((m, i) => [window.ICONS.mood(i + 1, 30), m[0]]);
@@ -575,6 +631,10 @@ document.addEventListener('submit', e => {
   render().then(() => { const nf = document.querySelector(`form.add[data-key="${f.dataset.key}"]`); if (nf) { nf.type.value = type; nf.text.focus(); } });
 });
 
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.focus) return;
+  S.focus = S.focus || {}; S.focus[t.dataset.focus] = t.value; save();
+});
 document.addEventListener('change', async e => {
   const t = e.target, act = t.dataset.act;
   if (t.dataset.code != null) {
