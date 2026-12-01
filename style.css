@@ -705,3 +705,31 @@ details.off summary{cursor:pointer;padding:4px 0}
 .pmood button.on{background:#f6e3d8;box-shadow:0 0 0 2px #e8b9a8}
 .ppaper .add{margin-top:10px}
 .ppaper .add input{font-family:var(--hand);font-size:20px}
+
+/* ================= QUADERNO: settimana e mese ================= */
+.ppday b.wk{font-size:46px}
+.ppday b.mo{font-size:50px;text-transform:capitalize}
+.psec.wday{border-bottom:1.5px dashed #eadfd4;padding-bottom:6px}
+.psec.wday.tod .lbl{box-shadow:0 0 0 2px #d36b8f}
+button.lbl{border:none;cursor:pointer}
+.wchips{display:flex;flex-direction:column;gap:3px;margin:2px 0}
+.wchips .hl .hw{font-size:19px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0 14px}
+.mgh{text-align:center;font-size:10px;font-weight:800;color:#5b4e48;background:var(--lc);border-radius:3px;padding:2px 0}
+.mgd{aspect-ratio:1;border:1px solid #eadfd4;background:#fff;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.mgd b{font-family:var(--hand);font-size:19px;font-weight:700;color:#3d3533;line-height:1}
+.mgd span{display:flex;gap:2px;height:5px}
+.mgd span i{width:5px;height:5px;border-radius:50%;background:#e39aa9}
+.mgd span i:nth-child(2){background:#8fc3dd}.mgd span i:nth-child(3){background:#f2cf6b}
+.mgd.tod{border:2px solid #d36b8f}
+.mrow{display:flex;gap:8px;border-bottom:1px solid #ece4da;padding:4px 0;min-height:32px;align-items:flex-start}
+.mrow.empty{align-items:center}
+.mrow .line{flex:1}
+.mn{flex:none;width:34px;border:none;background:none;display:flex;flex-direction:column;align-items:center;padding:0;line-height:1}
+.mn b{font-family:var(--hand);font-size:22px;color:#3d3533}
+.mn i{font-style:normal;font-size:9.5px;font-weight:800;color:#a0675a;text-transform:uppercase}
+.mrow.we .mn b,.mrow.we .mn i{color:#d36b8f}
+.mrow.tod{background:linear-gradient(90deg,#fff1e8,transparent)}
+.mitems{flex:1;min-width:0}
+.mitems .plist li{min-height:28px;border-bottom:none}
+.mitems .plist .hw{font-size:19px}

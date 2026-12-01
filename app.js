@@ -439,44 +439,73 @@ function moodPicker(key) {
     `<button data-act="mood" data-v="${i + 1}" data-day="${key}" style="${v === i + 1 ? 'background:#efe4d0;border-color:#c9b48d' : ''}"><span class="e">${m[0]}</span>${m[1]}</button>`).join('')}</div></div>`;
 }
 
+// cornice quaderno riutilizzabile (spirale + linguette dei mesi)
+function notebook(d, inner) {
+  return `<div class="planner"><div class="spiral">${'<i></i>'.repeat(14)}</div>${sideTabs(d)}<div class="ppaper">${inner}</div></div>`;
+}
+const evChip = (x, d, key, i) => {
+  const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
+  const t = x.allDay ? (codeTime(x.title) || '') : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
+  shownEvents[x.id] = x;
+  return `<span class="hl entry event" data-ev="${esc(x.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[i % HL.length]}">${t ? `<i>${t}</i> ` : ''}<span class="hw">${esc(x.title)}</span></span>`;
+};
+const taskRow = x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}">${x.type === 'task' ? `<button class="pcirc" data-act="toggle">${x.status === 'done' ? '✓' : ''}</button>` : `<span class="pdash">${x.type === 'event' ? '○' : '–'}</span>`}<span class="hw">${x.prio ? '★ ' : ''}${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`;
+
 async function vWeek() {
-  const s = startOfWeek(cursor), e = addDays(s, 7);
+  const s = startOfWeek(cursor), e = addDays(s, 7), I = window.ICONS;
   const map = byDay(await fetchEvents(s, e));
-  let html = head('Settimana', `${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(addDays(s, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`) + '<div class="week">';
+  const wkey = 'W-' + dk(s); S.focus = S.focus || {};
+  const LC = ['#F6C7BD', '#F7E3A1', '#CFE3C0', '#BFE0EE', '#E3D5F0', '#F1C9DA', '#F6D7B5'];
+  let days = '';
   for (let i = 0; i < 7; i++) {
-    const d = addDays(s, i), k = dk(d);
-    const evs = map[k] || []; evs.forEach(x => shownEvents[x.id] = x);
-    const mine = list(k);
-    html += `<div class="card day ${sameDay(d, today()) ? 'is-today' : ''}"><h3><span>${fmt(d, { weekday: 'long', day: 'numeric' })}</span><button class="btn ghost" data-act="goday" data-day="${k}" style="padding:2px 8px">apri</button></h3>
-      ${evs.length || mine.length ? `<ul class="entries">${evs.map(x => eventHTML(x, k, true)).join('')}${mine.map(entryHTML).join('')}</ul>` : '<p class="muted">—</p>'}</div>`;
+    const d = addDays(s, i), k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.status !== 'migrated');
+    days += `<section class="psec wday ${sameDay(d, today()) ? 'tod' : ''}"><h3><button class="lbl" style="--lc:${LC[i]}" data-act="goday" data-day="${k}">${fmt(d, { weekday: 'long' })} ${d.getDate()}</button></h3>
+      <div class="wchips">${evs.map((x, j) => evChip(x, d, k, i + j)).join('')}</div>
+      <ul class="plist">${mine.map(taskRow).join('')}${!evs.length && !mine.length ? '<li class="emptyl"><span class="line"></span></li>' : ''}</ul></section>`;
   }
-  return html + '</div>';
+  const inner = `<div class="pphead"><div class="ppday"><span>settimana</span><b class="wk">${s.getDate()}–${addDays(s, 6).getDate()}</b><span>${fmt(addDays(s, 6), { month: 'long', year: 'numeric' })}</span></div>
+      <div class="ppstick">${I.scene(I.SCENES[(s.getDate() + 2) % I.SCENES.length], 74)}</div></div>
+    ${days}
+    <div class="pgrid2 low"><section class="psec focus"><h3><span class="lbl" style="--lc:#F7E3A1">Obiettivi della settimana</span></h3>
+      <textarea class="hw focusin" data-focus="${wkey}" rows="3" placeholder="Cosa voglio fare questa settimana…">${esc(S.focus[wkey] || '')}</textarea></section>
+      <section class="psec focus"><h3><span class="lbl" style="--lc:#E3D5F0">Note</span></h3>
+      <textarea class="hw focusin" data-focus="${wkey}-n" rows="3" placeholder="…">${esc(S.focus[wkey + '-n'] || '')}</textarea></section></div>`;
+  return head('Settimana', `${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(addDays(s, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`) + notebook(s, inner);
 }
 
 async function vMonth() {
-  const s = new Date(cursor.getFullYear(), cursor.getMonth(), 1), e = addMonths(s, 1);
+  const s = new Date(cursor.getFullYear(), cursor.getMonth(), 1), e = addMonths(s, 1), I = window.ICONS;
   const map = byDay(await fetchEvents(s, e));
-  const mkey = mk(s);
+  const mkey = mk(s); S.focus = S.focus || {};
+  // mini calendario
+  const first = (s.getDay() + 6) % 7, n = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
+  let grid = WD.map((w, i) => `<div class="mgh" style="--lc:${TABC[i + 3]}">${w}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(s.getFullYear(), s.getMonth(), i), k = dk(d), c = (map[k] || []).length + list(k).filter(x => x.type !== 'note').length;
+    grid += `<button class="mgd ${sameDay(d, today()) ? 'tod' : ''}" data-act="goday" data-day="${k}"><b>${i}</b><span>${'<i></i>'.repeat(Math.min(3, c))}</span></button>`;
+  }
+  // elenco giorno per giorno
   let rows = '';
   for (let d = new Date(s); d < e; d = addDays(d, 1)) {
-    const k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.type !== 'note');
-    const wd = (d.getDay() + 6) % 7;
-    const evRows = evs.map(x => {
-      const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
-      const t = x.allDay ? (codeTime(x.title) || (multi ? 'tutto il g.' : 'tutto il giorno')) : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
-      return `<div class="mi"><span class="mt">${t}</span><span class="cal" style="background:${esc(x.color)}"></span><span class="mtx">${esc(x.title)}</span></div>`;
-    });
-    const myRows = mine.map(x => `<div class="mi ${x.status}"><span class="mt">${x.status === 'done' ? '×' : x.type === 'event' ? '○' : '•'}</span><span class="mtx">${x.prio ? '★ ' : ''}${esc(x.text)}</span></div>`);
-    const items = evRows.concat(myRows);
-    rows += `<li class="${wd > 4 ? 'we' : ''} ${sameDay(d, today()) ? 'today' : ''} ${items.length ? '' : 'empty'}" data-act="goday" data-day="${k}"><span class="n">${d.getDate()}</span><span class="w">${WD[wd]}</span><span class="ev">${items.join('') || '<span class="muted">—</span>'}</span></li>`;
+    const k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.type !== 'note' && x.status !== 'migrated'), wd = (d.getDay() + 6) % 7;
+    if (!evs.length && !mine.length) { rows += `<div class="mrow empty ${wd > 4 ? 'we' : ''}"><button class="mn" data-act="goday" data-day="${k}"><b>${d.getDate()}</b><i>${WD[wd]}</i></button><span class="line"></span></div>`; continue; }
+    rows += `<div class="mrow ${wd > 4 ? 'we' : ''} ${sameDay(d, today()) ? 'tod' : ''}"><button class="mn" data-act="goday" data-day="${k}"><b>${d.getDate()}</b><i>${WD[wd]}</i></button>
+      <div class="mitems"><div class="wchips">${evs.map((x, j) => evChip(x, d, k, d.getDate() + j)).join('')}</div>${mine.length ? `<ul class="plist">${mine.map(taskRow).join('')}</ul>` : ''}</div></div>`;
   }
   const mt = list(mkey);
   const done = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task' && x.status === 'done').length, 0);
   const tot = Object.keys(S.logs).filter(k => k.startsWith(mkey + '-')).reduce((a, k) => a + S.logs[k].filter(x => x.type === 'task').length, 0);
-  return head(fmt(s, { month: 'long' }), String(s.getFullYear())) +
-    `<div class="card"><h2>${hi('calendar')} Calendario del mese</h2><ul class="mlog">${rows}</ul></div>
-     <div class="card"><h2>${hi('pen')} Attività del mese</h2>${mt.length ? `<ul class="entries">${mt.map(entryHTML).join('')}</ul>` : '<p class="muted">Obiettivi e cose da fare entro il mese.</p>'}${addBar(mkey, 'Da fare questo mese…')}
-     ${tot ? `<p class="muted">Attività giornaliere completate: ${done} su ${tot}</p>` : ''}</div>`;
+  const inner = `<div class="pphead"><div class="ppday"><span>${s.getFullYear()}</span><b class="mo">${fmt(s, { month: 'long' })}</b></div>
+      <div class="ppstick">${I.scene(I.SCENES[(s.getMonth() + 1) % I.SCENES.length], 74)}</div></div>
+    <div class="mgrid">${grid}</div>
+    <section class="psec"><h3><span class="lbl" style="--lc:#BFE0EE">Giorno per giorno</span></h3>${rows}</section>
+    <div class="pgrid2 low"><section class="psec"><h3><span class="lbl" style="--lc:#F6C7BD">Obiettivi del mese</span></h3>
+      <ul class="plist">${mt.map(taskRow).join('') || '<li class="emptyl"><span class="pcirc"></span><span class="line"></span></li>'}</ul>
+      ${tot ? `<div class="motto" style="font-size:20px;text-align:left">${done} su ${tot} fatte ♡</div>` : ''}</section>
+      <section class="psec focus"><h3><span class="lbl" style="--lc:#F7E3A1">Da ricordare</span></h3>
+      <textarea class="hw focusin" data-focus="M-${mkey}" rows="3" placeholder="…">${esc(S.focus['M-' + mkey] || '')}</textarea></section></div>
+    ${addBar(mkey, 'Obiettivo del mese…')}`;
+  return head(fmt(s, { month: 'long' }), String(s.getFullYear())) + notebook(s, inner);
 }
 
 async function vFuture() {
