@@ -169,6 +169,8 @@ const WO = {
     ['Tapis roulant in salita', '30 min', 'Pendenza 6–10%, passo veloce: respiri forte ma riesci a parlare. In alternativa cyclette 30 min.']] },
   cardiobreve: { name: 'Cardio breve', min: 20, ex: [
     ['Cyclette o camminata', '20 min', 'Ritmo comodo: dopo il turno conta muoversi, non sfinirsi.']] },
+  runna: { name: 'Corsa del piano Runna', min: 35, ex: [
+    ['Sessione Runna', 'come da app', 'Segui la sessione del giorno nell\'app Runna. Dopo: 5 min di stretching.']] },
   mobilita: { name: 'Recupero attivo', min: 20, ex: [
     ['Passeggiata all\'aperto', '20–30 min', ''],
     ['Stretching gambe, schiena e spalle', '10 min', '']] }
@@ -255,7 +257,7 @@ async function weekInfo(ws) {
   try { evs = await A.fetchEvents(ws, addDays(ws, 7)); } catch { evs = []; }
   const by = A.byDay(evs);
   const days = [];
-  for (let i = 0; i < 7; i++) { const d = addDays(ws, i), key = dk(d); days.push({ d, key, i, sh: shiftOf(by[key] || [], key) }); }
+  for (let i = 0; i < 7; i++) { const d = addDays(ws, i), key = dk(d); days.push({ d, key, i, sh: shiftOf(by[key] || [], key), run: (by[key] || []).some(e => /corsa|camminata\/corsa|run\b|🏃/i.test(e.title)) }); }
   return { days, auth: !!A.needAuth };
 }
 function planWeek(days) {
@@ -267,6 +269,12 @@ function planWeek(days) {
   for (const x of order) { if (picked.length === 3) break; if (score(x) > 0 && !picked.some(p => Math.abs(p - x.i) === 1)) picked.push(x.i); }
   for (const x of order) { if (picked.length === 3) break; if (score(x) > 0 && !picked.includes(x.i)) picked.push(x.i); }
   picked.sort((a, b) => a - b).forEach((i, n) => { P[i].wo = 'ABC'[n]; P[i].dry = true; });
+  // i giorni con la corsa di Runna: la corsa è il cardio del giorno, niente forza
+  days.forEach((x, i) => { if (x.run) { if (P[i].wo && P[i].wo.length === 1) P[i].wo = null; P[i].wo = 'runna'; } });
+  // se la corsa ha tolto un allenamento di forza, lo sposto in un altro giorno libero
+  const have = P.filter(p => p.wo && p.wo.length === 1).length;
+  if (have < 3) { const free = order.filter(x => !P[x.i].wo && score(x) > 0 && !P.some((p, j) => p.wo && p.wo.length === 1 && Math.abs(j - x.i) === 1)); free.slice(0, 3 - have).forEach(x => { P[x.i].wo = 'X'; P[x.i].dry = true; }); }
+  let n = 0; P.forEach(p => { if (p.wo && p.wo.length === 1) p.wo = 'ABC'[n++ % 3]; });
   // cardio negli altri giorni, un giorno di recupero attivo
   let rest = false;
   days.forEach((x, i) => { if (P[i].wo) return; if (!rest && (i === 6 || (i > 0 && P[i - 1].wo === 'C'))) { P[i].wo = 'mobilita'; rest = true; return; } P[i].wo = x.sh.kind === 'presto' || x.sh.kind === 'centrale' ? 'cardiobreve' : 'cardio'; });
@@ -442,7 +450,7 @@ async function vOggi() {
 }
 async function vSettimana() {
   const info = await weekInfo(wk), plan = planWeek(info.days);
-  const L = { A: 'Forza A', B: 'Forza B', C: 'Forza C', cardio: 'Cardio 30\'', cardiobreve: 'Cardio 20\'', mobilita: 'Recupero' };
+  const L = { A: 'Forza A', B: 'Forza B', C: 'Forza C', runna: 'Corsa Runna', cardio: 'Cardio 30\'', cardiobreve: 'Cardio 20\'', mobilita: 'Recupero' };
   const rows = info.days.map((x, i) => { const p = plan[i], tasks = tasksFor(x, p), pr = progressOf(x.key, tasks);
     const tags = [p.wo && L[p.wo], p.retinal && 'Retinale', p.exfol && 'Esfoliante', p.mask && 'Maschera notte', p.clay && 'Argilla', p.face && (p.face === 'booster' ? 'Booster Pro' : 'Lift Plus'), p.body && (p.body === 'rf' ? 'Radiofrequenza' : 'Vacuum'), p.scrub && 'Scrub', p.dry && 'Spazzola a secco', p.fango && 'Fango', p.pen && 'Dr.pen'].filter(Boolean);
     return `<div class="bcard tweek ${sameDay(x.d, today()) ? 'today' : ''}" data-t="goday" data-day="${x.key}"><div class="twh"><b>${fmt(x.d, { weekday: 'long', day: 'numeric' })}</b><span class="muted">${pr.n}/${pr.tot}</span></div>
