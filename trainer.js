@@ -797,6 +797,7 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) k = A.dk(A.today());
       const e = t.diary[k] = t.diary[k] || {}, h = e.salute = e.salute || {};
       [['passi', 'passi'], ['sonno', 'sonno'], ['battito', 'battito'], ['energia', 'energia'], ['calorie', 'energia'], ['peso', 'peso'], ['distanza', 'km'], ['km', 'km'], ['esercizio', 'esercizio'], ['minuti', 'esercizio'], ['allenamenti', 'allen'], ['inpiedi', 'piedi'], ['in_piedi', 'piedi']].forEach(([a, b]) => { const v = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti', 'inpiedi', 'in_piedi'].includes(a) ? num(String(x[a] ?? '').replace(/[.\s]/g, '')) : num(x[a]); if (v != null && v > 0) h[b] = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti', 'inpiedi', 'in_piedi'].includes(a) ? Math.round(v) : Math.round(v * 10) / 10; });
+      if (h.piedi > 24) h.piedi = Math.round(h.piedi / 60 * 10) / 10; // arriva in minuti (Minuti in piedi) → ore
       if (h.sonno > 1440) h.sonno = Math.round(h.sonno / 360) / 10; else if (h.sonno > 24) h.sonno = Math.round(h.sonno / 6) / 10;
       if (h.sonno && !e.sonnoOre) e.sonnoOre = h.sonno > 24 ? Math.round(h.sonno / 60 * 2) / 2 : Math.round(h.sonno * 2) / 2;
       if (h.peso) t.weights = t.weights.filter(w => w.date !== k).concat({ date: k, kg: h.peso });
