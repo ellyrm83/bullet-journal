@@ -610,3 +610,23 @@ document.addEventListener('submit', e => {
 // API per i promemoria esterni (usata anche da Claude per creare i Promemoria iPhone)
 A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek(d)), plan = planWeek(info.days); return info.days.map((x, i) => ({ date: x.key, shift: x.sh, tasks: tasksFor(x, plan[i]).map(t => ({ ora: hm(t.t), titolo: t.title })) })); };
 })();
+// ---------- aggiornamenti tramite link (Claude prepara un link #tr=… con quello che hai fatto) ----------
+(() => {
+  const A = window.BUJO, h = location.hash;
+  if (!h.startsWith('#tr=')) return;
+  try {
+    const b64 = h.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))));
+    const S = A.state(), t = S.trainer = S.trainer || {};
+    t.done = t.done || {}; t.over = t.over || {};
+    if (d.lastPen) t.lastPen = d.lastPen;
+    Object.entries(d.over || {}).forEach(([k, v]) => t.over[k] = v);
+    Object.entries(d.done || {}).forEach(([k, ids]) => { const x = t.done[k] = t.done[k] || {}; ids.forEach(id => x[id] = true); });
+    S.logs = S.logs || {};
+    Object.entries(d.notes || {}).forEach(([k, arr]) => { const L = S.logs[k] = S.logs[k] || [];
+      arr.forEach(txt => { if (!L.some(e => e.text === txt)) L.push({ id: A.uid(), type: 'note', text: txt, status: 'open', prio: false, created: Date.now() }); }); });
+    A.save();
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => { A.flash('Bullet aggiornato ♡', 4000); A.render(); }, 300);
+  } catch (e) { A.flash('Link di aggiornamento non valido.'); }
+})();
