@@ -533,6 +533,8 @@ async function vDiario() {
   const key = dk(day), e = T().diary[key] || {}, { x } = await dayData(day);
   const chips = (name, list, sel = []) => `<div class="tchips wrap">${list.map(v => `<label class="tchip ${sel.includes(v) ? 'on' : ''}"><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.includes(v) ? 'checked' : ''} hidden>${esc(v)}</label>`).join('')}</div>`;
   const form = `<form class="bcard bform" id="tDia"><div class="muted">${shiftLine(x.sh)}</div>
+    <button type="button" class="bbtn tmic" data-t="voice">${I.ic('mic', 16)} Parla: dimmi come ti senti</button>
+    <div class="muted tmicst" id="tMicSt">Esempio: "energia tre, gambe pesanti, un po' di mal di testa, ho dormito sei ore"</div>
     <h2>Come ti senti</h2>
     ${dots('energia', e.energia, 'Energia <span class="muted">1 a terra · 5 piena</span>')}
     ${dots('gonfiore', e.gonfiore, 'Gonfiore / ritenzione <span class="muted">1 niente · 5 tanto</span>')}
@@ -558,6 +560,49 @@ async function vDiario() {
   const hs = e.salute || {};
   const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['energia', 'Calorie attive', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
   return shell('Diario del corpo', fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), nav + health + form + trend);
+}
+
+
+// ---------- dettatura vocale per il diario ----------
+const NUM = { uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, mezza: 0.5 };
+const numIn = t => { const m = t.match(/(\d+(?:[.,]\d)?)|\b(uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b/); return m ? (m[1] ? parseFloat(m[1].replace(',', '.')) : NUM[m[2]]) : null; };
+const VMAP = [
+  [/mal di testa|testa/, 'dolori', 'Testa'], [/collo|spall|cervical/, 'dolori', 'Collo e spalle'], [/schiena|lombar/, 'dolori', 'Schiena'],
+  [/pancia gonfia|gonfia la pancia|pancia/, 'dolori', 'Pancia gonfia'], [/gambe pesanti|gambe gonfie|gambe/, 'dolori', 'Gambe pesanti'], [/piedi|piede/, 'dolori', 'Piedi'],
+  [/ginocch/, 'dolori', 'Ginocchia'], [/articolazion/, 'dolori', 'Articolazioni'], [/indolenzit|dolori muscolari|muscoli/, 'dolori', 'Muscoli (dopo allenamento)'], [/occhi stanchi|occhi/, 'dolori', 'Stanchezza agli occhi'],
+  [/rossore|arrossat/, 'pelle', 'Rossore'], [/brucia|pizzica/, 'pelle', 'Bruciore o pizzicore'], [/secca|secchezza|tira/, 'pelle', 'Secchezza'], [/spella|desquam/, 'pelle', 'Desquamazione'],
+  [/brufol/, 'pelle', 'Brufoli'], [/viso gonfio|faccia gonfia/, 'pelle', 'Gonfiore viso'], [/livid/, 'pelle', 'Lividi']
+];
+function applyVoice(text) {
+  const f = document.getElementById('tDia'); if (!f) return;
+  const t = text.toLowerCase();
+  const tick = (name, val) => { const el = [...f.querySelectorAll(`input[name="${name}"]`)].find(i => i.value === val); if (el && !el.checked) { el.checked = true; const c = el.closest('.tchip'); if (c) c.classList.add('on'); } };
+  const radio = (name, v) => { v = Math.max(1, Math.min(5, Math.round(v))); const el = f.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
+  VMAP.forEach(([re, name, val]) => { if (re.test(t)) tick(name, val); });
+  const seg = (re) => { const m = t.match(re); return m ? numIn(m[0]) : null; };
+  let v;
+  if ((v = seg(/energia[^,.;]*/)) != null) radio('energia', v);
+  else if (/stanchissima|distrutta|a terra|sfinita/.test(t)) radio('energia', 1); else if (/stanca/.test(t)) radio('energia', 2); else if (/piena di energia|benissimo|in forma/.test(t)) radio('energia', 5);
+  if ((v = seg(/gonfiore[^,.;]*|ritenzione[^,.;]*/)) != null) radio('gonfiore', v); else if (/molto gonfia|gonfissima/.test(t)) radio('gonfiore', 4); else if (/gonfia/.test(t)) radio('gonfiore', 3);
+  if ((v = seg(/fame[^,.;]*/)) != null) radio('fame', v); else if (/tanta fame|affamata/.test(t)) radio('fame', 4);
+  if ((v = seg(/dormit[^,.;]*|sonno[^,.;]*/)) != null && v <= 14) { const so = f.querySelector('[name=sonnoOre]'); so.value = /e mezza|e mezzo/.test(t) ? v + 0.5 : v; }
+  if (/dormito male|notte agitata|non ho dormito/.test(t)) f.querySelector('[name=sonnoQ]').value = '2'; else if (/dormito bene/.test(t)) f.querySelector('[name=sonnoQ]').value = '4';
+  if (/forte|tanto male|molto male/.test(t)) radio('intens', 4); else if (/un po'|leggero|lieve/.test(t)) radio('intens', 2);
+  if (/ciclo|mestruazion/.test(t)) f.querySelector('[name=ciclo]').checked = true;
+  const n = f.querySelector('[name=note]'); n.value = (n.value ? n.value.trim() + '\n' : '') + text.charAt(0).toUpperCase() + text.slice(1);
+}
+let rec = null;
+function startVoice(btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, st = document.getElementById('tMicSt');
+  if (!SR) { const n = document.querySelector('#tDia [name=note]'); if (n) n.focus(); if (st) st.textContent = 'Qui la dettatura diretta non è disponibile: tocca il microfono 🎙 sulla tastiera e parla nel campo Note, poi premi di nuovo "Parla" per compilare le caselle.'; return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'it-IT'; rec.interimResults = false; rec.continuous = true;
+  let all = '';
+  rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) all += ' ' + e.results[i][0].transcript; if (st) st.textContent = '🎙 ' + all.trim(); };
+  rec.onerror = e => { if (st) st.textContent = e.error === 'not-allowed' ? 'Serve il permesso al microfono (Impostazioni → Safari → Microfono).' : 'Non ho sentito bene, riprova.'; };
+  rec.onend = () => { btn.classList.remove('on'); btn.lastChild.textContent = ' Parla: dimmi come ti senti'; if (all.trim()) { applyVoice(all.trim()); if (st) st.textContent = 'Fatto: controlla le caselle e premi Salva.'; } rec = null; };
+  btn.classList.add('on'); btn.lastChild.textContent = ' Sto ascoltando… tocca per finire'; if (st) st.textContent = '🎙 Parla pure…';
+  rec.start();
 }
 
 // ---------- registrazione ----------
@@ -587,6 +632,11 @@ document.addEventListener('click', async e => {
     case 'wnext': wk = addDays(wk, 7); return R();
     case 'wnow': wk = startOfWeek(today()); return R();
     case 'goday': day = fromDk(ds.day); return go('oggi');
+    case 'voice': {
+      const f = document.getElementById('tDia'), n = f && f.querySelector('[name=note]');
+      if (!(window.SpeechRecognition || window.webkitSpeechRecognition) && n && n.value.trim() && !el.dataset.used) { el.dataset.used = '1'; applyVoice(n.value.split('\n').pop()); document.getElementById('tMicSt').textContent = 'Ho compilato le caselle da quello che hai dettato: controlla e premi Salva.'; return; }
+      return startVoice(el);
+    }
     case 'hkpaste': {
       try { const txt = await navigator.clipboard.readText(); const n = A.hkApply(txt); A.flash(`Dati di Salute importati (${n} giorni) ♡`); return R(); }
       catch (err) { A.flash('Prima esegui il comando rapido "Bullet Salute", poi tocca di nuovo qui.', 5000); return; }

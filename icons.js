@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const L = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
   peso: '<path d="M7 8v8M17 8v8M4.5 10v4M19.5 10v4M7 12h10"/><rect x="5.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="7" width="3" height="10" rx="1"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
   sunset: '<path d="M6.5 16a5.5 5.5 0 0 1 11 0"/><path d="M3 16h18M6 19.5h12M12 5v2.4M5.3 8.6l1.6 1.5M18.7 8.6l-1.6 1.5"/>',

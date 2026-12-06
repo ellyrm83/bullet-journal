@@ -790,3 +790,7 @@ button.lbl{border:none;cursor:pointer}
 .trainer .tdays b:first-child{grid-column:2}
 .trainer .tdnote{align-items:flex-start;gap:10px;cursor:pointer}
 .trainer .tdnote>span{flex:none;width:52px}
+.trainer .tmic{width:100%;margin:4px 0 4px}
+.trainer .tmic.on{background:#c2674a;border-color:#c2674a;animation:tpulse 1.2s ease-in-out infinite}
+@keyframes tpulse{50%{opacity:.75}}
+.trainer .tmicst{font-size:12px;margin-bottom:6px}
