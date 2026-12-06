@@ -536,12 +536,13 @@ function vImposta() {
     <div class="bcard"><h2>Notifiche</h2><p class="muted">Le notifiche arrivano sul telefono come <b>Promemoria iPhone</b>: ogni settimana chiedi a Claude "metti i promemoria del trainer" e li crea leggendo i turni.</p>
       <p class="muted">In più puoi mettere la settimana nel tuo Google Calendar: ogni attività diventa un evento con avviso all'ora giusta, anche ad app chiusa.</p>
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
+    ${A.syncCard ? A.syncCard() : ''}
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
     <div class="bcard"><h2>Turni da InTurno</h2>${(() => { const tu = T().turni; return tu && tu.agg ? `<p class="muted">Ultimo aggiornamento: ${new Date(tu.agg).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${Object.keys(tu.giorni || {}).length} giorni</p>` : '<p class="muted">Ancora nessun turno importato.</p>'; })()}
       <p class="muted">In InTurno: Turni → "📆 Aggiungi al calendario" → <b>"📓 Copia i turni per il Bullet Journal"</b>. Poi torna qui e tocca il pulsante. Fallo dopo i cambi turno: gli orari dei turni li prendo da qui, tutto il resto dal calendario.</p>
       <button class="bbtn sage" data-t="itpaste">Turni da InTurno</button></div>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
-  return shell('Promemoria e impostazioni', 'Versione Trainer 31', body);
+  return shell('Promemoria e impostazioni', 'Versione Trainer 32', body);
 }
 
 
@@ -740,8 +741,17 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
   const A = window.BUJO;
   window.BUJO.trApply = code => {
     const b64 = String(code).trim().replace(/^.*#tr=/, '').replace(/-/g, '+').replace(/_/g, '/');
-    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))));
+    return A.trApplyObj(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))));
+  };
+  // applica un aggiornamento (dal link, dal codice o da Claude tramite la sincronizzazione)
+  window.BUJO.trApplyObj = d => {
     const S = A.state(), t = S.trainer = S.trainer || {};
+    t.weights = t.weights || []; t.measures = t.measures || []; t.inv = t.inv || {};
+    (d.weights || []).forEach(w => { t.weights = t.weights.filter(x => x.date !== w.date).concat(w); });
+    (d.measures || []).forEach(m => { t.measures = t.measures.filter(x => x.date !== m.date).concat(m); });
+    Object.entries(d.inv || {}).forEach(([k, v]) => { if (v === null) delete t.inv[k]; else t.inv[k] = v; });
+    Object.entries(d.undone || {}).forEach(([k, ids]) => { const x = (t.done = t.done || {})[k]; if (x) ids.forEach(id => delete x[id]); });
+    if (d.set) t.set = Object.assign(t.set || {}, d.set);
     t.done = t.done || {}; t.over = t.over || {};
     if (d.lastPen) t.lastPen = d.lastPen;
     Object.entries(d.over || {}).forEach(([k, v]) => t.over[k] = v);
