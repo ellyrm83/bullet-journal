@@ -223,7 +223,7 @@ async function fetchCal(c, start, end) {
           start: allDay ? fromDk(e.start.date) : new Date(e.start.dateTime),
           end: allDay ? fromDk(e.end.date) : new Date(e.end.dateTime),
           location: e.location || '', description: e.description || '',
-          color: c.color || '#4f7a6b', cal: c.name + (accounts.length > 1 && c.acc.email ? ' · ' + c.acc.email : ''), link: e.htmlLink
+          color: c.color || '#A8834A', cal: c.name + (accounts.length > 1 && c.acc.email ? ' · ' + c.acc.email : ''), link: e.htmlLink
         };
       });
   }
@@ -254,7 +254,7 @@ function demoEvents(start, end) {
     for (let i = 0; i < n; i++) {
       const [t, h, dur] = ideas[(seed + i * 4) % ideas.length];
       const s = new Date(d); s.setHours(h, 0, 0, 0);
-      out.push({ id: 'demo' + dk(d) + i, title: t, allDay: false, start: s, end: new Date(+s + dur * 3600e3), location: '', description: '', color: i ? '#c2674a' : '#4f7a6b', cal: 'Demo' });
+      out.push({ id: 'demo' + dk(d) + i, title: t, allDay: false, start: s, end: new Date(+s + dur * 3600e3), location: '', description: '', color: i ? '#7A5C9E' : '#A8834A', cal: 'Demo' });
     }
     if (d.getDate() === 15) out.push({ id: 'demoA' + dk(d), title: 'Compleanno di Fabio 🎂', allDay: true, start: new Date(d), end: addDays(d, 1), color: '#8a6bb0', cal: 'Demo', location: '', description: '' });
   }
@@ -384,8 +384,8 @@ async function vDay() {
 
 // ---------- pagina "quaderno" del giorno ----------
 const MONTHS_S = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
-const TABC = ['#F3B9AE', '#F6CF9A', '#F2E08E', '#C9DFA8', '#A8D5C2', '#A9CDE3', '#B9BEE8', '#D3B5E3', '#EDB3CF', '#F3B9AE', '#F6CF9A', '#C9DFA8'];
-const HL = ['#FFE96B', '#FF9EDB', '#9EF0C8', '#9ED8FF', '#FFC48A', '#D6B5FF'];
+const TABC = ['#D9CCE8', '#E6D3B3', '#CDBEDD', '#E9DFC8', '#BFAFD6', '#D8C3A0', '#C9B8DF', '#E3D7EE', '#D4B98A', '#B9A6D3', '#E6DCC8', '#CFC0E2'];
+const HL = ['#EEDC9A', '#DCC8F2', '#F0D2E4', '#C9DCEB', '#E9CFA6', '#CFC0F0'];
 const MOTTI = ['Un passo alla volta', 'Oggi scelgo la calma', 'Respira, ce la fai', 'Gentile con me stessa', 'Piccole cose, grande cuore', 'Fai spazio alla gioia', 'Vai piano, vai lontano'];
 function sideTabs(d) {
   return `<div class="ptabs">${MONTHS_S.map((m, i) => `<button class="${i === d.getMonth() ? 'on' : ''}" style="--tc:${TABC[i]}" data-act="gomonth" data-month="${d.getFullYear()}-${pad(i + 1)}">${m}</button>`).join('')}</div>`;
@@ -416,21 +416,21 @@ function plannerPage(d, key, evs, mine) {
       ${allDay.length ? `<div class="pallday">${allDay.map((e, i) => `<span class="tag2 entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(i + 3) % HL.length]}">${codeTime(e.title, key) ? `<i>${codeTime(e.title, key)}</i> ` : ''}<span class="hw">${esc(e.title)}</span></span>`).join('')}</div>` : ''}
       <div class="pgrid2">
         <div class="pcolL">
-          <section class="psec"><h3><span class="lbl" style="--lc:#F6C7BD">Le mie 3 cose</span></h3>
+          <section class="psec"><h3><span class="lbl" style="--lc:#E3D2EE">Le mie 3 cose</span></h3>
             <ol class="ptop">${[0, 1, 2].map(i => top[i] ? `<li class="entry pl task ${top[i].status}" data-id="${top[i].id}"><button class="pbox2" data-act="toggle">${top[i].status === 'done' ? '✓' : ''}</button><span class="hw">${esc(top[i].text)}</span><button class="more" data-act="menu">⋯</button></li>` : `<li class="emptyl"><span class="pbox2"></span><span class="line"></span></li>`).join('')}</ol></section>
-          <section class="psec"><h3><span class="lbl" style="--lc:#CFE3C0">Da fare</span></h3>
+          <section class="psec"><h3><span class="lbl" style="--lc:#E8DCC3">Da fare</span></h3>
             <ul class="plist">${rest.map(check).join('')}${rest.length < 4 ? '<li class="emptyl"><span class="pcirc"></span><span class="line"></span></li>'.repeat(4 - rest.length) : ''}</ul></section>
-          ${notes.length ? `<section class="psec"><h3><span class="lbl" style="--lc:#E3D5F0">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}</ul></section>` : ''}
+          ${notes.length ? `<section class="psec"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}</ul></section>` : ''}
         </div>
         <div class="pcolR">
-          <section class="psec"><h3><span class="lbl" style="--lc:#BFE0EE">Programma</span></h3><div class="phrs">${hours}</div></section>
+          <section class="psec"><h3><span class="lbl" style="--lc:#D3DCEC">Programma</span></h3><div class="phrs">${hours}</div></section>
         </div>
       </div>
       <div class="pgrid2 low">
-        <section class="psec focus"><h3><span class="lbl" style="--lc:#F7E3A1">Il mio focus</span></h3>
+        <section class="psec focus"><h3><span class="lbl" style="--lc:#EEDFAE">Il mio focus</span></h3>
           <textarea class="hw focusin" data-focus="${key}" rows="2" placeholder="${MOTTI[seed % MOTTI.length]}…">${esc(S.focus[key] || '')}</textarea>
           <div class="motto">${MOTTI[(seed + 3) % MOTTI.length]}</div></section>
-        <section class="psec"><h3><span class="lbl" style="--lc:#F1C9DA">Spostato a un altro giorno</span></h3>
+        <section class="psec"><h3><span class="lbl" style="--lc:#E9D3E6">Spostato a un altro giorno</span></h3>
           <ul class="plist small">${moved.map(x => `<li><span class="pdash">${x.status === 'scheduled' ? '<' : '>'}</span><span class="hw">${esc(x.text)}</span></li>`).join('') || '<li class="emptyl"><span class="line"></span></li><li class="emptyl"><span class="line"></span></li>'}</ul></section>
       </div>
       <div class="pmood"><span class="hw">Come mi sento</span>${MOODS.map((m, i) => `<button data-act="mood" data-v="${i + 1}" data-day="${key}" class="${v === i + 1 ? 'on' : ''}" aria-label="${m[1]}">${m[0]}</button>`).join('')}</div>
@@ -462,7 +462,7 @@ async function vWeek() {
   const s = startOfWeek(cursor), e = addDays(s, 7), I = window.ICONS;
   const map = byDay(await fetchEvents(s, e));
   const wkey = 'W-' + dk(s); S.focus = S.focus || {};
-  const LC = ['#F6C7BD', '#F7E3A1', '#CFE3C0', '#BFE0EE', '#E3D5F0', '#F1C9DA', '#F6D7B5'];
+  const LC = ['#E3D2EE', '#EEDFAE', '#E8DCC3', '#D3DCEC', '#D9CCE8', '#E9D3E6', '#EAD9BC'];
   let days = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(s, i), k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.status !== 'migrated');
@@ -473,9 +473,9 @@ async function vWeek() {
   const inner = `<div class="pphead"><div class="ppday"><span>settimana</span><b class="wk">${s.getDate()}–${addDays(s, 6).getDate()}</b><span>${fmt(addDays(s, 6), { month: 'long', year: 'numeric' })}</span></div>
       <div class="ppstick">${I.scene(I.SCENES[(s.getDate() + 2) % I.SCENES.length], 74)}</div></div>
     ${days}
-    <div class="pgrid2 low"><section class="psec focus"><h3><span class="lbl" style="--lc:#F7E3A1">Obiettivi della settimana</span></h3>
+    <div class="pgrid2 low"><section class="psec focus"><h3><span class="lbl" style="--lc:#EEDFAE">Obiettivi della settimana</span></h3>
       <textarea class="hw focusin" data-focus="${wkey}" rows="3" placeholder="Cosa voglio fare questa settimana…">${esc(S.focus[wkey] || '')}</textarea></section>
-      <section class="psec focus"><h3><span class="lbl" style="--lc:#E3D5F0">Note</span></h3>
+      <section class="psec focus"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3>
       <textarea class="hw focusin" data-focus="${wkey}-n" rows="3" placeholder="…">${esc(S.focus[wkey + '-n'] || '')}</textarea></section></div>`;
   return head('Settimana', `${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(addDays(s, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`) + notebook(s, inner);
 }
@@ -505,11 +505,11 @@ async function vMonth() {
   const inner = `<div class="pphead"><div class="ppday"><span>${s.getFullYear()}</span><b class="mo">${fmt(s, { month: 'long' })}</b></div>
       <div class="ppstick">${I.scene(I.SCENES[(s.getMonth() + 1) % I.SCENES.length], 74)}</div></div>
     <div class="mgrid">${grid}</div>
-    <section class="psec"><h3><span class="lbl" style="--lc:#BFE0EE">Giorno per giorno</span></h3>${rows}</section>
-    <div class="pgrid2 low"><section class="psec"><h3><span class="lbl" style="--lc:#F6C7BD">Obiettivi del mese</span></h3>
+    <section class="psec"><h3><span class="lbl" style="--lc:#D3DCEC">Giorno per giorno</span></h3>${rows}</section>
+    <div class="pgrid2 low"><section class="psec"><h3><span class="lbl" style="--lc:#E3D2EE">Obiettivi del mese</span></h3>
       <ul class="plist">${mt.map(taskRow).join('') || '<li class="emptyl"><span class="pcirc"></span><span class="line"></span></li>'}</ul>
       ${tot ? `<div class="motto" style="font-size:20px;text-align:left">${done} su ${tot} fatte ♡</div>` : ''}</section>
-      <section class="psec focus"><h3><span class="lbl" style="--lc:#F7E3A1">Da ricordare</span></h3>
+      <section class="psec focus"><h3><span class="lbl" style="--lc:#EEDFAE">Da ricordare</span></h3>
       <textarea class="hw focusin" data-focus="M-${mkey}" rows="3" placeholder="…">${esc(S.focus['M-' + mkey] || '')}</textarea></section></div>
     ${addBar(mkey, 'Obiettivo del mese…')}`;
   return head(fmt(s, { month: 'long' }), String(s.getFullYear())) + notebook(s, inner);

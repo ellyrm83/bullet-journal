@@ -92,8 +92,8 @@ function reviewScore(r) { const v = [r.eff, r.comfort, r.ease, r.value].filter(x
 const stars = (n, max = 5) => '★'.repeat(Math.round(n)) + '<span class="soft">' + '★'.repeat(max - Math.round(n)) + '</span>';
 function ring(pct, size = 54) {
   const r = size / 2 - 5, c = 2 * Math.PI * r;
-  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#E8CFCB" stroke-width="5"/>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#A8B8A5" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#E3D6EE" stroke-width="5"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#9B7FB8" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
     <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${size / 4.2}" fill="#6E6E6E" font-family="Montserrat,sans-serif">${pct}%</text></svg>`;
 }
 const leaf = `<div class="deco-empty">${I.scene('cestino', 100)}</div>`;
@@ -515,7 +515,7 @@ function vProgressi() {
   const spark = pts => {
     if (pts.length < 2) return '<span class="muted">pochi dati</span>';
     const W = 120, H = 28, xs = i => 4 + i * (W - 8) / (pts.length - 1), ys = v => H - 4 - (v - 1) * (H - 8) / 4;
-    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="#A8B8A5" stroke-width="2" points="${pts.map((p, i) => xs(i) + ',' + ys(p[1])).join(' ')}"/><circle cx="${xs(pts.length - 1)}" cy="${ys(pts[pts.length - 1][1])}" r="3" fill="#E8CFCB" stroke="#A8B8A5"/></svg>`;
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="#9B7FB8" stroke-width="2" points="${pts.map((p, i) => xs(i) + ',' + ys(p[1])).join(' ')}"/><circle cx="${xs(pts.length - 1)}" cy="${ys(pts[pts.length - 1][1])}" r="3" fill="#E3D6EE" stroke="#9B7FB8"/></svg>`;
   };
   const avg = a => a.length ? (a.reduce((s, p) => s + p[1], 0) / a.length).toFixed(1) : '–';
   const body = `<div class="chips">${[[7, '7 giorni'], [30, '30 giorni'], [90, '3 mesi'], [180, '6 mesi'], [365, '12 mesi']].map(([v, l]) => `<button data-b="range" data-v="${v}" class="${v === n ? 'on' : ''}">${l}</button>`).join('')}</div>

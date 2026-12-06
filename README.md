@@ -31,7 +31,7 @@ Senza ID client l'app parte in **modalità demo** con eventi di esempio.
 Modulo integrato nel journal, costruito per accogliere in futuro Corpo, Capelli, Unghie, Benessere e Trattamenti.
 - **Oggi**: routine mattina/pomeriggio/sera con checklist, foto del prodotto, quantità, tempo, avanzamento %; giorni della settimana per ogni passaggio
 - **Routine guidata**: Avanti, Indietro, Salta, Completa routine; si può interrompere e riprendere; timer per i passaggi con tempo
-- **Calendario beauty**: salvia = completata, cipria = parziale, grigio = non eseguita, punto oro = trattamento; trattamenti e appuntamenti anche ricorrenti
+- **Calendario beauty**: lavanda = completata, lavanda chiara = parziale, grigio = non eseguita, punto oro = trattamento; trattamenti e appuntamenti anche ricorrenti
 - **Prodotti**: 12 categorie, scheda completa (INCI, attivi, PAO, scadenza, quantità residua…), cerca, filtra, preferiti, duplica, associa alle routine
 - **Dispositivi**: archivio separato con avvertenze del produttore, giorni programmati e storico utilizzo
 - **Ordine di applicazione** riordinabile e **regole di compatibilità** inserite dall'utente (con fonte)

@@ -40,7 +40,7 @@ function ic(name, size = 20, cls = '') {
 }
 
 // ---------- illustrazioni sticker (48×48) ----------
-const C = { cipria: '#E8CFCB', salvia: '#C9D5C6', salviaD: '#A8B8A5', beige: '#E8DDD1', pesca: '#F4D9C6', arancio: '#F5D3A6', burro: '#F2E6BC', lavanda: '#DED5E8', menta: '#D3E4DE', rosa: '#F1D6DC' };
+const C = { cipria: '#E3D6EE', salvia: '#D9CCE8', salviaD: '#9B7FB8', beige: '#E8DDD1', pesca: '#F4D9C6', arancio: '#F5D3A6', burro: '#F2E6BC', lavanda: '#DED5E8', menta: '#D3E4DE', rosa: '#F1D6DC' };
 const ST = 'stroke="#7a716b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
 const shine = (x, y, h) => `<path d="M${x} ${y}v${h}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
 const A = {
@@ -87,14 +87,14 @@ function artFor(item, label, size) {
 // ---------- faccine umore disegnate a mano ----------
 function mood(n, size = 30) {
   const mouths = ['M9 17c1.8-2 4.2-2 6 0', 'M9 16.5c2-.8 4-.8 6 0', 'M9 16h6', 'M9 15c1.8 1.6 4.2 1.6 6 0', 'M8.5 14.5c2 3 5 3 7 0'];
-  const fills = ['#DED5E8', '#E8DDD1', '#F2E6BC', '#F1D6DC', '#C9D5C6'];
+  const fills = ['#DED5E8', '#E8DDD1', '#F2E6BC', '#F1D6DC', '#D9CCE8'];
   const extra = n === 5 ? '<path d="M7 11.5c.6-.8 1.6-.8 2.2 0M14.8 11.5c.6-.8 1.6-.8 2.2 0"/>' : n === 1 ? '<path d="M8 10.5l2 .7M16 10.5l-2 .7"/><circle cx="9" cy="12" r=".6" fill="#7a716b"/><circle cx="15" cy="12" r=".6" fill="#7a716b"/>' : '<circle cx="9" cy="11.5" r=".7" fill="#7a716b"/><circle cx="15" cy="11.5" r=".7" fill="#7a716b"/>';
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#7a716b" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3.2c5 0 8.8 3.6 8.8 8.7 0 5.2-3.9 8.9-8.8 8.9s-8.8-3.8-8.8-8.9C3.2 6.9 7 3.2 12 3.2z" fill="${fills[n - 1]}"/>${extra}<path d="${mouths[n - 1]}"/>${n === 4 || n === 5 ? '<circle cx="6.8" cy="14.5" r="1.2" fill="#E8B4AC" stroke="none"/><circle cx="17.2" cy="14.5" r="1.2" fill="#E8B4AC" stroke="none"/>' : ''}</svg>`;
 }
 
 // ---------- decorazioni ----------
-const sprigDeco = (w = 70) => `<svg class="sprig" width="${w}" height="${w}" viewBox="0 0 70 70" aria-hidden="true" fill="none" stroke="#A8B8A5" stroke-width="1.3" stroke-linecap="round"><path d="M10 64C26 50 40 34 60 8"/>${[[20, 54, -1], [28, 45, 1], [36, 36, -1], [44, 27, 1], [51, 18, -1]].map(([x, y, s]) => `<path d="M${x} ${y}c${s * 9} ${-2} ${s * 13} ${-8} ${s * 12} ${-14}c${-s * 7} ${2} ${-s * 12} ${7} ${-s * 12} ${14}z" fill="#C9D5C6" fill-opacity=".55"/>`).join('')}<circle cx="60" cy="8" r="2.4" fill="#E8CFCB" stroke="none"/></svg>`;
-const flowerDeco = (s = 34, c = '#E8CFCB') => `<svg class="flo" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="12" cy="6.8" rx="3.2" ry="4.6" fill="${c}" stroke="#c9a9a2" stroke-width=".6" transform="rotate(${a} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="2.4" fill="#F2E6BC" stroke="#c9b27a" stroke-width=".6"/></svg>`;
+const sprigDeco = (w = 70) => `<svg class="sprig" width="${w}" height="${w}" viewBox="0 0 70 70" aria-hidden="true" fill="none" stroke="#9B7FB8" stroke-width="1.3" stroke-linecap="round"><path d="M10 64C26 50 40 34 60 8"/>${[[20, 54, -1], [28, 45, 1], [36, 36, -1], [44, 27, 1], [51, 18, -1]].map(([x, y, s]) => `<path d="M${x} ${y}c${s * 9} ${-2} ${s * 13} ${-8} ${s * 12} ${-14}c${-s * 7} ${2} ${-s * 12} ${7} ${-s * 12} ${14}z" fill="#D9CCE8" fill-opacity=".55"/>`).join('')}<circle cx="60" cy="8" r="2.4" fill="#E3D6EE" stroke="none"/></svg>`;
+const flowerDeco = (s = 34, c = '#E3D6EE') => `<svg class="flo" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="12" cy="6.8" rx="3.2" ry="4.6" fill="${c}" stroke="#c9a9a2" stroke-width=".6" transform="rotate(${a} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="2.4" fill="#F2E6BC" stroke="#c9b27a" stroke-width=".6"/></svg>`;
 
 
 // ---------- illustrazioni originali "casa e tenerezza" (stile vintage acquerello) ----------
@@ -118,7 +118,7 @@ const SC = {
     <circle cx="76" cy="32" r="8" fill="#f6dc9a" opacity=".9"/><path d="M30 64c10-8 20-8 30 0s20 8 34 0v14H30z" fill="#cfe0cb" opacity=".9"/>
     <path d="M60 14v66M24 47h72" ${O}/>
     <path d="M24 14c14 0 18 20 8 34-4 6-4 14-8 18z" fill="#f3d4cc" ${O}/><path d="M96 14c-14 0-18 20-8 34 4 6 4 14 8 18z" fill="#f3d4cc" ${O}/>
-    <circle cx="29" cy="48" r="2.2" fill="#d99a8d"/><circle cx="91" cy="48" r="2.2" fill="#d99a8d"/>
+    <circle cx="29" cy="48" r="2.2" fill="#A98BC4"/><circle cx="91" cy="48" r="2.2" fill="#A98BC4"/>
     <rect x="18" y="80" width="84" height="7" rx="2" fill="#e8d8c6" ${O}/>
     <path d="M50 80l3-10h14l3 10z" fill="#e3a98d" ${O}/><path d="M60 70c0-8-6-12-10-12M60 70c0-9 5-14 10-14M60 70v-12" fill="none" stroke="#8fa98a" stroke-width="1.4" stroke-linecap="round"/>
     <circle cx="50" cy="58" r="3" fill="#ecb2a6"/><circle cx="70" cy="56" r="3" fill="#f3d58f"/><circle cx="60" cy="56" r="3" fill="#d9c3e3"/>`,
