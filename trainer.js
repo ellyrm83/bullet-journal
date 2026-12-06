@@ -430,7 +430,7 @@ let sub = 'oggi', subArg = null, day = today(), wk = startOfWeek(today()), filt 
 A.sub = (old => () => (curView() === 'trainer' ? 'trainer:' + sub + ':' + (subArg || '') + ':' + dk(day) + ':' + dk(wk) : old()))(A.sub || (() => ''));
 const curView = () => (document.querySelector('#tabs .active') || {}).dataset?.view;
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('trainer'); }
-const NAV = [['oggi', 'Oggi', 'today'], ['settimana', 'Settimana', 'week'], ['allenamenti', 'Allenamenti', 'peso'], ['prodotti', 'Prodotti', 'bottle'], ['diario', 'Diario', 'pen'], ['progressi', 'Progressi', 'chart'], ['imposta', 'Promemoria', 'bell']];
+const NAV = [['oggi', 'Oggi', 'today'], ['settimana', 'Settimana', 'week'], ['prodotti', 'Prodotti', 'bottle'], ['progressi', 'Progressi', 'chart'], ['imposta', 'Impostazioni', 'gear']];
 function shell(title, sub2, body, back) {
   return `<div class="beauty trainer"><div class="bnav">${NAV.map(([k, l, ic]) => `<button data-t="nav" data-s="${k}" class="${k === sub || (k === 'oggi' && ['scheda', 'diario'].includes(sub)) || (k === 'settimana' && sub === 'allenamenti') ? 'on' : ''}">${I.ic(ic, 20)}<span>${l}</span></button>`).join('')}</div>
     <div class="bhead">${back ? `<button class="bback" data-t="nav" data-s="${back}">‹</button>` : ''}<div><h1>${title}</h1>${sub2 ? `<div class="bsub">${sub2}</div>` : ''}</div></div>${body}</div>`;
@@ -541,7 +541,7 @@ function vImposta() {
       <p class="muted">In InTurno: Turni → "📆 Aggiungi al calendario" → <b>"📓 Copia i turni per il Bullet Journal"</b>. Poi torna qui e tocca il pulsante. Fallo dopo i cambi turno: gli orari dei turni li prendo da qui, tutto il resto dal calendario.</p>
       <button class="bbtn sage" data-t="itpaste">Turni da InTurno</button></div>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
-  return shell('Promemoria e impostazioni', 'Versione Trainer 30', body);
+  return shell('Promemoria e impostazioni', 'Versione Trainer 31', body);
 }
 
 
