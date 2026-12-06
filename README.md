@@ -39,3 +39,12 @@ Modulo integrato nel journal, costruito per accogliere in futuro Corpo, Capelli,
 - **Progressi**: costanza, prodotti più usati, meglio valutati, evoluzione della pelle, storico trattamenti (7 g – 12 mesi)
 - **PDF**: 6 tipi di pagina, A5 o A4, margine di 30 mm per agenda a 6 fori, fronte/retro con margine alternato
 - Lo storico conserva i prodotti realmente usati anche se poi la routine cambia
+
+## Trainer (scheda "Trainer")
+Piano "rassoda e tonifica" costruito sui prodotti e sugli apparecchi di casa, adattato ai turni letti dal calendario.
+- **Oggi**: le attività del giorno con l'orario giusto per il turno (codici F.., R1/R2, FER; oppure "Cambia giornata")
+- **Settimana**: forza 3 volte non consecutive, cardio, retinale 3 sere, esfoliante, maschere, radiofrequenza e vacuum alternati, scrub, fango, Dr.pen ogni 5 settimane
+- **Allenamenti**: schede Forza A/B/C, cardio e recupero, con il peso usato per ogni esercizio
+- **Prodotti**: inventario completo; uno in uso per ruolo, gli altri in coda; "Finito" fa entrare il successivo
+- **Progressi**: peso e misure (collo, braccio, vita, pancia, fianchi, coscia), costanza
+- **Promemoria**: la settimana nel Google Calendar con avviso; i Promemoria iPhone li crea Claude

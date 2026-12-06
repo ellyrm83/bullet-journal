@@ -733,3 +733,44 @@ button.lbl{border:none;cursor:pointer}
 .mitems{flex:1;min-width:0}
 .mitems .plist li{min-height:28px;border-bottom:none}
 .mitems .plist .hw{font-size:19px}
+
+/* ---------- Trainer ---------- */
+.trainer .tday .tdayrow{display:flex;gap:12px;align-items:center}
+.trainer .tshift{font-weight:700;color:#4a4744}
+.trainer .tnext{margin-top:4px;font-size:14px}
+.trainer .tdaynav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.trainer .ttask .ttop{display:flex;gap:10px;align-items:center}
+.trainer .ttime{font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;color:var(--saD);min-width:44px}
+.trainer .ttitle{flex:1;cursor:pointer;font-size:15px}
+.trainer .ttitle .mi{vertical-align:-3px;color:var(--saD)}
+.trainer .tsteps{margin:10px 0 0;padding-left:22px;font-size:14px;line-height:1.45}
+.trainer .tsteps li{margin:5px 0}
+.trainer .tsteps .tl{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gr);margin-right:4px}
+.trainer .ttask.closed .tsteps{display:none}
+.trainer .ttask.done{opacity:.6}
+.trainer .ttask.done .chk,.trainer .tex li.done .chk{background:var(--sa);border-color:var(--sa)}
+.trainer .ttask .bbtn{margin-top:10px}
+.trainer .tweek{cursor:pointer}
+.trainer .tweek.today{border-color:var(--sa);box-shadow:0 0 0 2px #dfe7dc}
+.trainer .twh{display:flex;justify-content:space-between;text-transform:capitalize}
+.trainer .ttags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.trainer .ttags span{background:#f3ece4;border-radius:10px;padding:2px 8px;font-size:12px;color:#5c5650}
+.trainer .tex{list-style:none;padding:0;margin:0}
+.trainer .tex li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f3ebe5}
+.trainer .treps{font-family:'Montserrat',sans-serif;font-size:13px;color:var(--saD);font-weight:600;margin-left:4px}
+.trainer .tload{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--gr);margin-top:4px}
+.trainer .tload input{width:90px;border:1px solid var(--be);border-radius:8px;padding:4px 6px;font-size:14px}
+.trainer .tchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.trainer .tchip{border:1px solid var(--be);background:var(--wh);border-radius:14px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.trainer .tchip.on{background:#4a4744;color:#fff;border-color:#4a4744}
+.trainer .tchip span{opacity:.6;margin-left:2px}
+.trainer .tprod{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f6efe8;font-size:14px}
+.trainer .tprod:last-child{border-bottom:none}
+.trainer .tpst{font-size:12px;color:var(--gr);margin-top:2px}
+.trainer .tprod.st-uso b{color:#4a6b47}
+.trainer .tprod.st-attenzione .tpst{color:#a8402a}
+.trainer .tprod.st-fuori,.trainer .tprod.st-finito{opacity:.6}
+.trainer .trow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f6efe8;font-size:14px}
+.trainer .tx{border:none;background:none;font-size:18px;color:var(--gr)}
+.trainer .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.trainer .tdelta div{display:flex;flex-direction:column;align-items:center;background:#f7f3ef;border-radius:10px;padding:6px;margin-top:8px}

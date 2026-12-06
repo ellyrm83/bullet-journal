@@ -319,7 +319,7 @@ let shownEvents = {};
 const hi = n => window.ICONS.ic(n, 20, 'hi');
 // icone nelle schede in alto
 document.querySelectorAll('#tabs button').forEach(b => {
-  const n = { day: 'today', week: 'week', month: 'calendar', future: 'future', care: 'heart', beauty: 'drop', habits: 'habit', settings: 'gear' }[b.dataset.view];
+  const n = { day: 'today', week: 'week', month: 'calendar', future: 'future', care: 'heart', beauty: 'drop', trainer: 'peso', habits: 'habit', settings: 'gear' }[b.dataset.view];
   b.innerHTML = window.ICONS.ic(n, 17) + (b.dataset.view === 'settings' ? '' : `<span>${b.textContent}</span>`);
   if (b.dataset.view === 'settings') b.setAttribute('aria-label', 'Impostazioni');
 });
