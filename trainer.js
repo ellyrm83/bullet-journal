@@ -67,6 +67,7 @@ const INV = [
   P('hydrot', 'Hydrotenseur fiale effetto lifting', 'Rilastil', 'Viso', '', 'occasionale', 'Per le occasioni: effetto tensore immediato.'),
   P('bioinf', 'BioInfusion+ (microinfusione anti-età)', 'Bioceutica', 'Viso', '', 'occasionale', 'Ha i microaghi: non nella settimana del Dr.pen e non con il retinale.'),
   P('biovol', 'BioVolume+ labbra', 'Bioceutica', 'Viso', '', 'occasionale'),
+  P('herborian', 'CC cream', 'Herborian', 'Viso', '', 'occasionale', 'Come base colorata: mettila sopra il solare, non al posto.'),
   P('sheet', 'Maschere in tessuto (Biodance, Medicube, Caraseoul, Oslo Skin Lab, Plantifique V-Line, Garnier labbra)', 'Varie', 'Viso', '', 'occasionale', 'Una a settimana al posto della maschera notte, oppure prima di un\'uscita.'),
   P('tape', 'Face Lift Tape', 'HaiolorPro', 'Viso', '', 'occasionale', 'Effetto solo temporaneo.'),
   P('selftan_face', 'Chocolate Self-Tanning Serum viso', 'Freshly', 'Viso', '', 'occasionale'),
@@ -285,18 +286,22 @@ function planWeek(days) {
   if (penDue) { const f = days.find(x => isFree(x.sh) && x.i >= 1) || days[6]; P[f.i].pen = true; }
   const penI = P.findIndex(p => p.pen);
   const nearPen = i => penI >= 0 && Math.abs(i - penI) <= 3;
+  // pelle in recupero: nei 3 giorni dopo un microneedling (Dr.pen, dermaroller, Bioceutica) niente attivi né apparecchi viso
+  const lpd = T().lastPen ? fromDk(T().lastPen) : null;
+  days.forEach((x, i) => { const g = lpd ? Math.round((x.d - lpd) / 864e5) : 99; P[i].heal = g >= 0 && g <= 3; });
+  const healing = i => P[i].heal;
   // retinale 3 sere non consecutive
-  const ret = [0, 2, 4, 6, 1, 3, 5].filter(i => !nearPen(i));
+  const ret = [0, 2, 4, 6, 1, 3, 5].filter(i => !nearPen(i) && !healing(i));
   const r3 = [];
   for (const i of ret) { if (r3.length === 3) break; if (!r3.some(j => Math.abs(j - i) === 1)) r3.push(i); }
   r3.forEach(i => P[i].retinal = true);
   // sere senza retinale: esfoliante 2, maschera notte 1
-  const non = days.map((x, i) => i).filter(i => !P[i].retinal && !P[i].pen && !(penI >= 0 && Math.abs(i - penI) <= 2));
+  const non = days.map((x, i) => i).filter(i => !P[i].retinal && !P[i].pen && !healing(i) && !(penI >= 0 && Math.abs(i - penI) <= 2));
   non.filter(i => !P[i - 1] || !P[i - 1].retinal).slice(0, 2).forEach(i => P[i].exfol = true);
   const m = non.find(i => !P[i].exfol); if (m != null) P[m].mask = true;
   // apparecchio viso: 4 mattine con tempo (no turno presto), alternando Booster Pro e Lift Plus
   let f = 0;
-  days.forEach((x, i) => { if (f < 4 && x.sh.kind !== 'presto' && !P[i].pen && !(penI >= 0 && i === penI + 1)) { P[i].face = f % 2 ? 'liftplus' : 'booster'; f++; } });
+  days.forEach((x, i) => { if (f < 4 && x.sh.kind !== 'presto' && !P[i].pen && !healing(i) && !(penI >= 0 && i === penI + 1)) { P[i].face = f % 2 ? 'liftplus' : 'booster'; f++; } });
   // corpo: radiofrequenza e vacuum alternati, 3 sere, preferendo giorni senza forza
   const bodyOrder = days.slice().sort((a, b) => ((P[a.i].wo || '').length > 1 ? 0 : 1) - ((P[b.i].wo || '').length > 1 ? 0 : 1) || (isFree(b.sh) - isFree(a.sh)) || a.i - b.i)
     .filter(x => !(x.sh.kind === 'sera'));
@@ -306,7 +311,7 @@ function planWeek(days) {
   // scrub 2 volte (non il giorno del vacuum), fango 1 volta in una giornata libera
   let sc = 0; [1, 5, 3, 0, 4, 2, 6].forEach(i => { if (sc < 2 && P[i].body !== 'vacuum' && !(sc && P[i - 1] && P[i - 1].scrub)) { P[i].scrub = true; sc++; } });
   const fd = days.find(x => isFree(x.sh) && !P[x.i].body) || days.find(x => isFree(x.sh)) || days[6];
-  P[fd.i].fango = true; if (!P[fd.i].retinal && !P[fd.i].pen) { P[fd.i].clay = true; P[fd.i].exfol = false; }
+  P[fd.i].fango = true; if (!P[fd.i].retinal && !P[fd.i].pen && !P[fd.i].heal) { P[fd.i].clay = true; P[fd.i].exfol = false; }
   return P;
 }
 
@@ -336,7 +341,7 @@ function tasksFor(x, p) {
     !express && ['Contorno occhi', nm('f_occhi')],
     ['Crema', `${nm('f_crema_am')} su viso e collo`],
     !express && ['Collo', `${nm('f_collo')} · stendila scendendo dalla mandibola verso la clavicola`],
-    ['Protezione solare', `${nm('f_spf')} · 2 dita: viso, collo e décolleté`]
+    ['Protezione solare', `${nm('f_spf')} · 2 dita: viso, collo e décolleté${p.heal ? ' (dopo il microneedling è ancora più importante)' : ''}`]
   ].filter(Boolean) });
 
   // ---- spazzola a secco + allenamento + doccia e corpo
@@ -388,6 +393,7 @@ function tasksFor(x, p) {
     ['Detersione', nm('f_deterge')]
   ];
   if (p.pen) { /* sera già coperta dal Dr.pen */ }
+  else if (p.heal) pmSteps.push(['Pelle in recupero', `dopo il microneedling solo prodotti lenitivi: ${nm('f_siero_pm')} su viso e collo. Niente retinale, acidi, maschere all\'argilla e apparecchi fino al 4° giorno.`]);
   else if (p.retinal) pmSteps.push(['Retinale', `${nm('f_retinoide')} · una dose grande come un pisello per viso e collo, a pelle asciutta. Evita il contorno occhi e gli angoli di naso e bocca.`]);
   else if (p.clay) pmSteps.push(['Maschera all\'argilla', `${nm('f_argilla')} 10 min, poi risciacqua`], ['Siero', nm('f_siero_pm')]);
   else if (p.exfol) pmSteps.push(['Esfoliante', `${nm('f_esfolia')} · un pad su viso e collo, non sciacquare`], ['Siero', nm('f_siero_pm')]);
@@ -395,10 +401,10 @@ function tasksFor(x, p) {
   if (!p.pen) {
     pmSteps.push(['Contorno occhi', nm('f_occhi')]);
     pmSteps.push(p.mask ? ['Maschera notte', `${nm('f_maschera')} al posto della crema, si tiene tutta la notte`] : ['Crema', `${nm('f_crema_pm')} su viso e collo`]);
-    pmSteps.push(['Collo e gua sha', `${nm('f_collo')} poi ${nm('d_collo')} 3 min, in drenaggio: prima apri la zona sopra la clavicola con qualche passata leggera; poi sul viso dal centro verso le orecchie (fronte, zigomi, mandibola); infine dietro l\'orecchio e giù lungo i lati del collo fino alla clavicola. Pressione leggera, 5 passate per zona`]);
+    if (p.heal) pmSteps.push(['Collo', `${nm('f_collo')} stesa con le dita, senza gua sha né pressione sulle zone trattate`]); else pmSteps.push(['Collo e gua sha', `${nm('f_collo')} poi ${nm('d_collo')} 3 min, in drenaggio: prima apri la zona sopra la clavicola con qualche passata leggera; poi sul viso dal centro verso le orecchie (fronte, zigomi, mandibola); infine dietro l\'orecchio e giù lungo i lati del collo fino alla clavicola. Pressione leggera, 5 passate per zona`]);
     if (!late) pmSteps.push(['Smagliature', `${nm('b_smagliature')} solo dove servono`]);
   }
-  out.push({ id: 'pm', t: evening, icon: 'moon', title: p.retinal ? 'Viso e collo · sera con retinale' : p.pen ? 'Viso · sera dopo il Dr.pen' : 'Viso e collo · sera', min: late ? 8 : 12, steps: p.pen ? [] : pmSteps });
+  out.push({ id: 'pm', t: evening, icon: 'moon', title: p.heal ? 'Viso e collo · sera delicata (pelle in recupero)' : p.retinal ? 'Viso e collo · sera con retinale' : p.pen ? 'Viso · sera dopo il Dr.pen' : 'Viso e collo · sera', min: late ? 8 : 12, steps: p.pen ? [] : pmSteps });
 
   // ---- abitudini
   out.push({ id: 'habits', t: 12 * 60 + 30, icon: 'heart', title: 'Abitudini del giorno', min: 0, steps: [
@@ -453,7 +459,7 @@ async function vSettimana() {
   const info = await weekInfo(wk), plan = planWeek(info.days);
   const L = { A: 'Forza A', B: 'Forza B', C: 'Forza C', runna: 'Corsa Runna', cardio: 'Cardio 30\'', cardiobreve: 'Cardio 20\'', mobilita: 'Recupero' };
   const rows = info.days.map((x, i) => { const p = plan[i], tasks = tasksFor(x, p), pr = progressOf(x.key, tasks);
-    const tags = [p.wo && L[p.wo], p.retinal && 'Retinale', p.exfol && 'Esfoliante', p.mask && 'Maschera notte', p.clay && 'Argilla', p.face && (p.face === 'booster' ? 'Booster Pro' : 'Lift Plus'), p.body && (p.body === 'rf' ? 'Radiofrequenza' : 'Vacuum'), p.scrub && 'Scrub', p.dry && 'Spazzola a secco', p.fango && 'Fango', p.pen && 'Dr.pen'].filter(Boolean);
+    const tags = [p.wo && L[p.wo], p.retinal && 'Retinale', p.exfol && 'Esfoliante', p.mask && 'Maschera notte', p.clay && 'Argilla', p.face && (p.face === 'booster' ? 'Booster Pro' : 'Lift Plus'), p.body && (p.body === 'rf' ? 'Radiofrequenza' : 'Vacuum'), p.scrub && 'Scrub', p.dry && 'Spazzola a secco', p.fango && 'Fango', p.pen && 'Dr.pen', p.heal && 'Viso in recupero'].filter(Boolean);
     return `<div class="bcard tweek ${sameDay(x.d, today()) ? 'today' : ''}" data-t="goday" data-day="${x.key}"><div class="twh"><b>${fmt(x.d, { weekday: 'long', day: 'numeric' })}</b><span class="muted">${pr.n}/${pr.tot}</span></div>
       <div class="muted">${shiftLine(x.sh)}</div><div class="ttags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`; }).join('');
   const head = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="wprev">‹</button><button class="bbtn sm ghost" data-t="wnow">Questa settimana</button><button class="bbtn sm ghost" data-t="wnext">›</button></div>`;
@@ -507,7 +513,7 @@ function vProgressi() {
 function vImposta() {
   const t = T();
   const body = `<form class="bcard bform" id="tSet"><h2>Orari</h2><div class="two"><label>Sveglia nei giorni liberi<input type="time" name="wake" value="${esc(t.set.wake)}"></label><label>A letto<input type="time" name="bed" value="${esc(t.set.bed)}"></label></div>
-      <label>Ultima seduta Dr.pen<input type="date" name="lastPen" value="${esc(t.lastPen)}"></label><p class="muted">Il Dr.pen viene proposto solo dopo almeno 5 settimane dall'ultima volta. Se non l'hai mai usato lascia vuoto: inizia dopo 4 settimane di retinale.</p>
+      <label>Ultimo microneedling (Dr.pen, dermaroller o Bioceutica)<input type="date" name="lastPen" value="${esc(t.lastPen)}"></label><p class="muted">Per i 3 giorni successivi il Trainer toglie retinale, acidi e apparecchi viso. Il Dr.pen viene riproposto dopo almeno 5 settimane. Se non l'hai mai usato lascia vuoto: inizia dopo 4 settimane di retinale.</p>
       <label>Chili da perdere<input type="number" name="goal" value="${t.goal}"></label><button class="bbtn">Salva</button></form>
     <div class="bcard"><h2>Notifiche</h2><p class="muted">Le notifiche arrivano sul telefono come <b>Promemoria iPhone</b>: ogni settimana chiedi a Claude "metti i promemoria del trainer" e li crea leggendo i turni.</p>
       <p class="muted">In più puoi mettere la settimana nel tuo Google Calendar: ogni attività diventa un evento con avviso all'ora giusta, anche ad app chiusa.</p>
