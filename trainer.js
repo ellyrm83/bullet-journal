@@ -518,6 +518,7 @@ function vImposta() {
     <div class="bcard"><h2>Notifiche</h2><p class="muted">Le notifiche arrivano sul telefono come <b>Promemoria iPhone</b>: ogni settimana chiedi a Claude "metti i promemoria del trainer" e li crea leggendo i turni.</p>
       <p class="muted">In più puoi mettere la settimana nel tuo Google Calendar: ogni attività diventa un evento con avviso all'ora giusta, anche ad app chiusa.</p>
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
+    <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
   return shell('Promemoria e impostazioni', '', body);
 }
@@ -594,8 +595,9 @@ document.addEventListener('change', e => {
   T().loads[el.dataset.k] = el.value.trim(); save();
 });
 document.addEventListener('submit', e => {
-  const f = e.target; if (!['tKg', 'tMis', 'tSet', 'tKind'].includes(f.id)) return;
+  const f = e.target; if (!['tKg', 'tMis', 'tSet', 'tKind', 'tCode'].includes(f.id)) return;
   e.preventDefault(); const fd = new FormData(f), t = T();
+  if (f.id === 'tCode') { try { A.trApply(fd.get('code')); A.flash('Bullet aggiornato ♡'); } catch { A.flash('Codice non valido.'); } }
   if (f.id === 'tKg') { const date = fd.get('date'), kg = parseFloat(fd.get('kg')); if (!date || !kg) return; t.weights = t.weights.filter(x => x.date !== date).concat({ date, kg }); save(); A.flash('Peso salvato'); }
   if (f.id === 'tMis') { const m = { date: fd.get('date') }; ['collo', 'braccio', 'vita', 'pancia', 'fianchi', 'coscia'].forEach(k => { const v = parseFloat(fd.get(k)); if (v) m[k] = v; }); t.measures = t.measures.filter(x => x.date !== m.date).concat(m); save(); A.flash('Misure salvate'); }
   if (f.id === 'tSet') { t.set.wake = fd.get('wake') || t.set.wake; t.set.bed = fd.get('bed') || t.set.bed; t.lastPen = fd.get('lastPen') || ''; t.goal = +fd.get('goal') || t.goal; save(); A.flash('Salvato'); }
@@ -612,10 +614,9 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
 })();
 // ---------- aggiornamenti tramite link (Claude prepara un link #tr=… con quello che hai fatto) ----------
 (() => {
-  const A = window.BUJO, h = location.hash;
-  if (!h.startsWith('#tr=')) return;
-  try {
-    const b64 = h.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+  const A = window.BUJO;
+  window.BUJO.trApply = code => {
+    const b64 = String(code).trim().replace(/^.*#tr=/, '').replace(/-/g, '+').replace(/_/g, '/');
     const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))));
     const S = A.state(), t = S.trainer = S.trainer || {};
     t.done = t.done || {}; t.over = t.over || {};
@@ -626,7 +627,9 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
     Object.entries(d.notes || {}).forEach(([k, arr]) => { const L = S.logs[k] = S.logs[k] || [];
       arr.forEach(txt => { if (!L.some(e => e.text === txt)) L.push({ id: A.uid(), type: 'note', text: txt, status: 'open', prio: false, created: Date.now() }); }); });
     A.save();
-    history.replaceState(null, '', location.pathname + location.search);
-    setTimeout(() => { A.flash('Bullet aggiornato ♡', 4000); A.render(); }, 300);
-  } catch (e) { A.flash('Link di aggiornamento non valido.'); }
+  };
+  if (location.hash.startsWith('#tr=')) {
+    try { A.trApply(location.hash); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { A.flash('Bullet aggiornato ♡', 4000); A.render(); }, 300); }
+    catch (e) { A.flash('Link di aggiornamento non valido.'); }
+  }
 })();
