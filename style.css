@@ -794,3 +794,16 @@ button.lbl{border:none;cursor:pointer}
 .trainer .tmic.on{background:#c2674a;border-color:#c2674a;animation:tpulse 1.2s ease-in-out infinite}
 @keyframes tpulse{50%{opacity:.75}}
 .trainer .tmicst{font-size:12px;margin-bottom:6px}
+.tabs button[hidden]{display:none!important}
+.trainer .tgroup{padding:10px 12px}
+.trainer .tgh{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-family:'Playfair Display',Georgia,serif;font-size:18px;color:#4a4744}
+.trainer .tgh .muted{margin-left:auto;font-family:'Montserrat',sans-serif}
+.trainer .tgh .mi{color:var(--saD)}
+.trainer .tgroup .ttask{padding:10px 0;border-top:1px solid #f3ebe5}
+.trainer .tgroup .ttask:first-of-type{border-top:none}
+.trainer .tcar{float:right;color:var(--gr);transition:transform .2s}
+.trainer .ttask:not(.closed) .tcar{transform:rotate(180deg)}
+.trainer .tdiary summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:16px}
+.trainer .tdiary summary::-webkit-details-marker{display:none}
+.trainer .tdiary[open] summary{margin-bottom:8px}
+.trainer .tmini{padding:10px 14px;cursor:pointer}

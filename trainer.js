@@ -425,7 +425,7 @@ const curView = () => (document.querySelector('#tabs .active') || {}).dataset?.v
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('trainer'); }
 const NAV = [['oggi', 'Oggi', 'today'], ['settimana', 'Settimana', 'week'], ['allenamenti', 'Allenamenti', 'peso'], ['prodotti', 'Prodotti', 'bottle'], ['diario', 'Diario', 'pen'], ['progressi', 'Progressi', 'chart'], ['imposta', 'Promemoria', 'bell']];
 function shell(title, sub2, body, back) {
-  return `<div class="beauty trainer"><div class="bnav">${NAV.map(([k, l, ic]) => `<button data-t="nav" data-s="${k}" class="${k === sub || (k === 'allenamenti' && sub === 'scheda') ? 'on' : ''}">${I.ic(ic, 20)}<span>${l}</span></button>`).join('')}</div>
+  return `<div class="beauty trainer"><div class="bnav">${NAV.map(([k, l, ic]) => `<button data-t="nav" data-s="${k}" class="${k === sub || (k === 'oggi' && ['scheda', 'diario'].includes(sub)) || (k === 'settimana' && sub === 'allenamenti') ? 'on' : ''}">${I.ic(ic, 20)}<span>${l}</span></button>`).join('')}</div>
     <div class="bhead">${back ? `<button class="bback" data-t="nav" data-s="${back}">‹</button>` : ''}<div><h1>${title}</h1>${sub2 ? `<div class="bsub">${sub2}</div>` : ''}</div></div>${body}</div>`;
 }
 async function dayData(d) {
@@ -449,12 +449,19 @@ async function vOggi() {
       ${next ? `<div class="tnext">Adesso: <b>${esc(next.title)}</b> alle ${hm(next.t)}</div>` : pr.pct === 100 ? '<div class="tnext">Tutto fatto. Brava ♡</div>' : ''}</div></div>
       <div class="tdaynav"><button class="bbtn sm ghost" data-t="dprev">‹</button><button class="bbtn sm ghost" data-t="dtoday">Oggi</button><button class="bbtn sm ghost" data-t="dnext">›</button><button class="bbtn sm ghost" data-t="kind">Cambia giornata</button></div></div>
     ${auth ? '<div class="bcard"><p class="muted">Collega Google Calendar (tasto ⟳ in alto) così leggo i tuoi turni.</p></div>' : ''}`;
-  const list = tasks.map(t => `<div class="bcard ttask ${dn[t.id] ? 'done' : ''}">
+  const openId = (next || tasks.find(t => !dn[t.id]) || {}).id;
+  const card = t => `<div class="ttask ${dn[t.id] ? 'done closed' : t.id === openId ? '' : 'closed'}">
       <div class="ttop"><button class="chk" data-t="check" data-id="${t.id}" aria-label="Fatto">${dn[t.id] ? '✓' : ''}</button>
-        <div class="ttime">${hm(t.t)}</div><div class="ttitle" data-t="${t.workout ? 'scheda' : 'open'}" data-id="${t.id}" data-w="${t.workout || ''}">${ti(t.icon)} <b>${esc(t.title)}</b>${t.min ? `<span class="muted"> · ${t.min} min</span>` : ''}</div></div>
+        <div class="ttime">${hm(t.t)}</div><div class="ttitle" data-t="${t.workout ? 'scheda' : 'open'}" data-id="${t.id}" data-w="${t.workout || ''}"><b>${esc(t.title)}</b>${t.min ? `<span class="muted"> · ${t.min} min</span>` : ''}${t.steps.length && !t.workout ? '<span class="tcar">⌄</span>' : ''}</div></div>
       ${t.steps.length && !t.workout ? `<ol class="tsteps">${t.steps.map(([l, d]) => `<li><span class="tl">${esc(l)}</span> ${d}</li>`).join('')}</ol>` : ''}
-      ${t.workout ? `<button class="bbtn sm sage" data-t="scheda" data-w="${t.workout}">Apri la scheda dell'allenamento</button>` : ''}</div>`).join('');
-  return shell(isToday ? 'Il tuo piano di oggi' : fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }) : '', head + list);
+      ${t.workout ? `<button class="bbtn sm sage" data-t="scheda" data-w="${t.workout}">Apri la scheda dell'allenamento</button>` : ''}</div>`;
+  const G = [['sun', 'Mattina', t => t.t < 12 * 60], ['sunset', 'Giorno', t => t.t >= 12 * 60 && t.t < 18 * 60], ['moon', 'Sera', t => t.t >= 18 * 60]];
+  const list = G.map(([ic, lab, f]) => { const g = tasks.filter(f); if (!g.length) return ''; const n = g.filter(t => dn[t.id]).length;
+    return `<div class="bcard tgroup"><div class="tgh">${ti(ic, 20)} <b>${lab}</b><span class="muted">${n}/${g.length}</span></div>${g.map(card).join('')}</div>`; }).join('');
+  const dia = await diaryParts(x);
+  const diary = `<details class="bcard tdiary" ${dia.has ? '' : 'open'}><summary>${ti('pen', 20)} <b>Come ti senti oggi</b>${dia.has ? '<span class="muted"> · salvato ✓</span>' : ''}</summary>
+    <div class="tdaynav"><button class="bbtn sm sage" data-t="hkpaste">${I.ic('heart', 14)} Dati da Salute e Fitness</button></div>${dia.health}${dia.form}</details>`;
+  return shell(isToday ? 'Il tuo piano di oggi' : fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }) : '', head + list + diary);
 }
 async function vSettimana() {
   const info = await weekInfo(wk), plan = planWeek(info.days);
@@ -464,7 +471,7 @@ async function vSettimana() {
     return `<div class="bcard tweek ${sameDay(x.d, today()) ? 'today' : ''}" data-t="goday" data-day="${x.key}"><div class="twh"><b>${fmt(x.d, { weekday: 'long', day: 'numeric' })}</b><span class="muted">${pr.n}/${pr.tot}</span></div>
       <div class="muted">${shiftLine(x.sh)}</div><div class="ttags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`; }).join('');
   const head = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="wprev">‹</button><button class="bbtn sm ghost" data-t="wnow">Questa settimana</button><button class="bbtn sm ghost" data-t="wnext">›</button></div>`;
-  return shell('La settimana', `dal ${fmt(wk, { day: 'numeric', month: 'long' })}`, head + rows + `<div class="bcard"><p class="muted">Il piano si sistema da solo sui turni: forza nei giorni liberi o con la mattina libera, mai due giorni di fila; retinale 3 sere non consecutive; radiofrequenza e vacuum a giorni alterni.</p></div>`);
+  return shell('La settimana', `dal ${fmt(wk, { day: 'numeric', month: 'long' })}`, head + rows + `${Object.entries(WO).map(([k, w]) => `<div class="bcard tmini" data-t="scheda" data-w="${k}">${ti('peso')} <b>${esc(w.name)}</b> <span class="muted">· ${w.min} min</span></div>`).join('')}<div class="bcard"><p class="muted">Il piano si sistema da solo sui turni: forza nei giorni liberi o con la mattina libera, mai due giorni di fila; retinale 3 sere non consecutive; radiofrequenza e vacuum a giorni alterni.</p></div>`);
 }
 function vAllenamenti() {
   const body = Object.entries(WO).map(([k, w]) => `<div class="bcard" data-t="scheda" data-w="${k}"><b>${esc(w.name)}</b><div class="muted">${w.ex.length} esercizi · ${w.min} min</div></div>`).join('') +
@@ -492,7 +499,7 @@ function vProdotti() {
     `<div class="bcard"><p class="muted">Regola d'oro: un prodotto per ruolo alla volta. Quando premi "Finito", il primo in coda entra nella routine da solo.</p></div>`;
   return shell('Prodotti e apparecchi', `${items.filter(p => p.st === 'uso').length} in uso · ${items.filter(p => p.st === 'coda').length} in coda`, body);
 }
-function vProgressi() {
+async function vProgressi() {
   const t = T(), w = t.weights.slice().sort((a, b) => a.date.localeCompare(b.date)), first = w[0], last = w[w.length - 1];
   const lost = first && last ? (first.kg - last.kg) : 0, pct = Math.max(0, Math.min(100, Math.round(lost / t.goal * 100)));
   // costanza ultimi 28 giorni
@@ -501,6 +508,7 @@ function vProgressi() {
   const wos = Object.values(t.ex).reduce((n, d) => n + Object.values(d).filter(x => x.__done).length, 0);
   const ms = t.measures.slice().sort((a, b) => a.date.localeCompare(b.date)), m0 = ms[0], m1 = ms[ms.length - 1];
   const MF = [['collo', 'Collo'], ['braccio', 'Braccio'], ['vita', 'Vita'], ['pancia', 'Pancia'], ['fianchi', 'Fianchi'], ['coscia', 'Coscia']];
+  const tr = (await diaryParts({ sh: { kind: 'libero' } })).trend;
   const body = `<div class="bcard gold"><div class="tdayrow">${ring(pct, 70)}<div><b>${lost > 0 ? lost.toFixed(1) + ' kg persi' : 'Inizia segnando il peso'}</b><div class="muted">obiettivo −${t.goal} kg · ritmo sano 0,5–1 kg a settimana</div>
       <div class="muted">Costanza ultimi 28 giorni: ${cons}% · allenamenti completati: ${wos}</div></div></div></div>
     ${(() => { const k7 = [...Array(7)].map((_, i) => dk(addDays(today(), -6 + i))), H = k7.map(k => ((t.diary[k] || {}).salute) || {}), sum = f => H.reduce((a, h) => a + (h[f] || 0), 0), dd = H.filter(h => h.passi).length;
@@ -511,7 +519,7 @@ function vProgressi() {
     <form class="bcard bform" id="tMis"><h2>Misure (cm)</h2><p class="muted">Ogni 2 settimane. Per rassodare contano più delle bilance: i cm calano anche quando il peso sta fermo.</p>
       <label>Data<input type="date" name="date" value="${dk(today())}"></label><div class="tgrid">${MF.map(([k, l]) => `<label>${l}<input type="number" step="0.5" name="${k}"></label>`).join('')}</div><button class="bbtn">Salva misure</button>
       ${m0 && m1 && m0 !== m1 ? `<div class="tgrid tdelta">${MF.map(([k, l]) => m0[k] && m1[k] ? `<div><span class="muted">${l}</span><b>${(m1[k] - m0[k]) > 0 ? '+' : ''}${(m1[k] - m0[k]).toFixed(1)}</b></div>` : '').join('')}</div>` : ''}</form>`;
-  return shell('Progressi', '', body);
+  return shell('Progressi', '', body + tr);
 }
 function vImposta() {
   const t = T();
@@ -523,7 +531,7 @@ function vImposta() {
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
-  return shell('Promemoria e impostazioni', 'Versione Trainer 28', body);
+  return shell('Promemoria e impostazioni', 'Versione Trainer 29', body);
 }
 
 
@@ -531,8 +539,9 @@ function vImposta() {
 const DOL = ['Testa', 'Collo e spalle', 'Schiena', 'Pancia gonfia', 'Gambe pesanti', 'Piedi', 'Ginocchia', 'Articolazioni', 'Muscoli (dopo allenamento)', 'Stanchezza agli occhi'];
 const PEL = ['Tutto bene', 'Rossore', 'Bruciore o pizzicore', 'Secchezza', 'Desquamazione', 'Brufoli', 'Gonfiore viso', 'Lividi'];
 const dots = (name, val, lab) => `<div class="tdrow"><span>${lab}</span><div class="tdots">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${name}" value="${n}" ${+val === n ? 'checked' : ''}><i>${n}</i></label>`).join('')}</div></div>`;
-async function vDiario() {
-  const key = dk(day), e = T().diary[key] || {}, { x } = await dayData(day);
+async function vDiario() { const r = await diaryParts(); return shell('Diario del corpo', fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), r.nav + r.health + r.form); }
+async function diaryParts(x0) {
+  const key = dk(day), e = T().diary[key] || {}, x = x0 || (await dayData(day)).x;
   const chips = (name, list, sel = []) => `<div class="tchips wrap">${list.map(v => `<label class="tchip ${sel.includes(v) ? 'on' : ''}"><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.includes(v) ? 'checked' : ''} hidden>${esc(v)}</label>`).join('')}</div>`;
   const form = `<form class="bcard bform" id="tDia"><div class="muted">${shiftLine(x.sh)}</div>
     <button type="button" class="bbtn tmic" data-t="voice">${I.ic('mic', 16)} Parla: dimmi come ti senti</button>
@@ -561,7 +570,7 @@ async function vDiario() {
   const nav = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="dprev">‹</button><button class="bbtn sm ghost" data-t="dtoday">Oggi</button><button class="bbtn sm ghost" data-t="dnext">›</button><button class="bbtn sm sage" data-t="hkpaste">${I.ic('heart', 14)} Dati da Salute</button></div>`;
   const hs = e.salute || {};
   const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['km', 'Camminata', ' km'], ['energia', 'Calorie bruciate', ' kcal'], ['esercizio', 'Esercizio', ' min'], ['allen', 'Allenamenti', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
-  return shell('Diario del corpo', fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), nav + health + form + trend);
+  return { nav, health, form, trend, has: !!(T().diary[key]), e };
 }
 
 
@@ -609,11 +618,12 @@ function startVoice(btn) {
 
 // ---------- registrazione ----------
 A.views.trainer = () => { T(); return ({ oggi: vOggi, settimana: vSettimana, allenamenti: vAllenamenti, scheda: vScheda, diario: vDiario, prodotti: vProdotti, progressi: vProgressi, imposta: vImposta }[sub] || vOggi)(); };
+A.dayExtras.splice(0, A.dayExtras.length, ...A.dayExtras.filter(f => !/Beauty · viso/.test(String(f))));
 A.dayTop.push(key => {
   T(); if (key !== dk(today())) return '';
   const p = tasksCache[key]; const dn = T().done[key] || {};
   const txt = p ? `${p.filter(t => dn[t.id]).length}/${p.length} fatti` : 'Il tuo piano rassoda e tonifica';
-  return `<div class="card"><h2>${I.ic('peso', 20, 'hi')} Trainer</h2><div class="muted">${txt}</div><button class="btn" data-t="open-trainer" style="margin-top:8px">Apri il piano di oggi</button></div>`;
+  return `<div class="card"><h2>${I.ic('peso', 20, 'hi')} Beauty &amp; Fit</h2><div class="muted">${txt}</div><button class="btn" data-t="open-trainer" style="margin-top:8px">Apri il piano di oggi</button></div>`;
 });
 const tasksCache = {};
 const _dd = dayData; // memorizza i compiti per la card in Oggi
@@ -643,7 +653,7 @@ document.addEventListener('click', async e => {
       try { const txt = await navigator.clipboard.readText(); const n = A.hkApply(txt); A.flash(`Dati di Salute importati (${n} giorni) ♡`); return R(); }
       catch (err) { A.flash('Prima esegui il comando rapido "Bullet Salute", poi tocca di nuovo qui.', 5000); return; }
     }
-    case 'goday-d': day = fromDk(ds.day); return go('diario');
+    case 'goday-d': day = fromDk(ds.day); return go('oggi');
     case 'check': { const k = dk(day), d = T().done[k] = T().done[k] || {}; if (d[ds.id]) delete d[ds.id]; else d[ds.id] = true; save(); cacheToday(); return R(); }
     case 'open': { const c = el.closest('.ttask'); if (c) c.classList.toggle('closed'); return; }
     case 'scheda': return go('scheda', ds.w);
