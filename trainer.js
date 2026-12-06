@@ -521,7 +521,7 @@ function vImposta() {
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
-  return shell('Promemoria e impostazioni', '', body);
+  return shell('Promemoria e impostazioni', 'Versione Trainer 27', body);
 }
 
 
