@@ -503,6 +503,8 @@ function vProgressi() {
   const MF = [['collo', 'Collo'], ['braccio', 'Braccio'], ['vita', 'Vita'], ['pancia', 'Pancia'], ['fianchi', 'Fianchi'], ['coscia', 'Coscia']];
   const body = `<div class="bcard gold"><div class="tdayrow">${ring(pct, 70)}<div><b>${lost > 0 ? lost.toFixed(1) + ' kg persi' : 'Inizia segnando il peso'}</b><div class="muted">obiettivo −${t.goal} kg · ritmo sano 0,5–1 kg a settimana</div>
       <div class="muted">Costanza ultimi 28 giorni: ${cons}% · allenamenti completati: ${wos}</div></div></div></div>
+    ${(() => { const k7 = [...Array(7)].map((_, i) => dk(addDays(today(), -6 + i))), H = k7.map(k => ((t.diary[k] || {}).salute) || {}), sum = f => H.reduce((a, h) => a + (h[f] || 0), 0), dd = H.filter(h => h.passi).length;
+      return dd ? `<div class="bcard"><h2>Ultimi 7 giorni · Salute e Fitness</h2><div class="tgrid tdelta"><div><span class="muted">Passi al giorno</span><b>${Math.round(sum('passi') / dd).toLocaleString('it-IT')}</b></div><div><span class="muted">Km camminati</span><b>${sum('km').toFixed(1)}</b></div><div><span class="muted">Kcal bruciate</span><b>${Math.round(sum('energia')).toLocaleString('it-IT')}</b></div><div><span class="muted">Minuti esercizio</span><b>${Math.round(sum('esercizio'))}</b></div></div></div>` : ''; })()}
     <form class="bcard bform" id="tKg"><h2>Peso</h2><div class="two"><label>Data<input type="date" name="date" value="${dk(today())}"></label><label>Kg<input type="number" step="0.1" name="kg" required></label></div><button class="bbtn">Salva peso</button>
       ${w.slice(-8).reverse().map(x => `<div class="trow"><span>${fmt(fromDk(x.date), { day: 'numeric', month: 'short' })}</span><b>${x.kg} kg</b><button class="tx" data-t="delkg" data-d="${x.date}">×</button></div>`).join('')}
       <p class="muted">Pesati una volta a settimana, stesso giorno, al mattino. Il peso oscilla: conta la tendenza, non il singolo numero.</p></form>
@@ -521,7 +523,7 @@ function vImposta() {
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
-  return shell('Promemoria e impostazioni', 'Versione Trainer 27', body);
+  return shell('Promemoria e impostazioni', 'Versione Trainer 28', body);
 }
 
 
@@ -558,7 +560,7 @@ async function vDiario() {
     <p class="muted">Con qualche settimana di diario si vede se gambe gonfie, stanchezza o sonno dipendono dai turni presto o tardi.</p></div>`;
   const nav = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="dprev">‹</button><button class="bbtn sm ghost" data-t="dtoday">Oggi</button><button class="bbtn sm ghost" data-t="dnext">›</button><button class="bbtn sm sage" data-t="hkpaste">${I.ic('heart', 14)} Dati da Salute</button></div>`;
   const hs = e.salute || {};
-  const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['energia', 'Calorie attive', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
+  const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['km', 'Camminata', ' km'], ['energia', 'Calorie bruciate', ' kcal'], ['esercizio', 'Esercizio', ' min'], ['allen', 'Allenamenti', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
   return shell('Diario del corpo', fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), nav + health + form + trend);
 }
 
@@ -737,7 +739,7 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
       let k = String(x.data || x.date || '').slice(0, 10); if (/^\d{2}\/\d{2}\/\d{4}$/.test(k)) { const [g, m, y] = k.split('/'); k = `${y}-${m}-${g}`; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) k = A.dk(A.today());
       const e = t.diary[k] = t.diary[k] || {}, h = e.salute = e.salute || {};
-      [['passi', 'passi'], ['sonno', 'sonno'], ['battito', 'battito'], ['energia', 'energia'], ['peso', 'peso']].forEach(([a, b]) => { const v = ['passi', 'battito', 'energia'].includes(a) ? num(String(x[a] ?? '').replace(/[.\s]/g, '')) : num(x[a]); if (v != null && v > 0) h[b] = ['passi', 'battito', 'energia'].includes(a) ? Math.round(v) : Math.round(v * 10) / 10; });
+      [['passi', 'passi'], ['sonno', 'sonno'], ['battito', 'battito'], ['energia', 'energia'], ['calorie', 'energia'], ['peso', 'peso'], ['distanza', 'km'], ['km', 'km'], ['esercizio', 'esercizio'], ['minuti', 'esercizio'], ['allenamenti', 'allen']].forEach(([a, b]) => { const v = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti'].includes(a) ? num(String(x[a] ?? '').replace(/[.\s]/g, '')) : num(x[a]); if (v != null && v > 0) h[b] = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti'].includes(a) ? Math.round(v) : Math.round(v * 10) / 10; });
       if (h.sonno > 1440) h.sonno = Math.round(h.sonno / 360) / 10; else if (h.sonno > 24) h.sonno = Math.round(h.sonno / 6) / 10;
       if (h.sonno && !e.sonnoOre) e.sonnoOre = h.sonno > 24 ? Math.round(h.sonno / 60 * 2) / 2 : Math.round(h.sonno * 2) / 2;
       if (h.peso) t.weights = t.weights.filter(w => w.date !== k).concat({ date: k, kg: h.peso });
