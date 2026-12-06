@@ -331,10 +331,10 @@ function tasksFor(x, p) {
     !express && ['Detersione', `${nm('f_acqua')} su un dischetto, oppure solo acqua tiepida`],
     !express && ['Tonico', nm('f_tonico')],
     ['Siero', `${nm('f_siero_am')} su viso <b>e collo</b>`],
-    p.face && !express && ['Apparecchio', p.face === 'booster' ? `<b>Booster Pro</b> <span class="muted">Medicube</span> · 5–8 min, dal centro verso l\'esterno e dal collo verso il mento. Va bene sopra il siero.` : `<b>Lift Plus</b> con ${nm('b_gel')} · 60 secondi per zona: guance, mandibola, fronte, collo. Poi togli il gel.`],
+    p.face && !express && ['Apparecchio', p.face === 'booster' ? `<b>Booster Pro</b> <span class="muted">Medicube</span> · 5–8 min, dal centro del viso verso le orecchie, poi lungo il collo verso la clavicola. Va bene sopra il siero.` : `<b>Lift Plus</b> con ${nm('b_gel')} · 60 secondi per zona: guance, mandibola, fronte, sempre dal centro verso le orecchie; sul collo dall\'alto verso la clavicola. Poi togli il gel.`],
     !express && ['Contorno occhi', nm('f_occhi')],
     ['Crema', `${nm('f_crema_am')} su viso e collo`],
-    !express && ['Collo', `${nm('f_collo')} · movimenti dal basso verso l\'alto`],
+    !express && ['Collo', `${nm('f_collo')} · stendila scendendo dalla mandibola verso la clavicola`],
     ['Protezione solare', `${nm('f_spf')} · 2 dita: viso, collo e décolleté`]
   ].filter(Boolean) });
 
@@ -394,7 +394,7 @@ function tasksFor(x, p) {
   if (!p.pen) {
     pmSteps.push(['Contorno occhi', nm('f_occhi')]);
     pmSteps.push(p.mask ? ['Maschera notte', `${nm('f_maschera')} al posto della crema, si tiene tutta la notte`] : ['Crema', `${nm('f_crema_pm')} su viso e collo`]);
-    pmSteps.push(['Collo e gua sha', `${nm('f_collo')} poi ${nm('d_collo')} 2 min: dalla clavicola verso la mandibola, sempre verso l\'alto`]);
+    pmSteps.push(['Collo e gua sha', `${nm('f_collo')} poi ${nm('d_collo')} 3 min, in drenaggio: prima apri la zona sopra la clavicola con qualche passata leggera; poi sul viso dal centro verso le orecchie (fronte, zigomi, mandibola); infine dietro l\'orecchio e giù lungo i lati del collo fino alla clavicola. Pressione leggera, 5 passate per zona`]);
     if (!late) pmSteps.push(['Smagliature', `${nm('b_smagliature')} solo dove servono`]);
   }
   out.push({ id: 'pm', t: evening, icon: 'moon', title: p.retinal ? 'Viso e collo · sera con retinale' : p.pen ? 'Viso · sera dopo il Dr.pen' : 'Viso e collo · sera', min: late ? 8 : 12, steps: p.pen ? [] : pmSteps });
