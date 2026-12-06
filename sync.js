@@ -32,8 +32,14 @@ function snapshot() {
   if (copy.beauty) { (copy.beauty.products || []).forEach(p => { if (p.photo) p.photo = '(foto sul telefono)'; }); if (copy.beauty.skin) Object.values(copy.beauty.skin).forEach(s => { if (s && s.photo) s.photo = '(foto sul telefono)'; }); }
   return { salvato: new Date().toISOString(), app: 'bullet-journal', dati: copy };
 }
+async function pullTurni() {
+  const f = await gh('turni.json'); if (!f) return false;
+  try { const d = JSON.parse(dec(f.content)); if (!d.giorni) return false; const S = A.state(), t = S.trainer = S.trainer || {};
+    if (t.turni && t.turni.agg === d.agg) return false; t.turni = d; A.save(); return true; } catch { return false; }
+}
 async function pull() {
-  const f = await gh('da-claude.json'); if (!f) return 0;
+  const nt = await pullTurni().catch(() => false);
+  const f = await gh('da-claude.json'); if (!f) return nt ? 1 : 0;
   let list = []; try { list = JSON.parse(dec(f.content)); } catch { return 0; }
   if (!Array.isArray(list)) list = [list];
   const S = A.state(); S.syncApplied = S.syncApplied || [];
@@ -43,7 +49,7 @@ async function pull() {
     try { if (A.trApplyObj) A.trApplyObj(u.dati || {}); S.syncApplied.push(u.id); n++; } catch (e) { console.warn('aggiornamento non applicato', u.id, e); }
   }
   if (n) { S.syncApplied = S.syncApplied.slice(-300); A.save(); }
-  return n;
+  return n + (nt ? 1 : 0);
 }
 async function push() {
   const old = await gh('stato.json');
