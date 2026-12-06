@@ -230,6 +230,13 @@ const KINDS = {
 function shiftOf(evs, key) {
   const ov = T().over[key];
   if (ov && ov.kind) return Object.assign({ manual: true }, ov);
+  // 1° i turni definitivi di InTurno, 2° il calendario (gli eventi senza orario tipo "AVP" vengono ignorati)
+  const it = A.inturnoDay ? A.inturnoDay(key) : null;
+  if (it) {
+    if (it.k !== 'lavoro') return { kind: 'riposo', label: (it.l || (it.k === 'ferie' ? 'FER' : 'Riposo')) + ' · InTurno' };
+    const s0 = Math.round(it.s * 60); let e0 = Math.round(it.e * 60); if (e0 <= s0) e0 += 1440;
+    return { kind: s0 < 9 * 60 ? 'presto' : s0 < 13 * 60 ? 'centrale' : s0 < 17 * 60 ? 'pomeriggio' : 'sera', start: s0, end: e0, label: (it.l ? it.l + ' · ' : '') + 'InTurno' };
+  }
   const codes = (A.state().settings.codes || []).filter(c => c.code);
   for (const e of evs) {
     const t = String(e.title || '').trim();
@@ -530,8 +537,11 @@ function vImposta() {
       <p class="muted">In più puoi mettere la settimana nel tuo Google Calendar: ogni attività diventa un evento con avviso all'ora giusta, anche ad app chiusa.</p>
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
+    <div class="bcard"><h2>Turni da InTurno</h2>${(() => { const tu = T().turni; return tu && tu.agg ? `<p class="muted">Ultimo aggiornamento: ${new Date(tu.agg).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${Object.keys(tu.giorni || {}).length} giorni</p>` : '<p class="muted">Ancora nessun turno importato.</p>'; })()}
+      <p class="muted">In InTurno: Turni → "📆 Aggiungi al calendario" → <b>"📓 Copia i turni per il Bullet Journal"</b>. Poi torna qui e tocca il pulsante. Fallo dopo i cambi turno: gli orari dei turni li prendo da qui, tutto il resto dal calendario.</p>
+      <button class="bbtn sage" data-t="itpaste">Turni da InTurno</button></div>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
-  return shell('Promemoria e impostazioni', 'Versione Trainer 29', body);
+  return shell('Promemoria e impostazioni', 'Versione Trainer 30', body);
 }
 
 
@@ -569,7 +579,7 @@ async function diaryParts(x0) {
     <p class="muted">Con qualche settimana di diario si vede se gambe gonfie, stanchezza o sonno dipendono dai turni presto o tardi.</p></div>`;
   const nav = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="dprev">‹</button><button class="bbtn sm ghost" data-t="dtoday">Oggi</button><button class="bbtn sm ghost" data-t="dnext">›</button><button class="bbtn sm sage" data-t="hkpaste">${I.ic('heart', 14)} Dati da Salute</button></div>`;
   const hs = e.salute || {};
-  const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['km', 'Camminata', ' km'], ['energia', 'Calorie bruciate', ' kcal'], ['esercizio', 'Esercizio', ' min'], ['allen', 'Allenamenti', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
+  const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['km', 'Camminata', ' km'], ['energia', 'Calorie bruciate', ' kcal'], ['esercizio', 'Esercizio', ' min'], ['piedi', 'Ore in piedi', ''], ['allen', 'Allenamenti', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
   return { nav, health, form, trend, has: !!(T().diary[key]), e };
 }
 
@@ -648,6 +658,11 @@ document.addEventListener('click', async e => {
       const f = document.getElementById('tDia'), n = f && f.querySelector('[name=note]');
       if (!(window.SpeechRecognition || window.webkitSpeechRecognition) && n && n.value.trim() && !el.dataset.used) { el.dataset.used = '1'; applyVoice(n.value.split('\n').pop()); document.getElementById('tMicSt').textContent = 'Ho compilato le caselle da quello che hai dettato: controlla e premi Salva.'; return; }
       return startVoice(el);
+    }
+    case 'itpaste': {
+      try { let txt = (await navigator.clipboard.readText() || '').trim(); if (!txt.startsWith('INTURNO:')) throw 0; const d = JSON.parse(txt.slice(8));
+        if (!d.giorni) throw 0; T().turni = d; save(); A.flash(`Turni importati: ${Object.keys(d.giorni).length} giorni ♡`); cacheToday(); return R(); }
+      catch { A.flash('Prima in InTurno tocca "📓 Copia i turni per il Bullet Journal", poi torna qui.', 5000); return; }
     }
     case 'hkpaste': {
       try { const txt = await navigator.clipboard.readText(); const n = A.hkApply(txt); A.flash(`Dati di Salute importati (${n} giorni) ♡`); return R(); }
@@ -749,7 +764,7 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
       let k = String(x.data || x.date || '').slice(0, 10); if (/^\d{2}\/\d{2}\/\d{4}$/.test(k)) { const [g, m, y] = k.split('/'); k = `${y}-${m}-${g}`; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) k = A.dk(A.today());
       const e = t.diary[k] = t.diary[k] || {}, h = e.salute = e.salute || {};
-      [['passi', 'passi'], ['sonno', 'sonno'], ['battito', 'battito'], ['energia', 'energia'], ['calorie', 'energia'], ['peso', 'peso'], ['distanza', 'km'], ['km', 'km'], ['esercizio', 'esercizio'], ['minuti', 'esercizio'], ['allenamenti', 'allen']].forEach(([a, b]) => { const v = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti'].includes(a) ? num(String(x[a] ?? '').replace(/[.\s]/g, '')) : num(x[a]); if (v != null && v > 0) h[b] = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti'].includes(a) ? Math.round(v) : Math.round(v * 10) / 10; });
+      [['passi', 'passi'], ['sonno', 'sonno'], ['battito', 'battito'], ['energia', 'energia'], ['calorie', 'energia'], ['peso', 'peso'], ['distanza', 'km'], ['km', 'km'], ['esercizio', 'esercizio'], ['minuti', 'esercizio'], ['allenamenti', 'allen'], ['inpiedi', 'piedi'], ['in_piedi', 'piedi']].forEach(([a, b]) => { const v = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti', 'inpiedi', 'in_piedi'].includes(a) ? num(String(x[a] ?? '').replace(/[.\s]/g, '')) : num(x[a]); if (v != null && v > 0) h[b] = ['passi', 'battito', 'energia', 'calorie', 'esercizio', 'minuti', 'inpiedi', 'in_piedi'].includes(a) ? Math.round(v) : Math.round(v * 10) / 10; });
       if (h.sonno > 1440) h.sonno = Math.round(h.sonno / 360) / 10; else if (h.sonno > 24) h.sonno = Math.round(h.sonno / 6) / 10;
       if (h.sonno && !e.sonnoOre) e.sonnoOre = h.sonno > 24 ? Math.round(h.sonno / 60 * 2) / 2 : Math.round(h.sonno * 2) / 2;
       if (h.peso) t.weights = t.weights.filter(w => w.date !== k).concat({ date: k, kg: h.peso });

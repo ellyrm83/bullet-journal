@@ -17,9 +17,16 @@ const today = () => startOfDay(new Date());
 const fmt = (d, o) => d.toLocaleDateString('it-IT', o);
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 // orari dei codici turno (es. AVP = 05:00–11:00), definiti dall'utente in Impostazioni
-function codeTime(title) {
+// turni definitivi importati da InTurno (con cambi e variazioni): hanno la precedenza sugli orari dei codici
+function inturnoDay(day) {
+  try { const own = S && S.trainer && S.trainer.turni && S.trainer.turni.giorni; if (own && own[day]) return own[day]; } catch {}
+  try { const sh = JSON.parse(localStorage.getItem('inturno.perBullet') || 'null'); return sh && sh.giorni ? sh.giorni[day] || null : null; } catch { return null; }
+}
+const hFmt = h => { const x = ((h % 24) + 24) % 24; return `${pad(Math.floor(x))}:${pad(Math.round((x % 1) * 60))}`; };
+function codeTime(title, day) {
   const codes = (S && S.settings && S.settings.codes) || [];
   const t = String(title || '').trim();
+  if (day && /^[A-Za-z0-9]{1,6}$/.test(t)) { const it = inturnoDay(day); if (it && it.k === 'lavoro') return `${hFmt(it.s)}–${hFmt(it.e)}`; }
   const c = codes.find(c => c.code && (new RegExp('(^|[^A-Za-z0-9])' + c.code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9])', 'i')).test(t));
   if (!c) return '';
   return c.from && c.to ? `${c.from}–${c.to}` : c.from || (c.note || '');
@@ -298,7 +305,7 @@ function eventHTML(e, dayKey, compact) {
   const status = mark || 'open';
   const sym = SYMBOL.event[status];
   const multi = eventDays(e).length > 1;
-  const time = e.allDay ? (codeTime(e.title) || (multi ? 'tutto il g.' : '')) : (sameDay(e.start, fromDk(dayKey)) ? hhmm(e.start) : 'cont.');
+  const time = e.allDay ? (codeTime(e.title, dayKey) || (multi ? 'tutto il g.' : '')) : (sameDay(e.start, fromDk(dayKey)) ? hhmm(e.start) : 'cont.');
   return `<li class="entry event ${status}" data-ev="${esc(e.id)}" data-day="${dayKey}">
     <button class="bullet" data-act="evtoggle">${sym}</button>
     <div class="txt"><span class="cal" style="background:${esc(e.color)}"></span>${time ? `<span class="time">${time}</span>` : ''}${esc(e.title)}${!compact && e.location ? ` <span class="muted">· ${esc(e.location)}</span>` : ''}</div>
@@ -406,7 +413,7 @@ function plannerPage(d, key, evs, mine) {
     <div class="ppaper">
       <div class="pphead"><div class="ppday"><span>${fmt(d, { weekday: 'long' })}</span><b>${d.getDate()}</b><span>${fmt(d, { month: 'long' })}</span></div>
         <div class="ppstick">${I.scene(I.SCENES[seed % I.SCENES.length], 74)}</div></div>
-      ${allDay.length ? `<div class="pallday">${allDay.map((e, i) => `<span class="tag2 entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(i + 3) % HL.length]}">${codeTime(e.title) ? `<i>${codeTime(e.title)}</i> ` : ''}<span class="hw">${esc(e.title)}</span></span>`).join('')}</div>` : ''}
+      ${allDay.length ? `<div class="pallday">${allDay.map((e, i) => `<span class="tag2 entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(i + 3) % HL.length]}">${codeTime(e.title, key) ? `<i>${codeTime(e.title, key)}</i> ` : ''}<span class="hw">${esc(e.title)}</span></span>`).join('')}</div>` : ''}
       <div class="pgrid2">
         <div class="pcolL">
           <section class="psec"><h3><span class="lbl" style="--lc:#F6C7BD">Le mie 3 cose</span></h3>
@@ -445,7 +452,7 @@ function notebook(d, inner) {
 }
 const evChip = (x, d, key, i) => {
   const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
-  const t = x.allDay ? (codeTime(x.title) || '') : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
+  const t = x.allDay ? (codeTime(x.title, key) || '') : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
   shownEvents[x.id] = x;
   return `<span class="hl entry event" data-ev="${esc(x.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[i % HL.length]}">${t ? `<i>${t}</i> ` : ''}<span class="hw">${esc(x.title)}</span></span>`;
 };
@@ -770,7 +777,7 @@ document.addEventListener('click', async e => {
 const API = window.BUJO = {
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
-  views: {}, dayExtras: [], dayTop: [], gcalInsert, isDemo, fetchEvents, byDay
+  views: {}, dayExtras: [], dayTop: [], gcalInsert, inturnoDay, isDemo, fetchEvents, byDay
 };
 
 // ---------- avvio ----------
