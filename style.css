@@ -774,3 +774,19 @@ button.lbl{border:none;cursor:pointer}
 .trainer .tx{border:none;background:none;font-size:18px;color:var(--gr)}
 .trainer .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .trainer .tdelta div{display:flex;flex-direction:column;align-items:center;background:#f7f3ef;border-radius:10px;padding:6px;margin-top:8px}
+.trainer .tchips.wrap{flex-wrap:wrap;overflow:visible}
+.trainer .tdrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:14px;font-weight:600;color:#4a4744}
+.trainer .tdots{display:flex;gap:4px}
+.trainer .tdots label{margin:0}
+.trainer .tdots input{display:none}
+.trainer .tdots i{display:inline-flex;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--be);align-items:center;justify-content:center;font-style:normal;font-size:13px;color:var(--gr);background:#fff}
+.trainer .tdots input:checked+i{background:var(--sa);border-color:var(--sa);color:#fff}
+.trainer .tdtrend{display:flex;align-items:flex-end;gap:8px;margin:6px 0}
+.trainer .tdtrend span{width:70px;font-size:12px;color:var(--gr)}
+.trainer .tbars{flex:1;display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:40px;align-items:end}
+.trainer .tbars i{display:block;border-radius:3px 3px 0 0;min-height:2px;background:#eee}
+.trainer .tbars.en i{background:var(--sa)}.trainer .tbars.go i{background:#E8CFCB}.trainer .tbars.so i{background:#DED5E8}
+.trainer .tdays{display:grid;grid-template-columns:70px repeat(14,1fr);gap:3px;font-size:10px;color:var(--gr);text-align:center;padding-left:8px}
+.trainer .tdays b:first-child{grid-column:2}
+.trainer .tdnote{align-items:flex-start;gap:10px;cursor:pointer}
+.trainer .tdnote>span{flex:none;width:52px}

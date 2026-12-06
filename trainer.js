@@ -194,6 +194,7 @@ function T() {
   t.loads = t.loads || {};        // 'A:1' → '8 kg'
   t.lastPen = t.lastPen || '';
   t.goal = t.goal || 15;
+  t.diary = t.diary || {};       // 'YYYY-MM-DD' → { energia, sonnoOre, sonnoQ, gonfiore, fame, dolori:[], intens, pelle:[], ciclo, note }
   t.set = Object.assign({ wake: '08:00', bed: '23:00', gcal: {} }, t.set || {});
   return t;
 }
@@ -422,7 +423,7 @@ let sub = 'oggi', subArg = null, day = today(), wk = startOfWeek(today()), filt 
 A.sub = (old => () => (curView() === 'trainer' ? 'trainer:' + sub + ':' + (subArg || '') + ':' + dk(day) + ':' + dk(wk) : old()))(A.sub || (() => ''));
 const curView = () => (document.querySelector('#tabs .active') || {}).dataset?.view;
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('trainer'); }
-const NAV = [['oggi', 'Oggi', 'today'], ['settimana', 'Settimana', 'week'], ['allenamenti', 'Allenamenti', 'peso'], ['prodotti', 'Prodotti', 'bottle'], ['progressi', 'Progressi', 'chart'], ['imposta', 'Promemoria', 'bell']];
+const NAV = [['oggi', 'Oggi', 'today'], ['settimana', 'Settimana', 'week'], ['allenamenti', 'Allenamenti', 'peso'], ['prodotti', 'Prodotti', 'bottle'], ['diario', 'Diario', 'pen'], ['progressi', 'Progressi', 'chart'], ['imposta', 'Promemoria', 'bell']];
 function shell(title, sub2, body, back) {
   return `<div class="beauty trainer"><div class="bnav">${NAV.map(([k, l, ic]) => `<button data-t="nav" data-s="${k}" class="${k === sub || (k === 'allenamenti' && sub === 'scheda') ? 'on' : ''}">${I.ic(ic, 20)}<span>${l}</span></button>`).join('')}</div>
     <div class="bhead">${back ? `<button class="bback" data-t="nav" data-s="${back}">‹</button>` : ''}<div><h1>${title}</h1>${sub2 ? `<div class="bsub">${sub2}</div>` : ''}</div></div>${body}</div>`;
@@ -523,8 +524,44 @@ function vImposta() {
   return shell('Promemoria e impostazioni', '', body);
 }
 
+
+// ---------- DIARIO DEL CORPO ----------
+const DOL = ['Testa', 'Collo e spalle', 'Schiena', 'Pancia gonfia', 'Gambe pesanti', 'Piedi', 'Ginocchia', 'Articolazioni', 'Muscoli (dopo allenamento)', 'Stanchezza agli occhi'];
+const PEL = ['Tutto bene', 'Rossore', 'Bruciore o pizzicore', 'Secchezza', 'Desquamazione', 'Brufoli', 'Gonfiore viso', 'Lividi'];
+const dots = (name, val, lab) => `<div class="tdrow"><span>${lab}</span><div class="tdots">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${name}" value="${n}" ${+val === n ? 'checked' : ''}><i>${n}</i></label>`).join('')}</div></div>`;
+async function vDiario() {
+  const key = dk(day), e = T().diary[key] || {}, { x } = await dayData(day);
+  const chips = (name, list, sel = []) => `<div class="tchips wrap">${list.map(v => `<label class="tchip ${sel.includes(v) ? 'on' : ''}"><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.includes(v) ? 'checked' : ''} hidden>${esc(v)}</label>`).join('')}</div>`;
+  const form = `<form class="bcard bform" id="tDia"><div class="muted">${shiftLine(x.sh)}</div>
+    <h2>Come ti senti</h2>
+    ${dots('energia', e.energia, 'Energia <span class="muted">1 a terra · 5 piena</span>')}
+    ${dots('gonfiore', e.gonfiore, 'Gonfiore / ritenzione <span class="muted">1 niente · 5 tanto</span>')}
+    ${dots('fame', e.fame, 'Fame <span class="muted">1 poca · 5 tanta</span>')}
+    <div class="two"><label>Ore di sonno<input type="number" step="0.5" min="0" max="14" name="sonnoOre" value="${esc(e.sonnoOre || '')}"></label><label>Sonno<select name="sonnoQ">${['', 'Pessimo', 'Agitato', 'Normale', 'Buono', 'Ottimo'].map((v, i) => `<option value="${i || ''}" ${+e.sonnoQ === i && i ? 'selected' : ''}>${v || '—'}</option>`).join('')}</select></label></div>
+    <h2>Dolori o fastidi</h2>${chips('dolori', DOL, e.dolori)}
+    ${dots('intens', e.intens, 'Quanto <span class="muted">1 lieve · 5 forte</span>')}
+    <h2>Pelle</h2>${chips('pelle', PEL, e.pelle)}
+    <label class="inline"><input type="checkbox" name="ciclo" ${e.ciclo ? 'checked' : ''}> Ciclo in corso</label>
+    <label>Note<textarea name="note" rows="3" placeholder="Com'è andata la giornata, cosa hai notato nel corpo…">${esc(e.note || '')}</textarea></label>
+    <button class="bbtn sage">Salva</button></form>`;
+  // ultimi 14 giorni
+  const last = [...Array(14)].map((_, i) => dk(addDays(day, -13 + i)));
+  const bar = (k, f, max = 5) => { const v = (T().diary[k] || {})[f]; return `<i style="height:${v ? v / max * 100 : 0}%" title="${v || ''}"></i>`; };
+  const trend = `<div class="bcard"><h2>Ultime 2 settimane</h2>
+    <div class="tdtrend"><span>Energia</span><div class="tbars en">${last.map(k => bar(k, 'energia')).join('')}</div></div>
+    <div class="tdtrend"><span>Gonfiore</span><div class="tbars go">${last.map(k => bar(k, 'gonfiore')).join('')}</div></div>
+    <div class="tdtrend"><span>Sonno</span><div class="tbars so">${last.map(k => bar(k, 'sonnoOre', 9)).join('')}</div></div>
+    <div class="tdays">${last.map(k => `<b>${fromDk(k).getDate()}</b>`).join('')}</div>
+    ${last.slice().reverse().filter(k => (T().diary[k] || {}).note || ((T().diary[k] || {}).dolori || []).length).slice(0, 5).map(k => { const d = T().diary[k]; return `<div class="trow tdnote" data-t="goday-d" data-day="${k}"><span>${fmt(fromDk(k), { day: 'numeric', month: 'short' })}</span><div>${(d.dolori || []).length ? `<span class="muted">${esc(d.dolori.join(', '))}</span><br>` : ''}${esc(d.note || '')}</div></div>`; }).join('')}
+    <p class="muted">Con qualche settimana di diario si vede se gambe gonfie, stanchezza o sonno dipendono dai turni presto o tardi.</p></div>`;
+  const nav = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="dprev">‹</button><button class="bbtn sm ghost" data-t="dtoday">Oggi</button><button class="bbtn sm ghost" data-t="dnext">›</button><button class="bbtn sm sage" data-t="hkpaste">${I.ic('heart', 14)} Dati da Salute</button></div>`;
+  const hs = e.salute || {};
+  const health = Object.keys(hs).length ? `<div class="bcard thk"><h2>Dall'app Salute</h2><div class="tgrid tdelta">${[['passi', 'Passi', ''], ['sonno', 'Sonno', ' h'], ['battito', 'Battito a riposo', ''], ['energia', 'Calorie attive', ''], ['peso', 'Peso', ' kg']].filter(([k]) => hs[k]).map(([k, l, u]) => `<div><span class="muted">${l}</span><b>${k === 'sonno' && hs[k] > 24 ? (hs[k] / 60).toFixed(1) + ' h' : hs[k] + u}</b></div>`).join('')}</div></div>` : '';
+  return shell('Diario del corpo', fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), nav + health + form + trend);
+}
+
 // ---------- registrazione ----------
-A.views.trainer = () => { T(); return ({ oggi: vOggi, settimana: vSettimana, allenamenti: vAllenamenti, scheda: vScheda, prodotti: vProdotti, progressi: vProgressi, imposta: vImposta }[sub] || vOggi)(); };
+A.views.trainer = () => { T(); return ({ oggi: vOggi, settimana: vSettimana, allenamenti: vAllenamenti, scheda: vScheda, diario: vDiario, prodotti: vProdotti, progressi: vProgressi, imposta: vImposta }[sub] || vOggi)(); };
 A.dayTop.push(key => {
   T(); if (key !== dk(today())) return '';
   const p = tasksCache[key]; const dn = T().done[key] || {};
@@ -550,6 +587,11 @@ document.addEventListener('click', async e => {
     case 'wnext': wk = addDays(wk, 7); return R();
     case 'wnow': wk = startOfWeek(today()); return R();
     case 'goday': day = fromDk(ds.day); return go('oggi');
+    case 'hkpaste': {
+      try { const txt = await navigator.clipboard.readText(); const n = A.hkApply(txt); A.flash(`Dati di Salute importati (${n} giorni) ♡`); return R(); }
+      catch (err) { A.flash('Prima esegui il comando rapido "Bullet Salute", poi tocca di nuovo qui.', 5000); return; }
+    }
+    case 'goday-d': day = fromDk(ds.day); return go('diario');
     case 'check': { const k = dk(day), d = T().done[k] = T().done[k] || {}; if (d[ds.id]) delete d[ds.id]; else d[ds.id] = true; save(); cacheToday(); return R(); }
     case 'open': { const c = el.closest('.ttask'); if (c) c.classList.toggle('closed'); return; }
     case 'scheda': return go('scheda', ds.w);
@@ -591,13 +633,17 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('change', e => {
-  const el = e.target; if (el.dataset.t !== 'load') return;
+  const el = e.target;
+  if (el.closest && el.closest('#tDia') && el.type === 'checkbox' && el.closest('.tchip')) el.closest('.tchip').classList.toggle('on', el.checked); if (el.dataset.t !== 'load') return;
   T().loads[el.dataset.k] = el.value.trim(); save();
 });
 document.addEventListener('submit', e => {
-  const f = e.target; if (!['tKg', 'tMis', 'tSet', 'tKind', 'tCode'].includes(f.id)) return;
+  const f = e.target; if (!['tKg', 'tMis', 'tSet', 'tKind', 'tCode', 'tDia'].includes(f.id)) return;
   e.preventDefault(); const fd = new FormData(f), t = T();
   if (f.id === 'tCode') { try { A.trApply(fd.get('code')); A.flash('Bullet aggiornato ♡'); } catch { A.flash('Codice non valido.'); } }
+  if (f.id === 'tDia') { const e = {}; ['energia', 'gonfiore', 'fame', 'intens', 'sonnoQ'].forEach(k => { const v = +fd.get(k); if (v) e[k] = v; });
+    const so = parseFloat(fd.get('sonnoOre')); if (so) e.sonnoOre = so; e.dolori = fd.getAll('dolori'); e.pelle = fd.getAll('pelle'); e.ciclo = !!fd.get('ciclo'); e.note = (fd.get('note') || '').trim();
+    t.diary[dk(day)] = e; save(); A.flash('Diario salvato ♡'); }
   if (f.id === 'tKg') { const date = fd.get('date'), kg = parseFloat(fd.get('kg')); if (!date || !kg) return; t.weights = t.weights.filter(x => x.date !== date).concat({ date, kg }); save(); A.flash('Peso salvato'); }
   if (f.id === 'tMis') { const m = { date: fd.get('date') }; ['collo', 'braccio', 'vita', 'pancia', 'fianchi', 'coscia'].forEach(k => { const v = parseFloat(fd.get(k)); if (v) m[k] = v; }); t.measures = t.measures.filter(x => x.date !== m.date).concat(m); save(); A.flash('Misure salvate'); }
   if (f.id === 'tSet') { t.set.wake = fd.get('wake') || t.set.wake; t.set.bed = fd.get('bed') || t.set.bed; t.lastPen = fd.get('lastPen') || ''; t.goal = +fd.get('goal') || t.goal; save(); A.flash('Salvato'); }
@@ -623,11 +669,35 @@ A.trainerWeek = async (d = today()) => { const info = await weekInfo(startOfWeek
     if (d.lastPen) t.lastPen = d.lastPen;
     Object.entries(d.over || {}).forEach(([k, v]) => t.over[k] = v);
     Object.entries(d.done || {}).forEach(([k, ids]) => { const x = t.done[k] = t.done[k] || {}; ids.forEach(id => x[id] = true); });
+    t.diary = t.diary || {}; Object.entries(d.diary || {}).forEach(([k, v]) => t.diary[k] = Object.assign(t.diary[k] || {}, v));
     S.logs = S.logs || {};
     Object.entries(d.notes || {}).forEach(([k, arr]) => { const L = S.logs[k] = S.logs[k] || [];
       arr.forEach(txt => { if (!L.some(e => e.text === txt)) L.push({ id: A.uid(), type: 'note', text: txt, status: 'open', prio: false, created: Date.now() }); }); });
     A.save();
   };
+  // dati dall'app Salute (Comando rapido "Bullet Salute"): JSON con data, passi, sonno, peso, battito, energia
+  window.BUJO.hkApply = raw => {
+    let txt = String(raw || '').trim().replace(/^.*#hk=/, '');
+    try { txt = decodeURIComponent(txt); } catch {}
+    let d = JSON.parse(txt); if (!Array.isArray(d)) d = [d];
+    const S = A.state(), t = S.trainer = S.trainer || {}; t.diary = t.diary || {}; t.weights = t.weights || [];
+    const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
+    let n = 0;
+    d.forEach(x => {
+      let k = String(x.data || x.date || '').slice(0, 10); if (/^\d{2}\/\d{2}\/\d{4}$/.test(k)) { const [g, m, y] = k.split('/'); k = `${y}-${m}-${g}`; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) k = A.dk(A.today());
+      const e = t.diary[k] = t.diary[k] || {}, h = e.salute = e.salute || {};
+      [['passi', 'passi'], ['sonno', 'sonno'], ['battito', 'battito'], ['energia', 'energia'], ['peso', 'peso']].forEach(([a, b]) => { const v = ['passi', 'battito', 'energia'].includes(a) ? num(String(x[a] ?? '').replace(/[.\s]/g, '')) : num(x[a]); if (v != null && v > 0) h[b] = ['passi', 'battito', 'energia'].includes(a) ? Math.round(v) : Math.round(v * 10) / 10; });
+      if (h.sonno && !e.sonnoOre) e.sonnoOre = h.sonno > 24 ? Math.round(h.sonno / 60 * 2) / 2 : Math.round(h.sonno * 2) / 2;
+      if (h.peso) t.weights = t.weights.filter(w => w.date !== k).concat({ date: k, kg: h.peso });
+      n++;
+    });
+    A.save(); return n;
+  };
+  if (location.hash.startsWith('#hk=')) {
+    try { const n = A.hkApply(location.hash); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { A.flash(`Dati di Salute importati (${n} giorni) ♡`, 4000); A.render(); }, 300); }
+    catch (e) { A.flash('Dati di Salute non leggibili.'); }
+  }
   if (location.hash.startsWith('#tr=')) {
     try { A.trApply(location.hash); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { A.flash('Bullet aggiornato ♡', 4000); A.render(); }, 300); }
     catch (e) { A.flash('Link di aggiornamento non valido.'); }
