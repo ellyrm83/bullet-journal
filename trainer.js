@@ -636,6 +636,28 @@ A.dayTop.push(key => {
   const txt = p ? `${p.filter(t => dn[t.id]).length}/${p.length} fatti` : 'Il tuo piano rassoda e tonifica';
   return `<div class="card"><h2>${I.ic('peso', 20, 'hi')} Beauty &amp; Fit</h2><div class="muted">${txt}</div><button class="btn" data-t="open-trainer" style="margin-top:8px">Apri il piano di oggi</button></div>`;
 });
+// ---------- riquadro "Il mio corpo oggi" dentro la pagina Oggi (dati da Salute e Fitness) ----------
+const HK_GOALS = { passi: 8000, energia: 400, esercizio: 30, piedi: 12 };
+function hkRing(v, goal, col, lbl, unit) {
+  const has = v != null && v > 0, p = has ? Math.min(1, v / goal) : 0, r = 22, c = 2 * Math.PI * r;
+  const val = has ? (v >= 1000 ? Math.round(v).toLocaleString('it-IT') : (Math.round(v * 10) / 10).toLocaleString('it-IT')) : '—';
+  return `<div class="hkr"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="${r}" fill="none" stroke="#EFE6D6" stroke-width="6"/>
+    <circle cx="28" cy="28" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(p * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 28 28)"/>
+    ${p >= 1 ? '<text x="28" y="33" text-anchor="middle" font-size="14" fill="' + col + '">✦</text>' : ''}</svg>
+    <b>${val}${has && unit ? `<small>${unit}</small>` : ''}</b><span>${lbl}</span><i>obiettivo ${goal.toLocaleString('it-IT')}</i></div>`;
+}
+A.dayBody.push(key => {
+  T(); const e = T().diary[key] || {}, h = e.salute || {};
+  const has = Object.keys(h).length > 0;
+  const sonno = h.sonno ? (h.sonno > 24 ? (h.sonno / 60) : h.sonno) : (e.sonnoOre || 0);
+  const extra = [['km', 'Camminata', h.km ? String(h.km).replace('.', ',') + ' km' : ''], ['sonno', 'Sonno', sonno ? String(Math.round(sonno * 10) / 10).replace('.', ',') + ' h' : ''],
+    ['battito', 'Battito a riposo', h.battito ? h.battito + ' bpm' : ''], ['peso', 'Peso', h.peso ? String(h.peso).replace('.', ',') + ' kg' : ''], ['allen', 'Allenamenti', h.allen ? String(h.allen) : '']].filter(x => x[2]);
+  return `<section class="psec hkbox"><h3><span class="lbl" style="--lc:#D9CCE8">Il mio corpo oggi</span></h3>
+    <div class="hkrings">${hkRing(h.passi, HK_GOALS.passi, '#7E66A0', 'Passi', '')}${hkRing(h.energia, HK_GOALS.energia, '#B08D57', 'Calorie bruciate', ' kcal')}${hkRing(h.esercizio, HK_GOALS.esercizio, '#9B7FB8', 'Esercizio', ' min')}${hkRing(h.piedi, HK_GOALS.piedi, '#C9A96E', 'Ore in piedi', '')}</div>
+    ${extra.length ? `<div class="hkextra">${extra.map(([, l, v]) => `<span><i>${l}</i><b>${v}</b></span>`).join('')}</div>` : ''}
+    ${has ? '' : '<p class="muted hknone">Ancora nessun dato di oggi da Salute e Fitness.</p>'}
+    <div class="hkbtns"><a class="btn sm" href="shortcuts://run-shortcut?name=Bullet%20Salute">⟳ Aggiorna da Salute</a><button class="btn sm ghost" data-t="hkpaste">Incolla i dati</button></div></section>`;
+});
 const tasksCache = {};
 const _dd = dayData; // memorizza i compiti per la card in Oggi
 async function cacheToday() { try { const r = await _dd(today()); tasksCache[dk(today())] = r.tasks; } catch {} }

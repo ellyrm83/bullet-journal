@@ -433,6 +433,7 @@ function plannerPage(d, key, evs, mine) {
         <section class="psec"><h3><span class="lbl" style="--lc:#E9D3E6">Spostato a un altro giorno</span></h3>
           <ul class="plist small">${moved.map(x => `<li><span class="pdash">${x.status === 'scheduled' ? '<' : '>'}</span><span class="hw">${esc(x.text)}</span></li>`).join('') || '<li class="emptyl"><span class="line"></span></li><li class="emptyl"><span class="line"></span></li>'}</ul></section>
       </div>
+      ${API.dayBody.map(f => f(key)).join('')}
       <div class="pmood"><span class="hw">Come mi sento</span>${MOODS.map((m, i) => `<button data-act="mood" data-v="${i + 1}" data-day="${key}" class="${v === i + 1 ? 'on' : ''}" aria-label="${m[1]}">${m[0]}</button>`).join('')}</div>
       ${addBar(key, 'Scrivi una voce… (★ = tra le 3 cose)')}
     </div>
@@ -777,7 +778,7 @@ document.addEventListener('click', async e => {
 const API = window.BUJO = {
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
-  views: {}, dayExtras: [], dayTop: [], gcalInsert, inturnoDay, isDemo, fetchEvents, byDay
+  views: {}, dayExtras: [], dayTop: [], dayBody: [], gcalInsert, inturnoDay, isDemo, fetchEvents, byDay
 };
 
 // ---------- avvio ----------

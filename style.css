@@ -869,3 +869,19 @@ body{background-image:
 .carecard .hand,.cfrom,.sign{color:var(--plum)}
 .quick button:first-child{background:var(--plum);border-color:var(--plum)}
 .trainer .tchip.on{background:var(--plum);border-color:var(--plum)}
+/* Il mio corpo oggi (pagina Oggi) */
+.hkbox{margin-top:8px;padding-top:8px;border-top:1.5px dashed #E6DACA}
+.hkrings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.hkr{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1}
+.hkr b{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--plum);margin-top:2px}
+.hkr b small{font-family:var(--sans);font-size:10px;font-weight:600;color:var(--soft);margin-left:1px}
+.hkr span{font-size:11.5px;font-weight:700;color:var(--ink)}
+.hkr i{font-style:normal;font-size:9.5px;color:var(--soft)}
+.hkextra{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.hkextra span{display:flex;flex-direction:column;background:#F4EEF8;border:1px solid #E3D6EE;border-radius:8px;padding:4px 9px}
+.hkextra i{font-style:normal;font-size:10.5px;color:var(--soft)}
+.hkextra b{font-family:var(--serif);font-size:17px;color:var(--plum)}
+.hknone{margin:2px 0 6px}
+.hkbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.hkbtns .btn{text-decoration:none;display:inline-block}
+.btn.sm{padding:5px 10px;font-size:12.5px}
