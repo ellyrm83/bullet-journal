@@ -57,7 +57,7 @@ const isDemo = () => !clientId();
 // ---------- UI di base ----------
 const $ = s => document.querySelector(s);
 const page = $('#page');
-let view = 'day';
+let view = 'menu';
 let cursor = today();
 let renderToken = 0;
 
