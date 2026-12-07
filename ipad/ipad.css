@@ -1,0 +1,45 @@
+/* Versione iPad (iOS 9): Safari non conosce CSS Grid, quindi le griglie diventano righe flessibili. */
+@supports not (display:grid){
+.cal{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-5px}
+.cal>*{box-sizing:border-box;width:calc(14.2857% - 6px);margin:0 5px 5px 0}
+.mgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-3px}
+.mgrid>*{box-sizing:border-box;width:calc(14.2857% - 4px);margin:0 3px 3px 0}
+.pcal{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-1px}
+.pcal>*{box-sizing:border-box;width:calc(14.2857% - 2px);margin:0 1px 1px 0}
+.mtiles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-10px}
+.mtiles>*{box-sizing:border-box;width:calc(33.3333% - 11px);margin:0 10px 10px 0}
+.quick{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-8px}
+.quick>*{box-sizing:border-box;width:calc(33.3333% - 9px);margin:0 8px 8px 0}
+.gallery{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-8px}
+.gallery>*{box-sizing:border-box;width:calc(33.3333% - 9px);margin:0 8px 8px 0}
+.kpis{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-8px}
+.kpis>*{box-sizing:border-box;width:calc(33.3333% - 9px);margin:0 8px 8px 0}
+.trainer .tgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-6px}
+.trainer .tgrid>*{box-sizing:border-box;width:calc(33.3333% - 7px);margin:0 6px 6px 0}
+.two{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-8px}
+.two>*{box-sizing:border-box;width:calc(50.0000% - 9px);margin:0 8px 8px 0}
+.pgrid2{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-12px}
+.pgrid2>*{box-sizing:border-box;width:calc(50.0000% - 13px);margin:0 12px 12px 0}
+.jar{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-10px}
+.jar>*{box-sizing:border-box;width:calc(50.0000% - 11px);margin:0 10px 10px 0}
+.hkrings{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-4px}
+.hkrings>*{box-sizing:border-box;width:calc(25.0000% - 5px);margin:0 4px 4px 0}
+.trainer .tbars{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-right:-3px}
+.trainer .tbars>*{box-sizing:border-box;width:calc(7.1429% - 4px);margin:0 3px 3px 0}
+.futgrid>*,.plist>*,.sheet-card .acts>*{margin-bottom:10px}
+.gbtns{display:-webkit-flex;display:flex}.gbtns>*{-webkit-flex:1;flex:1;margin-right:8px}.gbtns>*:last-child{margin-right:0}
+.key{display:block}.key>*{display:inline-block;vertical-align:top}.key>*:nth-child(odd){width:28px}.key>*:nth-child(even){width:calc(100% - 41px)}
+.barrow,.hbar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.barrow>*:nth-child(1),.hbar>*:nth-child(1){width:118px;-webkit-flex:none;flex:none;margin-right:8px}
+.barrow>*:nth-child(2),.hbar>*:nth-child(2){-webkit-flex:1;flex:1;margin-right:8px}
+.barrow>*:nth-child(3),.hbar>*:nth-child(3){width:34px;-webkit-flex:none;flex:none}
+.trainer .tdays{display:-webkit-flex;display:flex}.trainer .tdays>*{-webkit-flex:1;flex:1;margin-right:3px}.trainer .tdays>*:first-child{width:70px;-webkit-flex:none;flex:none}
+}
+/* gap nelle righe flex: iOS 9 non lo conosce, aggiungo un po' di spazio tra gli elementi più usati */
+.menubtn b{margin-left:22px}
+.mhello>*+*{margin-left:12px}
+.tdaynav>*+*,.btnrow>*+*{margin-left:8px}
+/* barra della versione iPad e pagina della chiave */
+.ipadbar{background:#4a2d5e;color:#fff;font:600 12px/1.4 -apple-system,Helvetica,sans-serif;text-align:center;padding:4px 8px}
+.ipadkey label{display:block;margin:12px 0}.ipadkey input{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin-top:4px;border:1px solid #d9cbe6;border-radius:8px}
+.ipaderr{color:#a33;font-weight:700}

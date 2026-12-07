@@ -48,3 +48,10 @@ Piano "rassoda e tonifica" costruito sui prodotti e sugli apparecchi di casa, ad
 - **Prodotti**: inventario completo; uno in uso per ruolo, gli altri in coda; "Finito" fa entrare il successivo
 - **Progressi**: peso e misure (collo, braccio, vita, pancia, fianchi, coscia), costanza
 - **Promemoria**: la settimana nel Google Calendar con avviso; i Promemoria iPhone li crea Claude
+
+## Versione per iPad vecchi (cartella `ipad/`)
+Per l'iPad mini con iOS 9, che non legge il JavaScript moderno: `https://<utente>.github.io/bullet-journal/ipad/`.
+- È **solo consultazione**: all'apertura scarica i dati salvati dal telefono (`stato.json` nel repository `bullet-dati`) e non salva nulla su GitHub.
+- Si collega con la stessa chiave GitHub del telefono: dal telefono, Beauty & Fit → Impostazioni → **Collega l'iPad** (link da mandare con AirDrop).
+- Google Calendar non è disponibile (Google non accetta più iOS 9).
+- I file in `ipad/` si ricreano con `node tools/build-ipad.cjs` dopo ogni modifica dell'app (sorgenti propri in `ipad/src/`).

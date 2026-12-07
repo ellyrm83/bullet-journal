@@ -1,0 +1,1 @@
+window.BUJO_CONFIG={googleClientId:"936588622397-qn083li2oocfrqbpgomq697b0o9ka5et.apps.googleusercontent.com",allowed:["e.piersantelli@gmail.com","e.f.a.nicolai@gmail.com"]};

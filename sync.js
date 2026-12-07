@@ -62,7 +62,8 @@ async function sync(manual) {
   status.busy = true;
   try {
     const n = await pull();
-    await push();
+    // sull'iPad (versione di sola consultazione) non salvo: i dati veri sono quelli del telefono
+    if (!window.BUJO_IPAD) await push();
     status.last = new Date().toISOString(); status.msg = n ? `${n} aggiornament${n === 1 ? 'o' : 'i'} da Claude applicat${n === 1 ? 'o' : 'i'}` : 'Tutto sincronizzato';
     try { localStorage.setItem('bujo.gh.last', status.last); } catch {}
     if (n || manual) { A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); A.render(); }
@@ -84,7 +85,9 @@ A.syncCard = () => {
   const c = cfg(), esc = A.esc, last = status.last ? new Date(status.last).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   return `<div class="bcard bform"><h2>Sincronizzazione con Claude</h2>
     ${c.token ? `<p class="muted">Collegato a <b>${esc(c.repo)}</b>${last ? ` · ultima sincronizzazione ${esc(last)}` : ''}${status.msg ? `<br>${esc(status.msg)}` : ''}</p>
-      <div class="tdaynav"><button class="bbtn sm sage" data-sy="now">Sincronizza ora</button><button class="bbtn sm ghost" data-sy="off">Scollega</button></div>`
+      <div class="tdaynav"><button class="bbtn sm sage" data-sy="now">Sincronizza ora</button><button class="bbtn sm ghost" data-sy="off">Scollega</button></div>
+      ${window.BUJO_IPAD ? '' : `<p class="muted">Vuoi consultare il journal sul vecchio iPad? Manda il link all'iPad con AirDrop e aprilo lì.</p>
+      <button class="bbtn sm ghost" data-sy="ipad">Collega l'iPad</button>`}`
     : `<p class="muted">Incolla la chiave di GitHub (inizia con <b>github_pat_</b>). Resta solo su questo telefono.</p>
       <label>Chiave<input type="password" id="syTok" autocomplete="off" placeholder="github_pat_…"></label>
       <label>Repository<input id="syRepo" value="${esc(c.repo)}"></label>
@@ -100,6 +103,13 @@ document.addEventListener('click', async e => {
     setCfg({ repo, token: tok }); A.flash('Collegamento in corso…'); await sync(true); return A.render();
   }
   if (k === 'now') return sync(true);
+  if (k === 'ipad') {
+    // link alla versione per iPad con la chiave dentro: va aperto solo sul proprio iPad
+    const url = new URL('ipad/', location.href).href.split('#')[0] + '#t=' + encodeURIComponent(cfg().token);
+    if (navigator.share) { try { await navigator.share({ title: 'Bullet Journal per iPad', url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(url); A.flash('Link copiato: incollalo in Safari sull\'iPad.', 6000); } catch { A.flash('Non riesco a copiare il link.'); }
+    return;
+  }
   if (k === 'off') { if (!(await A.askYes('Scollegare la sincronizzazione? I dati restano sul telefono e su GitHub.'))) return; setCfg({ repo: cfg().repo, token: '' }); status.msg = ''; return A.render(); }
 });
 A.syncNow = () => sync(true);
