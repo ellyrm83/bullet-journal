@@ -86,9 +86,9 @@ $('#syncBtn').addEventListener('click', async () => {
 let accounts = Array.isArray(S.settings.accounts) && S.settings.accounts.length ? S.settings.accounts : [{ id: 'a0', email: '' }];
 S.settings.accounts = accounts;
 const toks = {};
-try { Object.assign(toks, JSON.parse(sessionStorage.getItem('bujo.toks') || '{}')); } catch {}
+try { Object.assign(toks, JSON.parse(localStorage.getItem('bujo.toks') || sessionStorage.getItem('bujo.toks') || '{}')); } catch {}
 try { const t = JSON.parse(sessionStorage.getItem('bujo.tok') || 'null'); if (t && !toks.a0) toks.a0 = t; } catch {}
-const saveToks = () => { try { sessionStorage.setItem('bujo.toks', JSON.stringify(toks)); } catch {} };
+const saveToks = () => { try { localStorage.setItem('bujo.toks', JSON.stringify(toks)); } catch {} };
 const tokOf = a => { const t = toks[a.id]; return t && t.exp > Date.now() ? t.v : null; };
 const anyToken = () => accounts.some(tokOf);
 const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events';
@@ -103,7 +103,7 @@ function gisReady() {
 // interactive: con finestra di Google; pick: scegli un account (per aggiungerne uno nuovo)
 async function signIn(interactive, acc = accounts[0], pick = false) {
   if (isDemo()) return false;
-  await gisReady();
+  if (!(window.google && google.accounts && google.accounts.oauth2)) await gisReady();
   return new Promise(res => {
     const cfg = {
       client_id: clientId(), scope: SCOPE,
@@ -786,12 +786,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 if (isDemo()) flash('Modalità demo: eventi di esempio. Collega Google Calendar da ⚙︎.', 5000);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => render()); else render();
 // prova a ricollegarsi a Google in silenzio (se hai già dato il consenso)
-if (!isDemo()) gisReady().then(async () => {
-  let any = false;
-  for (const acc of accounts) if (!tokOf(acc) && acc.email) { if (await signIn(false, acc)) any = true; }
-  if (!accounts[0].email && !tokOf(accounts[0])) any = (await signIn(false, accounts[0])) || any;
-  if (any) render();
-}).catch(() => {});
+// niente ricollegamento automatico: Safari lo bloccherebbe come finestra a comparsa.
+// Il collegamento parte solo quando tocchi Accedi o ⟳.
 // tornando sull'app dopo un po', ricarica gli eventi
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); if (view !== 'settings') render(); } });
 })();
