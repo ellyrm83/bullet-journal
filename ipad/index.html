@@ -41,8 +41,18 @@
 
 <div id="print" class="print"></div>
 
-<script>window.BUJO_IPAD_VER = '5';</script>
-<script src="polyfills.js?v=5"></script>
-<script src="boot.js?v=5"></script>
+<script>
+window.BUJO_IPAD_VER = '6';
+// se qualcosa va storto su un Safari vecchio, lo scrivo sulla pagina invece di lasciarla vuota
+window.onerror = function (msg, src, line) {
+  var p = document.getElementById('page'); if (!p) return;
+  var d = document.createElement('div');
+  d.style.cssText = 'background:#fde8e8;color:#7a1f1f;border-radius:10px;padding:10px;margin:10px 0;font:13px -apple-system,Helvetica,sans-serif';
+  d.textContent = 'Errore: ' + msg + ' (' + String(src || '').split('/').pop() + ':' + line + ')';
+  p.appendChild(d);
+};
+</script>
+<script src="polyfills.js?v=6"></script>
+<script src="boot.js?v=6"></script>
 </body>
 </html>
