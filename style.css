@@ -912,3 +912,9 @@ body{background-image:
 #tabs[hidden]{display:none!important}
 .top .brand{font-size:23px;white-space:nowrap;overflow:hidden}
 .top .brand>*:not(.ic){flex:none}
+.lockpage{text-align:center;padding:40px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lockpage h1{font-family:var(--serif,'Cormorant Garamond',serif);font-size:38px;margin:6px 0 0;color:var(--plum,#4a2d5e)}
+.lockpage p{font-size:16px;line-height:1.5;margin:0}
+.lockpage .btn{font-size:17px;padding:13px 22px;margin-top:8px}
+.lockpage .small{font-size:13px}
+body.locked #menuBtn,body.locked #syncBtn,body.locked #status{visibility:hidden}

@@ -347,11 +347,57 @@ document.querySelectorAll('#tabs button').forEach(b => {
   if (b.dataset.view === 'settings') b.setAttribute('aria-label', 'Impostazioni');
 });
 document.querySelector('.brand').insertAdjacentHTML('afterbegin', window.ICONS.sprigDeco(34));
+// ---------- blocco all'apertura: solo gli account autorizzati ----------
+const ALLOWED = () => ((window.BUJO_CONFIG || {}).allowed || []).map(x => x.toLowerCase());
+const LOCK_DAYS = 30;
+function isUnlocked() {
+  if (isDemo() || !ALLOWED().length) return true;
+  try {
+    const u = JSON.parse(localStorage.getItem('bujo.unlock') || 'null');
+    if (u && ALLOWED().includes(String(u.email).toLowerCase()) && Date.now() - u.t < LOCK_DAYS * 864e5) return true;
+  } catch {}
+  return false;
+}
+function setUnlocked(email) { try { localStorage.setItem('bujo.unlock', JSON.stringify({ email, t: Date.now() })); } catch {} }
+function lockPage() {
+  return `<div class="lockpage">${window.ICONS.scene('lettera', 130)}
+    <h1>Il mio journal</h1><p>Questo journal è privato.<br>Accedi con il tuo account Google per aprirlo.</p>
+    <button class="btn" data-act="unlock">Accedi con Google</button>
+    <p class="muted small">Solo gli account autorizzati possono entrare.</p></div>`;
+}
+function unlock() {
+  if (!(window.google && google.accounts && google.accounts.oauth2)) { flash('Un attimo, sto caricando Google… riprova tra qualche secondo.'); return; }
+  const tc = google.accounts.oauth2.initTokenClient({
+    client_id: clientId(), scope: SCOPE,
+    callback: async r => {
+      if (r.error) { flash('Accesso non riuscito.'); return; }
+      let email = '';
+      try { const rr = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary', { headers: { Authorization: 'Bearer ' + r.access_token } }); if (rr.ok) email = ((await rr.json()).id || '').toLowerCase(); } catch {}
+      if (!email || !ALLOWED().includes(email)) {
+        try { google.accounts.oauth2.revoke(r.access_token, () => {}); } catch {}
+        flash('Questo account non è autorizzato ad aprire il journal.', 6000); return;
+      }
+      setUnlocked(email);
+      // collega anche il calendario di quell'account
+      const tok = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 };
+      let acc = accounts.find(a => (a.email || '').toLowerCase() === email);
+      if (!acc) { acc = accounts.find(a => !a.email) || { id: 'a' + Date.now().toString(36), email: '' }; if (!accounts.includes(acc)) accounts.push(acc); acc.email = email; S.settings.accounts = accounts; save(); }
+      toks[acc.id] = tok; saveToks(); calList = null; evCache.clear();
+      render();
+    }
+  });
+  tc.requestAccessToken({ prompt: 'select_account' });
+}
+// se su questo telefono è già collegato un account autorizzato, non chiedo di nuovo l'accesso
+if (!isUnlocked()) { const mine = accounts.find(a => a.email && ALLOWED().includes(a.email.toLowerCase())); if (mine) setUnlocked(mine.email); }
+
 async function render() {
   const my = ++renderToken;
   const sig = view + '|' + dk(cursor) + '|' + (API.sub ? API.sub() : ''), same = sig === render.sig, y = window.scrollY;
   render.sig = sig;
   const slow = setTimeout(() => { if (my === renderToken && !same) page.innerHTML = '<p class="muted">Caricamento…</p>'; }, 120);
+  if (!isUnlocked()) { clearTimeout(slow); page.innerHTML = lockPage(); document.body.classList.add('locked'); return; }
+  document.body.classList.remove('locked');
   try {
     const fn = Object.assign({ day: vDay, week: vWeek, month: vMonth, future: vFuture, habits: vHabits, settings: vSettings }, API.views)[view];
     if (!fn) { clearTimeout(slow); page.innerHTML = `<div class="card"><h2>Aggiornamento in corso</h2><p>Questa sezione si sta ancora scaricando. Chiudi e riapri l'app, o ricarica la pagina.</p><button class="btn" onclick="location.reload()">Ricarica</button></div>`; return; }
@@ -720,6 +766,7 @@ document.addEventListener('click', async e => {
     }
     case 'now': cursor = today(); return render();
     case 'goprint': return setView('print');
+    case 'unlock': return unlock();
     case 'addcode': { (S.settings.codes = S.settings.codes || []).push({ code: b.dataset.c || '', from: '', to: '' }); save(); return render(); }
     case 'delcode': { S.settings.codes.splice(+b.dataset.i, 1); save(); evCache.clear(); return render(); }
     case 'goday': return setView('day', fromDk(b.dataset.day));
