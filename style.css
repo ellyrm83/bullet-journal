@@ -918,3 +918,4 @@ body{background-image:
 .lockpage .btn{font-size:17px;padding:13px 22px;margin-top:8px}
 .lockpage .small{font-size:13px}
 body.locked #menuBtn,body.locked #syncBtn,body.locked #status{visibility:hidden}
+.tmind{width:100%;border:1px solid #e8dccf;border-radius:12px;padding:10px;font-family:var(--hand);font-size:21px;line-height:1.3;background:repeating-linear-gradient(#fffdf9 0 29px,#efe5d9 29px 30px);resize:vertical}

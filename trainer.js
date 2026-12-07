@@ -173,6 +173,35 @@ const WO = {
     ['Cyclette o camminata', '20 min', 'Ritmo comodo: dopo il turno conta muoversi, non sfinirsi.']] },
   runna: { name: 'Corsa del piano Runna', min: 35, ex: [
     ['Sessione Runna', 'come da app', 'Segui la sessione del giorno nell\'app Runna. Dopo: 5 min di stretching.']] },
+  camminata: { name: 'Camminata veloce e corpo libero all\'aperto', min: 30, ex: [
+    ['Riscaldamento', '5 min di camminata tranquilla', ''],
+    ['Camminata veloce', '4 min', 'Passo svelto, braccia che lavorano: respiri forte ma riesci a parlare.'],
+    ['Squat a corpo libero', '1 min', 'Poi riparti con la camminata veloce.'],
+    ['Camminata veloce', '4 min', ''],
+    ['Affondi alternati in avanti', '1 min', ''],
+    ['Camminata veloce', '4 min', ''],
+    ['Piegamenti con le mani su una panchina o un muretto', '1 min', ''],
+    ['Camminata veloce', '4 min', ''],
+    ['Step-up su un gradino', '1 min', ''],
+    ['Defaticamento', '5 min di camminata lenta + allungamento polpacci', '']] },
+  pilates: { name: 'Pilates posturale', min: 30, ex: [
+    ['Respirazione', '2 min', 'Supina, ginocchia piegate: inspira dal naso allargando le costole, espira tirando l\'ombelico verso la colonna.'],
+    ['Gatto-mucca', '8 lenti', 'A quattro zampe, una vertebra alla volta.'],
+    ['Ponte con arrotolamento', '2 × 8', 'Sali vertebra per vertebra, scendi piano.'],
+    ['Cento (versione con piedi a terra)', '5 cicli da 10', 'Testa e spalle sollevate, braccia che pompano, pancia piatta.'],
+    ['Stretching di una gamba', '2 × 10', 'Una gamba al petto, l\'altra lunga; alterna.'],
+    ['Sollevamenti laterali della gamba da sdraiata', '2 × 12 per lato', 'Per fianchi e esterno coscia.'],
+    ['Nuotata a pancia in giù', '3 × 20 s', 'Braccia e gambe opposte alternate, sguardo a terra.'],
+    ['Plank sugli avambracci', '3 × 20–30 s', ''],
+    ['Allungamento finale', '3 min', 'Posizione del bambino e torsione da sdraiata.']] },
+  yoga: { name: 'Yoga dolce', min: 25, ex: [
+    ['Respiro e centratura', '2 min', 'Seduta comoda, spalle morbide.'],
+    ['Saluto al sole lento', '3 giri', 'Senza fretta, segui il respiro.'],
+    ['Guerriero 2 e triangolo', '30 s per lato', ''],
+    ['Cane a testa in giù', '5 respiri', 'Ginocchia anche piegate.'],
+    ['Torsione da seduta', '5 respiri per lato', 'Aiuta punto vita e schiena.'],
+    ['Ponte', '3 × 5 respiri', ''],
+    ['Rilassamento finale', '5 min', 'Sdraiata, occhi chiusi.']] },
   mobilita: { name: 'Recupero attivo', min: 20, ex: [
     ['Passeggiata all\'aperto', '20–30 min', ''],
     ['Stretching gambe, schiena e spalle', '10 min', '']] }
@@ -287,7 +316,10 @@ function planWeek(days) {
   let n = 0; P.forEach(p => { if (p.wo && p.wo.length === 1) p.wo = 'ABC'[n++ % 3]; });
   // cardio negli altri giorni, un giorno di recupero attivo
   let rest = false;
-  days.forEach((x, i) => { if (P[i].wo) return; if (!rest && (i === 6 || (i > 0 && P[i - 1].wo === 'C'))) { P[i].wo = 'mobilita'; rest = true; return; } P[i].wo = x.sh.kind === 'presto' || x.sh.kind === 'centrale' ? 'cardiobreve' : 'cardio'; });
+  let cn = 0, yg = false;
+  days.forEach((x, i) => { if (P[i].wo) return; if (!rest && (i === 6 || (i > 0 && P[i - 1].wo === 'C'))) { P[i].wo = 'pilates'; rest = true; return; }
+    if (x.sh.kind === 'presto' || x.sh.kind === 'centrale') { P[i].wo = !yg ? 'yoga' : 'cardiobreve'; yg = true; return; }
+    P[i].wo = cn++ % 2 === 0 ? 'camminata' : 'cardio'; });
   // Dr.pen: se sono passate almeno 5 settimane, in una sera libera
   const lp = T().lastPen ? fromDk(T().lastPen) : null;
   const penDue = lp && (days[0].d - lp) / 864e5 >= 31;
@@ -466,20 +498,27 @@ async function vOggi() {
   const G = [['sun', 'Mattina', t => t.t < 12 * 60], ['sunset', 'Giorno', t => t.t >= 12 * 60 && t.t < 18 * 60], ['moon', 'Sera', t => t.t >= 18 * 60]];
   const list = G.map(([ic, lab, f]) => { const g = tasks.filter(f); if (!g.length) return ''; const n = g.filter(t => dn[t.id]).length;
     return `<div class="bcard tgroup"><div class="tgh">${ti(ic, 20)} <b>${lab}</b><span class="muted">${n}/${g.length}</span></div>${g.map(card).join('')}</div>`; }).join('');
+  const MQ = ['Cosa voglio fare per me questa settimana, anche di piccolo?', 'Di cosa è capace il mio corpo che a volte dimentico?', 'Cosa mi ha fermata finora, e quale primo passo posso fare oggi?', 'Una cosa di cui sono fiera dell\'ultima settimana:', 'Come voglio sentirmi tra un mese? Cosa mi avvicina a quella sensazione?', 'Cosa posso lasciare andare per stare meglio?'];
+  const isMind = wdOf(day) === 1, mk2 = 'mind-' + key; T().mind = T().mind || {};
+  const mind = isMind ? `<div class="bcard gold"><div class="tgh">${ti('heart', 20)} <b>Martedì della mente</b></div>
+    <p class="muted">Ci si allena prima con la testa e poi con il corpo. Prenditi due minuti per rispondere:</p>
+    <p><b>${MQ[Math.floor(day.getTime() / 6048e5) % MQ.length]}</b></p>
+    <textarea class="tmind" data-mind="${mk2}" rows="3" placeholder="Scrivi qui…">${esc(T().mind[mk2] || '')}</textarea></div>` : '';
   const dia = await diaryParts(x);
   const diary = `<details class="bcard tdiary" ${dia.has ? '' : 'open'}><summary>${ti('pen', 20)} <b>Come ti senti oggi</b>${dia.has ? '<span class="muted"> · salvato ✓</span>' : ''}</summary>
     <div class="tdaynav"><button class="bbtn sm sage" data-t="hkpaste">${I.ic('heart', 14)} Dati da Salute e Fitness</button></div>${dia.health}${dia.form}</details>`;
-  return shell(isToday ? 'Il tuo piano di oggi' : fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }) : '', head + list + diary);
+  return shell(isToday ? 'Il tuo piano di oggi' : fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }) : '', head + mind + list + diary);
 }
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.mind) { T().mind = T().mind || {}; T().mind[t.dataset.mind] = t.value; A.save(); } });
 async function vSettimana() {
   const info = await weekInfo(wk), plan = planWeek(info.days);
-  const L = { A: 'Forza A', B: 'Forza B', C: 'Forza C', runna: 'Corsa Runna', cardio: 'Cardio 30\'', cardiobreve: 'Cardio 20\'', mobilita: 'Recupero' };
+  const L = { A: 'Forza A', B: 'Forza B', C: 'Forza C', runna: 'Corsa Runna', cardio: 'Cardio 30\'', cardiobreve: 'Cardio 20\'', mobilita: 'Recupero', camminata: 'Camminata power', pilates: 'Pilates', yoga: 'Yoga' };
   const rows = info.days.map((x, i) => { const p = plan[i], tasks = tasksFor(x, p), pr = progressOf(x.key, tasks);
     const tags = [p.wo && L[p.wo], p.retinal && 'Retinale', p.exfol && 'Esfoliante', p.mask && 'Maschera notte', p.clay && 'Argilla', p.face && (p.face === 'booster' ? 'Booster Pro' : 'Lift Plus'), p.body && (p.body === 'rf' ? 'Radiofrequenza' : 'Vacuum'), p.scrub && 'Scrub', p.dry && 'Spazzola a secco', p.fango && 'Fango', p.pen && 'Dr.pen', p.heal && 'Viso in recupero'].filter(Boolean);
     return `<div class="bcard tweek ${sameDay(x.d, today()) ? 'today' : ''}" data-t="goday" data-day="${x.key}"><div class="twh"><b>${fmt(x.d, { weekday: 'long', day: 'numeric' })}</b><span class="muted">${pr.n}/${pr.tot}</span></div>
       <div class="muted">${shiftLine(x.sh)}</div><div class="ttags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`; }).join('');
   const head = `<div class="tdaynav"><button class="bbtn sm ghost" data-t="wprev">‹</button><button class="bbtn sm ghost" data-t="wnow">Questa settimana</button><button class="bbtn sm ghost" data-t="wnext">›</button></div>`;
-  return shell('La settimana', `dal ${fmt(wk, { day: 'numeric', month: 'long' })}`, head + rows + `${Object.entries(WO).map(([k, w]) => `<div class="bcard tmini" data-t="scheda" data-w="${k}">${ti('peso')} <b>${esc(w.name)}</b> <span class="muted">· ${w.min} min</span></div>`).join('')}<div class="bcard"><p class="muted">Il piano si sistema da solo sui turni: forza nei giorni liberi o con la mattina libera, mai due giorni di fila; retinale 3 sere non consecutive; radiofrequenza e vacuum a giorni alterni.</p></div>`);
+  return shell('La settimana', `dal ${fmt(wk, { day: 'numeric', month: 'long' })}`, head + rows + `${Object.entries(WO).map(([k, w]) => `<div class="bcard tmini" data-t="scheda" data-w="${k}">${ti('peso')} <b>${esc(w.name)}</b> <span class="muted">· ${w.min} min</span></div>`).join('')}<div class="bcard"><p class="muted">Il piano si sistema da solo sui turni e mescola più discipline, sull\'approccio di Elena Giordani: forza 3 volte a settimana nei giorni liberi o con la mattina libera, mai due giorni di fila; camminata veloce con corpo libero, Pilates posturale, yoga dolce nei giorni corti; il martedì un momento per la mente; retinale 3 sere non consecutive; radiofrequenza e vacuum a giorni alterni.</p></div>`);
 }
 function vAllenamenti() {
   const body = Object.entries(WO).map(([k, w]) => `<div class="bcard" data-t="scheda" data-w="${k}"><b>${esc(w.name)}</b><div class="muted">${w.ex.length} esercizi · ${w.min} min</div></div>`).join('') +
