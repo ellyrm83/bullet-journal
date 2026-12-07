@@ -7,12 +7,26 @@
   'use strict';
   window.BUJO_IPAD = true;
   var GHKEY = 'bujo.gh', DATAKEY = 'bujo.v1', REPO = 'ellyrm83/bullet-dati';
-  var SCRIPTS = ['config.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'sync.js', 'print.js', 'menu.js'];
+  var SCRIPTS = ['config.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js'];
   var VER = window.BUJO_IPAD_VER || '1';
   var page = document.getElementById('page');
 
-  function getCfg() { try { return JSON.parse(localStorage.getItem(GHKEY) || '{}') || {}; } catch (e) { return {}; } }
-  function setCfg(c) { try { localStorage.setItem(GHKEY, JSON.stringify(c)); } catch (e) {} }
+  // la chiave resta salvata sia nella memoria di Safari sia in un cookie, così non la richiede a ogni apertura
+  var COOKIE = 'bujo_gh';
+  var canStore = (function () { try { localStorage.setItem('bujo.test', '1'); localStorage.removeItem('bujo.test'); return true; } catch (e) { return false; } })();
+  function readCookie() { var m = new RegExp('(?:^|; )' + COOKIE + '=([^;]*)').exec(document.cookie || ''); return m ? decodeURIComponent(m[1]) : ''; }
+  function getCfg() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem(GHKEY) || '{}') || {}; } catch (e) { c = {}; }
+    if (!c.token) { try { c = JSON.parse(readCookie() || '{}') || {}; } catch (e) { c = {}; } if (c.token) { try { localStorage.setItem(GHKEY, JSON.stringify(c)); } catch (e) {} } }
+    return c;
+  }
+  function setCfg(c) {
+    try { localStorage.setItem(GHKEY, JSON.stringify(c)); } catch (e) {}
+    var path = location.pathname.replace(/[^\/]*$/, '');
+    document.cookie = COOKIE + '=' + encodeURIComponent(JSON.stringify(c)) + '; max-age=' + (c.token ? 315360000 : 0) + '; path=' + path + '; secure';
+  }
+  window.BUJO_IPAD_GH = { get: getCfg };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   // chiave ricevuta dal link del telefono: ...#t=github_pat_...
@@ -59,9 +73,30 @@
     try { localStorage.setItem('bujo.unlock', JSON.stringify({ email: allowed[0] || 'e.piersantelli@gmail.com', t: Date.now() })); } catch (e) {}
     var bar = document.createElement('div');
     bar.className = 'ipadbar';
-    bar.innerHTML = 'Versione iPad · solo consultazione' + (note ? ' · ' + esc(note) : '');
+    bar.innerHTML = '<span>Versione iPad' + (note ? ' · ' + esc(note) : '') + '</span><button id="ipadWrite">✎ Scrivi a mano</button>' +
+      (canStore ? '' : '<div class="ipadpriv">Safari è in navigazione privata: la chiave non resta salvata. Tocca i due quadrati in basso a destra e poi «Privata» per disattivarla.</div>');
     document.body.insertBefore(bar, document.body.firstChild);
+    document.getElementById('ipadWrite').onclick = function () { if (window.BUJO && window.BUJO.ipadScrivi) window.BUJO.ipadScrivi(); };
     loadScripts(0);
+  }
+
+  // voci scritte sull'iPad che il telefono non ha ancora preso: le mostro comunque
+  function mergeIpad(c) {
+    return fetch('https://api.github.com/repos/' + (c.repo || REPO) + '/contents/da-ipad.json', {
+      headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github.raw', 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+      if (!txt) return;
+      var list = JSON.parse(txt), S = JSON.parse(localStorage.getItem(DATAKEY) || '{}') || {}, done = S.syncApplied || [], n = 0;
+      if (!Array.isArray(list)) return;
+      S.logs = S.logs || {};
+      list.forEach(function (v) {
+        if (!v || !v.id || !v.giorno || done.indexOf(v.id) >= 0) return;
+        var l = S.logs[v.giorno] = S.logs[v.giorno] || [];
+        for (var i = 0; i < l.length; i++) if (l[i].id === v.id) return;
+        l.push({ id: v.id, type: v.tipo || 'note', text: v.testo || '', status: 'open', prio: false, created: Date.now() }); n++;
+      });
+      if (n) localStorage.setItem(DATAKEY, JSON.stringify(S));
+    });
   }
 
   function start() {
@@ -88,7 +123,7 @@
           }
         }
       } else note = 'nessun dato salvato dal telefono';
-      openApp(note);
+      return mergeIpad(c).then(function () { openApp(note); }, function () { openApp(note); });
     }).catch(function (e) {
       if (e && e.message === 'auth') { setCfg({ repo: REPO, token: '' }); askKey('La chiave non funziona: controlla di averla copiata tutta.'); return; }
       openApp('senza connessione, ultimi dati scaricati');

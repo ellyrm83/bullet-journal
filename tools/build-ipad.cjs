@@ -24,8 +24,8 @@ const mod = n => require.resolve(n, { paths: [process.cwd(), ROOT] });
   fs.writeFileSync(path.join(OUT, 'polyfills.js'), (await minify(poly, { ecma: 5, safari10: true })).code);
 
   // 2) file dell'app tradotti per Safari 9
-  for (const f of FILES.concat(['boot.js'])) {
-    const from = f === 'boot.js' ? path.join(SRC, f) : path.join(ROOT, f);
+  for (const f of FILES.concat(['boot.js', 'scrivi.js'])) {
+    const from = ['boot.js', 'scrivi.js'].includes(f) ? path.join(SRC, f) : path.join(ROOT, f);
     // prima passata: solo i template `...` (evita un errore di Babel con await dentro i template)
     const r0 = await babel.transformAsync(fs.readFileSync(from, 'utf8'), {
       filename: f, sourceType: 'script', babelrc: false, configFile: false, compact: false,

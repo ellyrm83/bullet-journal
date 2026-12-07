@@ -37,9 +37,27 @@ async function pullTurni() {
   try { const d = JSON.parse(dec(f.content)); if (!d.giorni) return false; const S = A.state(), t = S.trainer = S.trainer || {};
     if (t.turni && t.turni.agg === d.agg) return false; t.turni = d; A.save(); return true; } catch { return false; }
 }
+// voci scritte a mano sull'iPad (bullet-dati/da-ipad.json): le aggiungo al journal una volta sola
+async function pullIpad() {
+  if (window.BUJO_IPAD) return 0;
+  const f = await gh('da-ipad.json'); if (!f) return 0;
+  let list = []; try { list = JSON.parse(dec(f.content)); } catch { return 0; }
+  if (!Array.isArray(list)) return 0;
+  const S = A.state(); S.syncApplied = S.syncApplied || []; S.logs = S.logs || {};
+  let n = 0;
+  for (const v of list) {
+    if (!v || !v.id || !v.giorno || S.syncApplied.includes(v.id)) continue;
+    const l = S.logs[v.giorno] = S.logs[v.giorno] || [];
+    if (!l.some(x => x.id === v.id)) l.push({ id: v.id, type: ['task', 'note', 'event'].includes(v.tipo) ? v.tipo : 'note', text: String(v.testo || ''), status: 'open', prio: false, created: Date.now() });
+    S.syncApplied.push(v.id); n++;
+  }
+  if (n) { S.syncApplied = S.syncApplied.slice(-300); A.save(); }
+  return n;
+}
 async function pull() {
   const nt = await pullTurni().catch(() => false);
-  const f = await gh('da-claude.json'); if (!f) return nt ? 1 : 0;
+  const ni = await pullIpad().catch(() => 0);
+  const f = await gh('da-claude.json'); if (!f) return (nt ? 1 : 0) + ni;
   let list = []; try { list = JSON.parse(dec(f.content)); } catch { return 0; }
   if (!Array.isArray(list)) list = [list];
   const S = A.state(); S.syncApplied = S.syncApplied || [];
@@ -49,7 +67,7 @@ async function pull() {
     try { if (A.trApplyObj) A.trApplyObj(u.dati || {}); S.syncApplied.push(u.id); n++; } catch (e) { console.warn('aggiornamento non applicato', u.id, e); }
   }
   if (n) { S.syncApplied = S.syncApplied.slice(-300); A.save(); }
-  return n + (nt ? 1 : 0);
+  return n + (nt ? 1 : 0) + ni;
 }
 async function push() {
   const old = await gh('stato.json');

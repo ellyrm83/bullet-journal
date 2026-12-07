@@ -54,4 +54,6 @@ Per l'iPad mini con iOS 9, che non legge il JavaScript moderno: `https://<utente
 - È **solo consultazione**: all'apertura scarica i dati salvati dal telefono (`stato.json` nel repository `bullet-dati`) e non salva nulla su GitHub.
 - Si collega con la stessa chiave GitHub del telefono: dal telefono, Beauty & Fit → Impostazioni → **Collega l'iPad** (link da mandare con AirDrop).
 - Google Calendar non è disponibile (Google non accetta più iOS 9).
+- La chiave resta salvata anche in un cookie, così non viene richiesta a ogni apertura.
+- **✎ Scrivi a mano** (barra in alto): si scrive con penna o dito, la scrittura viene riconosciuta dal servizio di Google e le voci vanno in `bullet-dati/da-ipad.json`; il telefono le aggiunge al journal alla sincronizzazione. Se il riconoscimento non va, il foglio si salva come immagine in `bullet-dati/scritti/` e lo trascrive Claude.
 - I file in `ipad/` si ricreano con `node tools/build-ipad.cjs` dopo ogni modifica dell'app (sorgenti propri in `ipad/src/`).
