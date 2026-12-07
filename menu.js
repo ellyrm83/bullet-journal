@@ -55,6 +55,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#menuBtn')) { A.setView('menu'); window.scrollTo(0, 0); }
 });
 // il pulsante Menu cambia aspetto quando sei già nel menu
-const obs = new MutationObserver(() => { const on = ($('#tabs .active') || {}).dataset?.view === 'menu'; $('#menuBtn').classList.toggle('on', on); });
+const upd = () => { const on = ($('#tabs .active') || {}).dataset?.view === 'menu'; $('#menuBtn').classList.toggle('on', on); };
+const obs = new MutationObserver(upd); upd();
 obs.observe($('#tabs'), { attributes: true, subtree: true, attributeFilter: ['class'] });
 })();
