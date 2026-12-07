@@ -63,6 +63,7 @@ const save = () => A.save();
 let sub = 'oggi', subArg = null, bday = today(), calMonth = new Date(today().getFullYear(), today().getMonth(), 1), statRange = 30, prodFilter = { q: '', cat: '' };
 A.sub = () => (sub + ':' + (subArg || '') + ':' + dk(bday));
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('beauty'); }
+A.goto = A.goto || {}; A.goto.beauty = go;
 const SUBNAV = [['oggi', 'Oggi', 'today'], ['calendario', 'Calendario', 'calendar'], ['prodotti', 'Prodotti', 'bottle'], ['progressi', 'Progressi', 'chart'], ['altro', 'Altro', 'sparkle']];
 
 // ---------- utilità ----------

@@ -885,3 +885,30 @@ body{background-image:
 .hkbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .hkbtns .btn{text-decoration:none;display:inline-block}
 .btn.sm{padding:5px 10px;font-size:12.5px}
+
+/* ================= MENU ================= */
+.top{position:sticky;top:0;z-index:6;background:rgba(246,241,231,.95);backdrop-filter:blur(6px);gap:10px;border-bottom:1px solid #E6DACA;padding-bottom:8px}
+.top .brand{flex:1;justify-content:center;font-size:26px}
+.top .brand .sprig{display:none}
+.menubtn{display:flex;align-items:center;gap:6px;border:1px solid #d9cbe6;background:#fff;border-radius:22px;height:40px;padding:0 14px 0 12px;position:relative}
+.menubtn span{display:block;width:16px;height:2px;background:var(--plum,#4a2d5e);border-radius:2px;position:absolute;left:12px}
+.menubtn span:nth-child(1){top:13px}.menubtn span:nth-child(2){top:19px}.menubtn span:nth-child(3){top:25px}
+.menubtn b{margin-left:22px;font-size:14px;font-weight:700;color:var(--plum,#4a2d5e)}
+.menubtn.on{background:var(--plum,#4a2d5e);border-color:var(--plum,#4a2d5e)}
+.menubtn.on span{background:#fff}.menubtn.on b{color:#fff}
+.mpage{padding:4px 0 30px}
+.mhello{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.mh1{font-family:var(--serif,'Cormorant Garamond',serif);font-size:28px;font-weight:600;color:var(--plum,#4a2d5e);line-height:1.1}
+.mh2{color:var(--soft);font-size:15px;margin-top:2px}
+.mgroup{margin-bottom:18px}
+.mgroup h2{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4e4340;background:var(--gc);padding:4px 12px;border-radius:3px;margin:0 0 10px;transform:rotate(-1deg)}
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:350px){.mtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mtile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:1px solid #ece2d6;background:#fff;border-radius:18px;padding:14px 6px 12px;min-height:112px;font-family:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(90,70,60,.06)}
+.mtile:active{transform:scale(.97)}
+.mic{width:50px;height:50px;border-radius:50%;background:var(--gc);display:flex;align-items:center;justify-content:center;color:var(--plum,#4a2d5e);margin-bottom:2px}
+.mtile b{font-size:14px;font-weight:700;line-height:1.15}
+.mtile small{font-size:11px;color:var(--soft);line-height:1.2}
+#tabs[hidden]{display:none!important}
+.top .brand{font-size:23px;white-space:nowrap;overflow:hidden}
+.top .brand>*:not(.ic){flex:none}

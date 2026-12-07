@@ -1,0 +1,60 @@
+/* Pagina Menu: tutte le sezioni del journal in un'unica pagina, divise per gruppi,
+   con icone grandi. Si apre dal pulsante "Menu" in alto, sempre visibile. */
+(() => {
+'use strict';
+const A = window.BUJO, I = window.ICONS;
+const $ = s => document.querySelector(s);
+const dumbbell = '<svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>';
+const ic = n => n === 'dumbbell' ? dumbbell : I.ic(n, 26);
+
+// [titolo gruppo, colore, voci: [etichetta, icona, descrizione, azione]]
+const go = (mod, s) => () => { if (A.goto && A.goto[mod]) A.goto[mod](s); else A.setView(mod); };
+const view = v => () => A.setView(v);
+const GROUPS = [
+  ['Il mio journal', '#E7DDF2', [
+    ['Oggi', 'today', 'la pagina del giorno', view('day')],
+    ['Settimana', 'week', 'i 7 giorni', view('week')],
+    ['Mese', 'calendar', 'giorno per giorno', view('month')],
+    ['Futuro', 'future', 'i prossimi 6 mesi', view('future')],
+    ['Abitudini', 'habit', 'tracker e umore', view('habits')]
+  ]],
+  ['Per me', '#F6DDD6', [
+    ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],
+    ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')],
+    ['Cose importanti', 'star', 'da non dimenticare', go('care', 'importanti')],
+    ['Cose belle', 'sparkle', 'il barattolo', go('care', 'cose')]
+  ]],
+  ['Beauty & Fit', '#DCE8D6', [
+    ['Il mio piano', 'dumbbell', 'allenamento e trattamenti di oggi', go('trainer', 'oggi')],
+    ['Settimana fit', 'week', 'piano sui turni', go('trainer', 'settimana')],
+    ['Prodotti e apparecchi', 'bottle', 'in uso e in coda', go('trainer', 'prodotti')],
+    ['Progressi', 'chart', 'corpo e costanza', go('trainer', 'progressi')],
+    ['Routine viso', 'drop', 'mattina, pomeriggio, sera', go('beauty', 'oggi')],
+    ['Scheda pelle', 'face', 'come sta la pelle', go('beauty', 'pelle')]
+  ]],
+  ['Strumenti', '#F3E6C4', [
+    ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
+    ['Impostazioni', 'gear', 'calendari, account, turni, backup', view('settings')],
+    ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')]
+  ]]
+];
+
+A.views.menu = () => {
+  const name = (A.state().care || {}).name || 'Elisa';
+  const h = new Date().getHours(), saluto = h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera';
+  return `<div class="mpage">
+    <div class="mhello">${I.scene(I.SCENES[new Date().getDate() % I.SCENES.length], 84)}<div><div class="mh1">${saluto}, ${name}</div><div class="mh2">Dove vuoi andare?</div></div></div>
+    ${GROUPS.map(([t, c, items], g) => `<section class="mgroup"><h2 style="--gc:${c}">${t}</h2>
+      <div class="mtiles">${items.map(([l, i, d], k) => `<button class="mtile" data-menu="${g}-${k}" style="--gc:${c}"><span class="mic">${ic(i)}</span><b>${l}</b><small>${d}</small></button>`).join('')}</div></section>`).join('')}
+  </div>`;
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-menu]');
+  if (t) { const [g, k] = t.dataset.menu.split('-').map(Number); GROUPS[g][2][k][3](); window.scrollTo(0, 0); return; }
+  if (e.target.closest('#menuBtn')) { A.setView('menu'); window.scrollTo(0, 0); }
+});
+// il pulsante Menu cambia aspetto quando sei già nel menu
+const obs = new MutationObserver(() => { const on = ($('#tabs .active') || {}).dataset?.view === 'menu'; $('#menuBtn').classList.toggle('on', on); });
+obs.observe($('#tabs'), { attributes: true, subtree: true, attributeFilter: ['class'] });
+})();

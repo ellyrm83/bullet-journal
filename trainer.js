@@ -430,6 +430,7 @@ let sub = 'oggi', subArg = null, day = today(), wk = startOfWeek(today()), filt 
 A.sub = (old => () => (curView() === 'trainer' ? 'trainer:' + sub + ':' + (subArg || '') + ':' + dk(day) + ':' + dk(wk) : old()))(A.sub || (() => ''));
 const curView = () => (document.querySelector('#tabs .active') || {}).dataset?.view;
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('trainer'); }
+A.goto = A.goto || {}; A.goto.trainer = go;
 const NAV = [['oggi', 'Oggi', 'today'], ['settimana', 'Settimana', 'week'], ['prodotti', 'Prodotti', 'bottle'], ['progressi', 'Progressi', 'chart'], ['imposta', 'Impostazioni', 'gear']];
 function shell(title, sub2, body, back) {
   return `<div class="beauty trainer"><div class="bnav">${NAV.map(([k, l, ic]) => `<button data-t="nav" data-s="${k}" class="${k === sub || (k === 'oggi' && ['scheda', 'diario'].includes(sub)) || (k === 'settimana' && sub === 'allenamenti') ? 'on' : ''}">${I.ic(ic, 20)}<span>${l}</span></button>`).join('')}</div>

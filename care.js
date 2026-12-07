@@ -26,6 +26,7 @@ let sub = 'home', subArg = null;
 A.sub = (old => () => (A.state && view() === 'care' ? 'care:' + sub + ':' + (subArg || '') : old()))(A.sub || (() => ''));
 const view = () => (document.querySelector('#tabs .active') || {}).dataset?.view;
 function go(s, arg = null) { sub = s; subArg = arg; A.setView('care'); }
+A.goto = A.goto || {}; A.goto.care = go;
 
 const VTYPES = ['Medico di base', 'Dentista', 'Ginecologa', 'Dermatologo', 'Oculista', 'Analisi del sangue', 'Visita specialistica', 'Esame / controllo', 'Fisioterapia', 'Altro'];
 const lc = t => /^[A-ZÀ-Ý][a-zà-ÿ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
