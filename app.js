@@ -109,17 +109,33 @@ async function signIn(interactive, acc = accounts[0], pick = false) {
       client_id: clientId(), scope: SCOPE,
       callback: async r => {
         if (r.error) { if (interactive) flash('Accesso a Google non riuscito: ' + r.error); return res(false); }
-        toks[acc.id] = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 }; saveToks();
-        try { const p = await gapiAs(acc, 'calendars/primary'); acc.email = p.id; } catch {}
-        const dup = accounts.find(x => x !== acc && x.email && x.email === acc.email);
-        if (dup) { delete toks[acc.id]; saveToks(); accounts = S.settings.accounts = accounts.filter(x => x !== acc); toks[dup.id] = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 }; saveToks(); flash(acc.email + ' è già collegato.'); }
+        const tok = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 };
+        // quale account ha scelto davvero?
+        let email = '';
+        try { const rr = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary', { headers: { Authorization: 'Bearer ' + tok.v } }); if (rr.ok) email = (await rr.json()).id || ''; } catch {}
+        const other = accounts.find(x => x !== acc && x.email && x.email === email);
+        if (!pick && acc.email && email && email !== acc.email) {
+          // ha scelto un altro account: non tocco niente, e se è un account già collegato aggiorno quello
+          if (other) { toks[other.id] = tok; saveToks(); }
+          flash(`Hai scelto ${email}. Per ricollegare ${acc.email} tocca di nuovo Accedi e scegli proprio quell'account.`, 7000);
+          calList = null; evCache.clear(); return res(false);
+        }
+        if (pick && other) {
+          // nuovo account ma è uno già collegato: rinfresco quello e tolgo solo il posto vuoto appena creato
+          toks[other.id] = tok; saveToks();
+          accounts = S.settings.accounts = accounts.filter(x => x !== acc); save();
+          flash(email + ' è già collegato. Per aggiungerne un altro scegli un account diverso.', 7000);
+          calList = null; evCache.clear(); return res(false);
+        }
+        toks[acc.id] = tok; saveToks();
+        if (email) acc.email = email;
         save(); calList = null; evCache.clear(); res(true);
       },
       error_callback: () => res(false)
     };
     if (acc.email && !pick) { cfg.login_hint = acc.email; cfg.hint = acc.email; }
     const tc = google.accounts.oauth2.initTokenClient(cfg);
-    tc.requestAccessToken({ prompt: pick ? 'select_account' : (interactive ? '' : 'none') });
+    tc.requestAccessToken({ prompt: pick || (interactive && accounts.length > 1) ? 'select_account' : (interactive ? '' : 'none') });
   });
 }
 async function addAccount() {
