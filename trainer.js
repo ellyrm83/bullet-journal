@@ -576,7 +576,6 @@ function vImposta() {
     <div class="bcard"><h2>Notifiche</h2><p class="muted">Le notifiche arrivano sul telefono come <b>Promemoria iPhone</b>: ogni settimana chiedi a Claude "metti i promemoria del trainer" e li crea leggendo i turni.</p>
       <p class="muted">In più puoi mettere la settimana nel tuo Google Calendar: ogni attività diventa un evento con avviso all'ora giusta, anche ad app chiusa.</p>
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
-    ${A.syncCard ? A.syncCard() : ''}
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
     <div class="bcard"><h2>Turni da InTurno</h2>${(() => { const tu = T().turni; return tu && tu.agg ? `<p class="muted">Ultimo aggiornamento: ${new Date(tu.agg).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${Object.keys(tu.giorni || {}).length} giorni</p>` : '<p class="muted">Ancora nessun turno importato.</p>'; })()}
       <p class="muted">In InTurno: Turni → "📆 Aggiungi al calendario" → <b>"📓 Copia i turni per il Bullet Journal"</b>. Poi torna qui e tocca il pulsante. Fallo dopo i cambi turno: gli orari dei turni li prendo da qui, tutto il resto dal calendario.</p>

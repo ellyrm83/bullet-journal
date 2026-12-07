@@ -1,15 +1,14 @@
-/* iPad: "Scrivi a mano".
-   Scrivi con la penna (o il dito) su un foglio a righe; la scrittura viene riconosciuta e diventa testo.
+/* "Scrivi a mano" (tutti i dispositivi, pensato per l'iPad con la penna).
+   Scrivi su un foglio a righe; la scrittura viene riconosciuta e diventa una voce del journal.
    Il riconoscimento usa il servizio di scrittura a mano di Google (i tratti vengono inviati a Google).
-   Se il riconoscimento non funziona, il foglio viene salvato come immagine in bullet-dati e lo trascrive Claude.
-   Le voci salvate vanno in bullet-dati/da-ipad.json: il telefono le aggiunge al journal alla sincronizzazione. */
+   Se il riconoscimento non funziona, il foglio si salva come immagine in bullet-dati/scritti/ e lo trascrive Claude.
+   Le voci vanno direttamente nel journal e si sincronizzano con gli altri dispositivi. */
 (() => {
 'use strict';
 const A = window.BUJO;
 const REPO_DEF = 'ellyrm83/bullet-dati';
-const gcfg = () => (window.BUJO_IPAD_GH ? window.BUJO_IPAD_GH.get() : {}) || {};
+const gcfg = () => { try { return Object.assign({ repo: REPO_DEF }, JSON.parse(localStorage.getItem('bujo.gh') || '{}')); } catch (e) { return { repo: REPO_DEF }; } };
 const b64 = s => btoa(unescape(encodeURIComponent(s)));
-const unb64 = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ''))));
 
 async function gh(path, opts = {}) {
   const c = gcfg(); if (!c.token) throw new Error('nokey');
@@ -26,18 +25,6 @@ async function put(path, contentB64, sha, message) {
   const body = { message, content: contentB64 }; if (sha) body.sha = sha;
   return gh(path, { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
 }
-// aggiunge le voci a da-ipad.json (riprova una volta se il file è cambiato nel frattempo)
-async function appendVoci(voci) {
-  for (let tent = 0; tent < 2; tent++) {
-    const f = await gh('da-ipad.json');
-    let list = []; if (f) { try { list = JSON.parse(unb64(f.content)); } catch (e) { list = []; } }
-    if (!Array.isArray(list)) list = [];
-    list = list.concat(voci).slice(-300);
-    try { await put('da-ipad.json', b64(JSON.stringify(list, null, 1)), f && f.sha, 'iPad: scritto a mano'); return; }
-    catch (e) { if (tent) throw e; }
-  }
-}
-
 // ---------- riconoscimento della scrittura ----------
 const HW_URLS = [
   'https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8',
@@ -78,7 +65,7 @@ function open() {
     <div class="scr-cands"></div>
     <label class="scr-lab">Testo (puoi correggerlo con la tastiera)<textarea class="scr-txt" rows="3"></textarea></label>
     <div class="scr-row"><button class="btn" data-s="save">Salva nel journal</button><span class="scr-sp"></span><button class="scr-b" data-s="foto">Salva il foglio come immagine</button></div>
-    <p class="muted small">La scrittura viene riconosciuta dal servizio di Google. Le voci salvate arrivano sul telefono alla prossima sincronizzazione.</p>
+    <p class="muted small">La scrittura viene riconosciuta dal servizio di Google. Le voci compaiono anche sugli altri dispositivi.</p>
   </div>`;
   document.body.appendChild(el);
   document.body.classList.add('scr-open');
@@ -157,16 +144,12 @@ async function save() {
   if (st.strokes.length && st.hwOk) { info('Finisco di leggere…'); await run(); }
   const testo = (ta.value || '').trim();
   if (!testo) { A.flash('Scrivi qualcosa e tocca la parola riconosciuta, oppure salva il foglio come immagine.', 5000); return; }
-  const voce = { id: 'ip' + A.uid(), giorno: A.dk(st.day), tipo: st.tipo, testo, creato: new Date().toISOString() };
-  info('Salvo…');
-  try {
-    await appendVoci([voce]);
-    addLocal(voce);
-    ta.value = ''; info('Salvato ♡');
-    A.flash('Salvato: arriverà sul telefono alla prossima sincronizzazione ♡', 4500);
-  } catch (err) {
-    info(''); A.flash(err.message === 'auth' ? 'La chiave GitHub non funziona.' : 'Non riesco a salvare: controlla la connessione.', 6000);
-  }
+  const S = A.state(); S.logs = S.logs || {};
+  const key = A.dk(st.day), l = S.logs[key] = S.logs[key] || [];
+  l.push({ id: A.uid(), type: st.tipo, text: testo, status: 'open', prio: false, created: Date.now() });
+  A.save();
+  ta.value = ''; info('Salvato ♡');
+  A.flash('Aggiunto al journal ♡', 3000);
 }
 async function saveImage() {
   if (!st.strokes.length) { A.flash('Il foglio è vuoto.'); return; }
@@ -174,20 +157,12 @@ async function saveImage() {
   const now = new Date(), pad = n => (n < 10 ? '0' : '') + n;
   const nome = `scritti/${A.dk(st.day)}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}_${st.tipo}.png`;
   info('Salvo il foglio…');
+  if (!gcfg().token) { A.flash('Per salvare il foglio collega prima la sincronizzazione (Menu → Impostazioni).', 6000); return; }
   try {
     await put(nome, st.cv.toDataURL('image/png').split(',')[1], null, `iPad: foglio scritto a mano (${tipo}, ${A.dk(st.day)})`);
     st.strokes = []; st.t0 = 0; redraw(); showCands([]); info('Foglio salvato ♡');
     A.flash('Foglio salvato. Chiedi a Claude di trascriverlo nel journal ♡', 5000);
   } catch (err) { info(''); A.flash('Non riesco a salvare il foglio: controlla la connessione.', 6000); }
 }
-// le voci scritte sull'iPad compaiono subito anche qui (la copia vera arriva dal telefono)
-function addLocal(v) {
-  const S = A.state(); S.logs = S.logs || {};
-  const l = S.logs[v.giorno] = S.logs[v.giorno] || [];
-  if (!l.some(x => x.id === v.id)) l.push({ id: v.id, type: v.tipo, text: v.testo, status: 'open', prio: false, created: Date.now() });
-  try { localStorage.setItem('bujo.v1', JSON.stringify(S)); } catch (e) {}
-  A.render();
-}
-A.ipadScrivi = open;
-A.ipadAddLocal = addLocal;
+A.scrivi = open;
 })();

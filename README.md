@@ -49,11 +49,15 @@ Piano "rassoda e tonifica" costruito sui prodotti e sugli apparecchi di casa, ad
 - **Progressi**: peso e misure (collo, braccio, vita, pancia, fianchi, coscia), costanza
 - **Promemoria**: la settimana nel Google Calendar con avviso; i Promemoria iPhone li crea Claude
 
-## Versione per iPad vecchi (cartella `ipad/`)
-Per l'iPad mini con iOS 9, che non legge il JavaScript moderno: `https://<utente>.github.io/bullet-journal/ipad/`.
-- È **solo consultazione**: all'apertura scarica i dati salvati dal telefono (`stato.json` nel repository `bullet-dati`) e non salva nulla su GitHub.
-- Si collega con la stessa chiave GitHub del telefono: dal telefono, Beauty & Fit → Impostazioni → **Collega l'iPad** (link da mandare con AirDrop).
-- Google Calendar non è disponibile (Google non accetta più iOS 9).
-- La chiave resta salvata anche in un cookie, così non viene richiesta a ogni apertura.
-- **✎ Scrivi a mano** (barra in alto): si scrive con penna o dito, la scrittura viene riconosciuta dal servizio di Google e le voci vanno in `bullet-dati/da-ipad.json`; il telefono le aggiunge al journal alla sincronizzazione. Se il riconoscimento non va, il foglio si salva come immagine in `bullet-dati/scritti/` e lo trascrive Claude.
-- I file in `ipad/` si ricreano con `node tools/build-ipad.cjs` dopo ogni modifica dell'app (sorgenti propri in `ipad/src/`).
+## Tutti i dispositivi (iPhone, iPad, Mac) e Apple Watch
+È la **stessa app** ovunque e i dati sono **sincronizzati in tutte e due le direzioni** tramite `bullet-dati/stato.json`:
+ogni dispositivo scarica la copia comune, la unisce con le proprie modifiche (unione a tre vie con l'ultima copia sincronizzata) e la rimette su GitHub.
+- Collegare un dispositivo: Menu → Impostazioni → **Collega un altro dispositivo** (link con la chiave da mandare con AirDrop).
+- Le foto restano sul dispositivo dove sono state fatte; account e calendari Google sono di ogni dispositivo.
+- Gli impegni di Google Calendar vengono salvati nei dati (`calCache`), così li vedono anche i dispositivi senza Google.
+- **Safari vecchi** (es. iPad con iOS 9): `index.html` li manda in automatico su `ipad/`, la stessa app tradotta in ES5
+  (si ricrea con `node tools/build-ipad.cjs` dopo ogni modifica; sorgenti propri in `ipad/src/`). Lì si entra con la chiave GitHub.
+- **Scrivi a mano** (Menu → Strumenti): riconoscimento della scrittura con il servizio di Google; in alternativa il foglio si salva
+  come immagine in `bullet-dati/scritti/` e lo trascrive Claude.
+- **Apple Watch**: in Oggi, sull'iPhone, "Manda al Watch" avvia il comando rapido *Bullet Watch*, che mette impegni e attività
+  di oggi nei Promemoria (elenco "Bullet"); il Watch li mostra da solo.

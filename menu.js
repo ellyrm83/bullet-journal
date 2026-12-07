@@ -33,8 +33,9 @@ const GROUPS = [
     ['Scheda pelle', 'face', 'come sta la pelle', go('beauty', 'pelle')]
   ]],
   ['Strumenti', '#F3E6C4', [
+    ['Scrivi a mano', 'pen', 'con la penna o il dito', () => { if (A.scrivi) A.scrivi(); }],
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
-    ['Impostazioni', 'gear', 'calendari, account, turni, backup', view('settings')],
+    ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
     ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')]
   ]]
 ];

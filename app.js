@@ -208,16 +208,42 @@ async function fetchEvents(start, end) {
   if (evCache.has(key)) return evCache.get(key);
   let events;
   if (isDemo()) events = demoEvents(start, end);
-  else if (!anyToken()) { API.needAuth = true; API.missing = accounts.slice(); return []; }
+  else if (!anyToken()) {
+    // senza Google su questo dispositivo: mostro gli impegni salvati da un dispositivo collegato
+    API.needAuth = true; API.missing = window.BUJO_IPAD ? [] : accounts.slice();
+    return cachedEvents(start, end);
+  }
   else {
     API.needAuth = false; API.missing = accounts.filter(x => !tokOf(x));
     const cals = activeCalendars(await getCalendars());
     const lists = await Promise.all(cals.map(c => fetchCal(c, start, end).catch(() => [])));
     events = lists.flat();
+    if (!API.missing.length) cacheEvents(start, end, events);
   }
   events.sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
   evCache.set(key, events);
   return events;
+}
+// copia degli impegni nei dati sincronizzati: così li vedono anche i dispositivi senza Google (vecchio iPad)
+const CAL_PAST = 40, CAL_NEXT = 200;
+const evOut = e => ({ id: e.id, title: e.title, allDay: e.allDay, start: e.allDay ? dk(e.start) : e.start.toISOString(), end: e.allDay ? dk(e.end) : e.end.toISOString(), location: e.location || '', color: e.color || '', cal: e.cal || '' });
+const evIn = x => ({ id: x.id, title: x.title, allDay: !!x.allDay, start: x.allDay ? fromDk(x.start) : new Date(x.start), end: x.allDay ? fromDk(x.end) : new Date(x.end), location: x.location || '', description: '', color: x.color || '#A8834A', cal: x.cal || '' });
+function cacheEvents(start, end, events) {
+  try {
+    const lo = addDays(today(), -CAL_PAST), hi = addDays(today(), CAL_NEXT);
+    if (end <= lo || start >= hi) return;
+    const old = (S.calCache && S.calCache.items) || [];
+    const keep = old.filter(x => { const a = evIn(x); return !(a.start < end && a.end > start) && a.end > lo && a.start < hi; });
+    const items = keep.concat(events.filter(e => e.end > lo && e.start < hi).map(evOut));
+    items.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    if (JSON.stringify(items) === JSON.stringify(old)) return;
+    S.calCache = { agg: new Date().toISOString(), items };
+    API.save();
+  } catch (e) {}
+}
+function cachedEvents(start, end) {
+  const items = (S.calCache && S.calCache.items) || [];
+  return items.map(evIn).filter(e => e.start < end && e.end > start).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
 }
 async function fetchCal(c, start, end) {
   {
@@ -650,11 +676,14 @@ async function vSettings() {
        <label class="calrow"><input type="checkbox" data-act="declined" ${S.settings.showDeclined ? 'checked' : ''}>Mostra anche gli inviti rifiutati</label>`;
   }
   return head('Impostazioni', '', false) +
-    `<div class="card"><h2>Google Calendar</h2>
+    (API.syncCard ? API.syncCard() : '') +
+    (window.BUJO_IPAD ? `<div class="card"><h2>Google Calendar</h2><p class="muted">Su questo dispositivo Google non si può collegare: gli impegni del calendario arrivano dagli altri dispositivi (iPhone o Mac) quando aprono il journal.</p></div>` : '') +
+    (window.BUJO_IPAD ? '' : `<div class="card"><h2>Google Calendar</h2>
       <div class="field"><label for="cid">ID client OAuth di Google</label>
       <input type="text" id="cid" value="${esc(S.settings.clientId)}" placeholder="${esc((window.BUJO_CONFIG || {}).googleClientId || '…apps.googleusercontent.com')}">
       <button class="btn" data-act="savecid" style="margin-top:8px">Salva</button></div>
-      <h2 style="margin-top:10px">Calendari da trasformare</h2>${cals}</div>
+      <h2 style="margin-top:10px">Calendari da trasformare</h2>${cals}</div>`) +
+    `
      <div class="card"><h2>${hi('clock')} Orari dei codici turno</h2>
       <p class="muted">I turni scritti nel calendario come evento di tutto il giorno (es. AVP) non hanno orario: scrivilo qui e lo vedrai nel giorno, nella settimana e nel mese.</p>
       ${(S.settings.codes || []).map((c, i) => `<div class="coderow"><input value="${esc(c.code)}" data-code="${i}" data-f="code" placeholder="codice"><input type="time" value="${esc(c.from || '')}" data-code="${i}" data-f="from"><span>–</span><input type="time" value="${esc(c.to || '')}" data-code="${i}" data-f="to"><button data-act="delcode" data-i="${i}">×</button></div>`).join('')}

@@ -1,6 +1,6 @@
 // Cache minima per aprire l'app anche senza rete (gli eventi richiedono connessione).
-const C = 'bujo-v46';
-const FILES = ['./', 'index.html', 'style.css', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'sync.js', 'print.js', 'menu.js', 'config.js', 'manifest.json', 'icon.svg'];
+const C = 'bujo-v49';
+const FILES = ['./', 'index.html', 'style.css', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js', 'config.js', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
