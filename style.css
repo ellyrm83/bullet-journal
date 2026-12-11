@@ -506,7 +506,7 @@ details.off summary{cursor:pointer;padding:4px 0}
 /* ================= STAMPA RICCA ================= */
 @media print{
   #print{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #print .ppage.fancy,#print .ppage.cover{position:relative;overflow:hidden;min-height:184mm;display:flex;flex-direction:column}
+  #print .ppage.fancy,#print .ppage.cover{position:relative;overflow:hidden;overflow:visible clip;min-height:184mm;display:flex;flex-direction:column}
   #print .ppage.fancy footer{margin-top:auto}
   #print.sz-A6 .ppage.fancy,#print.sz-A6 .ppage.cover{min-height:131mm}
   #print.sz-A4 .ppage.fancy,#print.sz-A4 .ppage.cover{min-height:270mm}
@@ -1059,3 +1059,12 @@ body.scr-open{overflow:hidden}
 .gpick button.on{box-shadow:0 0 0 2px #7a5f53}
 .gmini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:linear-gradient(90deg,#fbf6ef,#f6effa)}
 .gmini span:nth-child(2){flex:1}.gmini b{display:block;font-family:'Cormorant Garamond',serif;font-size:20px}.gmini small{color:var(--soft);font-size:13px}
+
+/* segni dei fori per il raccoglitore */
+@media print{
+  #print .ppage{position:relative;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  #print .pholes{position:absolute;width:5.5mm;margin-left:-2.75mm;pointer-events:none}
+  #print .pholes.r{margin-left:0;margin-right:-2.75mm}
+  #print .pholes i{position:absolute;left:0;width:5.5mm;height:5.5mm;margin-top:-2.75mm;border:.5pt dashed #b7aaa0;border-radius:50%;box-sizing:border-box;
+    background:linear-gradient(#b7aaa0,#b7aaa0) center/1.6mm .35pt no-repeat,linear-gradient(#b7aaa0,#b7aaa0) center/.35pt 1.6mm no-repeat}
+}

@@ -14,12 +14,42 @@ function render(pages, o) {
   const size = SIZES[o.size] ? o.size : 'A5';
   const m = o.holes ? Math.max(6, Math.min(40, +o.margin || (size === 'A6' ? 15 : size === 'A5' ? 30 : 25))) : (size === 'A6' ? 7 : 12);
   const v = size === 'A6' ? 7 : 12, out = size === 'A6' ? 6 : 12, dim = `${SIZES[size][0]}mm ${SIZES[size][1]}mm`;
-  const css = o.duplex && o.holes
-    ? `@page{size:${dim};margin:${v}mm ${out}mm ${v}mm ${m}mm}@page :left{margin-left:${out}mm;margin-right:${m}mm}@page :right{margin-left:${m}mm;margin-right:${out}mm}`
-    : `@page{size:${dim};margin:${v}mm ${out}mm ${v}mm ${m}mm}`;
+  // Il margine della pagina è dentro ogni foglio (padding): così i segni dei fori possono stare nel margine.
+  // Fronte/retro: fogli dispari con i fori a sinistra, pari a destra.
+  const css = `@page{size:${dim};margin:0}`;
   const el = $('#print');
   el.className = 'print sz-' + size;
   el.innerHTML = `<style>${css}</style>` + pages.join('');
+  el.querySelectorAll('.ppage').forEach((pg, i) => {
+    const right = o.duplex && o.holes && i % 2 === 1;
+    const L = right ? out : m, R = right ? m : out;
+    pg.style.padding = `${v}mm ${R}mm ${v}mm ${L}mm`;
+    pg.style.boxSizing = 'border-box'; pg.style.minHeight = (SIZES[size][1] - 0.6) + 'mm'; // un foglio intero, così i segni arrivano fino in fondo
+    // gli angoli decorati restano dentro i margini, come prima
+    pg.querySelectorAll(':scope > .pcorner.tl').forEach(c => { c.style.top = v + 'mm'; c.style.left = L + 'mm'; });
+    pg.querySelectorAll(':scope > .pcorner.br').forEach(c => { c.style.bottom = v + 'mm'; c.style.right = R + 'mm'; });
+    pg.querySelectorAll(':scope > .psc').forEach(c => { c.style.top = v + 'mm'; c.style.right = R + 'mm'; });
+  });
+  if (o.holes && o.rings !== 'no') holeMarks(el, size, m, o);
+}
+// ---------- segni dei fori ----------
+// Interassi standard: 6 anelli A6 19-19-57-19-19 mm, A5 19-19-70-19-19 mm; 2 e 4 fori ISO 838 a 80 mm.
+const RINGS = {
+  6: { A6: [-66.5, -47.5, -28.5, 28.5, 47.5, 66.5], A5: [-73, -54, -35, 35, 54, 73], A4: [-73, -54, -35, 35, 54, 73] },
+  4: { A6: [-60, -20, 20, 60], A5: [-80, -40, 40, 80], A4: [-120, -40, 40, 120] },
+  2: { A6: [-40, 40], A5: [-40, 40], A4: [-40, 40] }
+};
+function holeMarks(el, size, m, o) {
+  const H = SIZES[size][1], ys = (RINGS[o.rings] || RINGS[6])[size];
+  const c = Math.max(3, Math.min(7, m - 3)); // centro del foro, in mm dal bordo del foglio
+  el.querySelectorAll('.ppage').forEach((pg, i) => {
+    const right = o.duplex && i % 2 === 1;
+    const d = document.createElement('div');
+    d.className = 'pholes ' + (right ? 'r' : 'l');
+    d.style.cssText = `${right ? 'right' : 'left'}:${c}mm;top:0;height:${H}mm`;
+    d.innerHTML = ys.map(y => `<i style="top:${H / 2 + y}mm"></i>`).join('');
+    pg.appendChild(d);
+  });
 }
 // ---------- decorazioni stampabili (tutte originali) ----------
 const PAL = ['#F3D4CC', '#D6E3D2', '#F2E6BC', '#E3DAEC', '#F6DDD3', '#D7E5EA'];
@@ -176,18 +206,19 @@ A.views.print = () => `<div class="head"><div><h1>Stampa</h1><div class="sub">pa
       <label>Dal giorno<input type="date" name="from" value="${dk(today())}"></label></div>
     <label>Quanti giorni (solo pagine giornaliere)<input type="number" name="days" min="1" max="31" value="7"></label>
     <label class="chk"><input type="checkbox" name="holes" checked> Lascia il margine per i fori</label>
-    <label>Margine fori (mm)<input type="number" name="margin" min="6" max="40" value="15"></label>
+    <div class="two"><label>Raccoglitore<select name="rings"><option value="6" selected>6 anelli</option><option value="4">4 fori (80 mm)</option><option value="2">2 fori (80 mm)</option><option value="no">Senza segni</option></select></label>
+      <label>Margine fori (mm)<input type="number" name="margin" min="6" max="40" value="15"></label></div>
     <label class="chk"><input type="checkbox" name="duplex" checked> Fronte/retro (margine alternato)</label>
     <button class="btn" type="submit">${I.ic('printer', 16)} Crea e stampa</button>
     <p class="muted">Nella finestra di stampa scegli il formato carta <b>A6</b> (o la stampante), scala 100%. Su iPhone: Condividi → Stampa; per il PDF allarga l'anteprima con due dita e poi Condividi. Da computer con Chrome il formato si imposta da solo.</p>
   </form>
-  <div class="card"><h2>Consigli per forare</h2><p class="muted">Per un raccoglitore A6 a 6 anelli bastano 12–15 mm di margine; per uno a 2 o 4 anelli 10–12 mm. Stampa una pagina di prova e appoggiala sul raccoglitore prima di stampare tutto.</p></div>`;
+  <div class="card"><h2>Consigli per forare</h2><p class="muted">Ogni pagina esce con i cerchietti dove forare, alle distanze standard del raccoglitore scelto (6 anelli: 19-19-57-19-19 mm in A6). Fronte/retro: i segni stanno sul lato giusto di ogni facciata. Con la perforatrice regolabile centra la punta nei cerchietti; stampa prima una pagina di prova e appoggiala sul raccoglitore.</p></div>`;
 
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'printF') return;
   e.preventDefault();
   const fd = new FormData(e.target), k = fd.get('kind');
-  const o = { kind: k, size: fd.get('size'), from: fd.get('from') || dk(today()), days: fd.get('days'), holes: !!fd.get('holes'), duplex: !!fd.get('duplex'), margin: +fd.get('margin') };
+  const o = { kind: k, size: fd.get('size'), from: fd.get('from') || dk(today()), days: fd.get('days'), holes: !!fd.get('holes'), duplex: !!fd.get('duplex'), margin: +fd.get('margin'), rings: fd.get('rings') || '6' };
   try {
     if (k.startsWith('b-')) { window.BEAUTY.buildPrint(Object.assign({}, o, { kind: k.slice(2) })); }
     else {
