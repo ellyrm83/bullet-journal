@@ -1068,3 +1068,51 @@ body.scr-open{overflow:hidden}
   #print .pholes i{position:absolute;left:0;width:5.5mm;height:5.5mm;margin-top:-2.75mm;border:.5pt dashed #b7aaa0;border-radius:50%;box-sizing:border-box;
     background:linear-gradient(#b7aaa0,#b7aaa0) center/1.6mm .35pt no-repeat,linear-gradient(#b7aaa0,#b7aaa0) center/.35pt 1.6mm no-repeat}
 }
+
+/* =========================================================
+   Tema "witchy" — scuro, gotico, luna e stelle.
+   I colori delle singole sezioni li ricolora theme.js; qui la base e i dettagli.
+   ========================================================= */
+html.th-witch{
+  --paper:#120d18; --ink:#ece4f3; --soft:#a99bb8; --line:#3a2c4b; --dot:#3c2f4e;
+  --accent:#b48ee0; --accent2:#c9a96e; --card:#1b1424; --gold:#c9a96e;
+  --hand:'IM Fell English',Georgia,serif; color-scheme:dark;
+}
+html.th-witch,html.th-witch body{background-color:#120d18;color:#ece4f3;color-scheme:dark}
+html.th-witch body{
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#e9d8a6 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 8%,#cbb9e6 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 38% 62%,#e9d8a6 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 44%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 84%,#cbb9e6 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 60% 30%,#fff 50%,transparent 51%),
+    radial-gradient(ellipse at 80% -10%,rgba(120,80,170,.28),transparent 55%),
+    radial-gradient(ellipse at -10% 110%,rgba(90,40,90,.3),transparent 55%);
+  background-size:260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,100% 100%,100% 100%;
+  background-attachment:fixed;
+}
+html.th-witch .brand{font-family:'Cinzel Decorative',serif;font-size:24px;letter-spacing:1px;color:#e7d3a3;text-shadow:0 0 12px rgba(201,169,110,.35)}
+html.th-witch .head h1,html.th-witch .card h2,html.th-witch .mh1,html.th-witch .mgroup h2{font-family:'IM Fell English',Georgia,serif;font-weight:400;letter-spacing:.3px}
+html.th-witch .mgroup h2{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;color:#d9c08a}
+html.th-witch .card,html.th-witch .gcard,html.th-witch .bcard,html.th-witch .mtile{border-color:#3d2e50!important;box-shadow:0 0 0 1px rgba(201,169,110,.07),0 6px 18px rgba(0,0,0,.35)}
+html.th-witch .mtile .mic{color:#e7d3a3}
+html.th-witch .tabs{background:rgba(18,13,24,.92);border-bottom:1px solid #2e2340;backdrop-filter:blur(6px)}
+html.th-witch .tabs button.active,html.th-witch .gnav button.on{color:#e7d3a3}
+html.th-witch .tabs button.active{background:#2a1f3a;border-color:#c9a96e}
+html.th-witch input,html.th-witch textarea,html.th-witch select{background-color:#1b1424;color:#ece4f3;border-color:#3a2c4b}
+html.th-witch ::placeholder{color:#7d6f8c}
+html.th-witch .btn:not(.ghost),html.th-witch .gform .btn{background:linear-gradient(180deg,#4a3470,#2f2148)!important;border-color:#c9a96e!important;color:#f3e7c9!important}
+html.th-witch .glow{background:transparent}
+html.th-witch .gtape{background:#2f2342;color:#e7d3a3;font-family:'IM Fell English',serif;font-style:italic;font-size:17px;border:1px solid #4a3766}
+html.th-witch .gdays button.on{background:#c9a96e;color:#1b1424}html.th-witch .gdays button.on b{color:#1b1424}
+html.th-witch .grit.on .gdot{background:#9b7fb8;border-color:#c9a96e}
+/* illustrazioni witchy */
+.wsc .f0{fill:#1d1529}.wsc .f1{fill:#2f2342}.wsc .f2{fill:#4a3766}
+.wsc .g,.wsc .ln{stroke:#c9a96e;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.wsc .ln{fill:none}.wsc .fl{fill:#f0c46c}.wsc .st{fill:#e9d8a6}.wsc .tx{fill:#a99bb8}
+.wsc .fl,.wsc .st{filter:drop-shadow(0 0 2px rgba(240,196,108,.6))}
+/* le pagine stampate restano chiare */
+html.th-witch #print{--paper:#F6F1E7;--ink:#2F2438;--soft:#7D7280;--line:#DCD0C0;--dot:#D5C8B5;--card:#FFFCF6;--hand:'IM Fell English',Georgia,serif;color:#2F2438}
+#print .wsc .f0,#print .wsc .f1{fill:#fff}#print .wsc .f2{fill:#eee6f4}
+#print .wsc .g,#print .wsc .ln{stroke:#3e2a56;stroke-width:.9}#print .wsc .fl{fill:#ead39b;filter:none}#print .wsc .st{fill:#b89a5a;filter:none}

@@ -139,11 +139,52 @@ const SC = {
     <path d="M60 20v-5M60 54v26c0 6 8 6 8 0" fill="none" ${O}/>
     ${[[30, 70], [40, 82], [86, 70], [94, 84], [20, 84]].map(([x, y]) => `<path d="M${x} ${y}c-2 3-2 5 0 6 2-1 2-3 0-6z" fill="#cfe0ea" stroke="#9fb7c4" stroke-width=".8"/>`).join('')}`
 };
+
+// ---------- illustrazioni "witchy" (tema scuro): stessi nomi, colori dalle classi .wsc ----------
+const W = 'class="g"';
+const star = (x, y, r = 3) => `<path class="st" d="M${x} ${y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3}-${r * .7} ${r * .3}-${r * .3} ${r * .7}-${r * .3}-${r * .7}-${r * .7}-${r * .3} ${r * .7}-${r * .3}z"/>`;
+const dots = pts => pts.map(([x, y, r]) => `<circle class="st" cx="${x}" cy="${y}" r="${r || 1}"/>`).join('');
+const WSC = {
+  // calderone con vapore e stelle
+  tazza: () => `<ellipse class="f0" cx="60" cy="90" rx="40" ry="6"/>
+    <path class="f2 g" d="M26 50h68c0 22-12 36-34 36S26 72 26 50z"/><ellipse class="f1 g" cx="60" cy="50" rx="34" ry="7"/>
+    <ellipse class="fl" cx="60" cy="50" rx="27" ry="4.4" opacity=".55"/><path class="ln" d="M34 84l-6 7M86 84l6 7M22 50h8M90 50h8"/>
+    <path class="ln" d="M48 40c-5-7 5-10 0-18M60 38c-5-7 5-10 0-20M72 40c-5-7 5-10 0-18"/>${star(84, 22, 4)}${star(36, 18, 3)}${dots([[96, 34], [26, 32, 1.2]])}`,
+  // cristalli
+  cestino: () => `<ellipse class="f0" cx="60" cy="88" rx="42" ry="6"/>
+    <path class="f1 g" d="M36 88l-6-30 10-14 10 14-4 30z"/><path class="f2 g" d="M50 88l-2-44 12-20 12 20-2 44z"/><path class="f1 g" d="M74 88l-4-30 10-12 10 12-6 30z"/>
+    <path class="ln" d="M60 24v64M40 44l-2 44M80 46l-2 42"/>${star(26, 26, 4)}${star(96, 30, 3)}${dots([[86, 16], [32, 40, 1.2], [100, 52]])}`,
+  // finestra gotica con luna e candela
+  finestra: () => `<path class="f0 g" d="M28 86V44c0-20 14-32 32-32s32 12 32 32v42z"/>
+    <path class="ln" d="M60 12v74M28 52h64"/><path class="fl" d="M76 30a10 10 0 1 1-8-12 8 8 0 0 0 8 12z"/>${star(42, 30, 3)}${dots([[50, 22], [44, 42, 1.2]])}
+    <rect class="f2 g" x="18" y="86" width="84" height="6" rx="2"/><rect class="f1 g" x="52" y="68" width="10" height="18" rx="2"/>
+    <path class="fl" d="M57 58c4 4 3 9 0 10-3-1-4-6 0-10z"/><path class="ln" d="M57 68v-2"/>`,
+  // cagnolino con cappello da strega che dorme sul cuscino
+  cagnolino: () => `<ellipse class="f1 g" cx="60" cy="80" rx="44" ry="12"/>
+    <path class="f2 g" d="M38 76c-2-14 10-22 26-22 14 0 24 7 24 16 0 4-2 6-5 7z"/><path class="ln" d="M84 76c7 1 10-4 8-8"/>
+    <path class="f2 g" d="M42 74c-8-2-12-9-8-16 4-6 11-7 17-3 4 3 5 7 4 11"/><path class="f2 g" d="M35 58l-9-11 13 5M48 54l5-12 4 13"/>
+    <path class="ln" d="M38 64c1.5 1 3 1 4 0M46 63c1.5 1 3 1 4 0"/>
+    <path class="f0 g" d="M30 52l14-30 10 26z"/><path class="f1 g" d="M24 52c8-4 24-6 34-2"/><path class="fl" d="M38 46h8v3h-8z"/>
+    ${star(80, 30, 4)}${dots([[92, 40], [70, 22, 1.2]])}<text class="tx" x="88" y="56" font-family="Caveat,cursive" font-size="13">z</text>`,
+  // carta dei tarocchi con luna ed occhio
+  lettera: () => `<rect class="f0 g" x="38" y="10" width="44" height="76" rx="4"/><rect class="ln" x="42" y="14" width="36" height="68" rx="2" fill="none"/>
+    <path class="fl" d="M68 30a10 10 0 1 1-8-12 8 8 0 0 0 8 12z"/><path class="ln" d="M48 60c6-6 18-6 24 0-6 6-18 6-24 0z"/><circle class="f2 g" cx="60" cy="60" r="3"/>
+    <path class="ln" d="M48 74h24"/>${star(28, 30, 4)}${star(94, 64, 3)}${dots([[24, 70], [96, 22, 1.2]])}`,
+  // funghi sotto la luna
+  ombrello: () => `<path class="fl" d="M98 24a10 10 0 1 1-8-12 8 8 0 0 0 8 12z"/>
+    <path class="f1 g" d="M54 86c0-12 1-20 2-26h10c1 6 2 14 2 26z"/><path class="f2 g" d="M34 60c0-16 12-26 27-26s27 10 27 26z"/>
+    <path class="f1 g" d="M30 86c0-6 1-10 2-14h6c1 4 1 8 1 14z"/><path class="f2 g" d="M22 72c0-8 6-13 13-13s13 5 13 13z"/>
+    ${dots([[50, 46, 2.5], [66, 42, 3], [76, 52, 2], [30, 66, 1.6]])}<path class="ln" d="M14 86h92"/>${star(40, 20, 3)}${star(20, 40, 2.5)}`
+};
 const SCENES = Object.keys(SC);
+const witch = () => document.documentElement.classList.contains('th-witch');
 function scene(name, size = 96, cls = '') {
+  if (witch()) { const w = WSC[name] || WSC.tazza; return `<svg class="scene wsc keep ${cls}" width="${size}" height="${Math.round(size * 100 / 120)}" viewBox="0 0 120 100" aria-hidden="true">${w()}</svg>`; }
   const f = SC[name] || SC.tazza;
   return `<svg class="scene ${cls}" width="${size}" height="${Math.round(size * 100 / 120)}" viewBox="0 0 120 100" aria-hidden="true">${f()}</svg>`;
 }
 
-window.ICONS = { ic, art, artFor, mood, sprigDeco, flowerDeco, C, scene, SCENES };
+const moonDeco = (w = 70) => `<svg class="sprig wsc keep" width="${w}" height="${w}" viewBox="0 0 70 70" aria-hidden="true"><path class="fl" d="M44 40a16 16 0 1 1-13-19 13 13 0 0 0 13 19z"/>${star(54, 16, 5)}${star(14, 54, 3.5)}${dots([[58, 46, 1.4], [20, 14, 1.2], [40, 60, 1]])}</svg>`;
+const starDeco = (s = 34) => `<svg class="flo wsc keep" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${star(12, 12, 8)}${dots([[4, 5, .8], [20, 19, .8]])}</svg>`;
+window.ICONS = { ic, art, artFor, mood, sprigDeco: (...a) => (witch() ? moonDeco(...a) : sprigDeco(...a)), flowerDeco: (...a) => (witch() ? starDeco(a[0]) : flowerDeco(...a)), witch, star, dots, C, scene, SCENES };
 })();

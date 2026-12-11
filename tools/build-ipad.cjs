@@ -10,7 +10,7 @@ const { minify } = require('terser');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'ipad');
 const SRC = path.join(OUT, 'src');
-const FILES = ['config.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'glow.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js'];
+const FILES = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'glow.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js'];
 const mod = n => require.resolve(n, { paths: [process.cwd(), ROOT] });
 
 (async () => {

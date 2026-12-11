@@ -43,7 +43,8 @@ const GROUPS = [
     ['Scrivi a mano', 'pen', 'con la penna o il dito', () => { if (A.scrivi) A.scrivi(); }],
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
     ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
-    ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')]
+    ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')],
+    ['Tema', 'moon', (window.BUJO_THEME && BUJO_THEME.get() === 'carta') ? 'ora: carta chiara · passa a witchy' : 'ora: witchy · passa a carta chiara', () => BUJO_THEME.set(BUJO_THEME.get() === 'carta' ? 'witch' : 'carta')]
   ]]
 ];
 

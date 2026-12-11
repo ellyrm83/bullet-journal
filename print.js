@@ -55,10 +55,12 @@ function holeMarks(el, size, m, o) {
 const PAL = ['#F3D4CC', '#D6E3D2', '#F2E6BC', '#E3DAEC', '#F6DDD3', '#D7E5EA'];
 const fl = (x, y, r, c, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="${-r * .55}" rx="${r * .36}" ry="${r * .55}" fill="${c}" stroke="#b9928a" stroke-width=".4" transform="rotate(${a})"/>`).join('')}<circle r="${r * .26}" fill="#f4dc95" stroke="#c4a659" stroke-width=".3"/></g>`;
 const lf = (x, y, rot, s = 1) => `<path transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" d="M0 0c3-4 9-5 12-3-3 4-8 5-12 3z" fill="#bcd0b6" stroke="#8fa98a" stroke-width=".35"/>`;
-const corner = (cls, seed = 0) => `<svg class="pcorner ${cls}" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 58C10 40 22 24 50 6" fill="none" stroke="#9fb39a" stroke-width=".8" stroke-linecap="round"/>
+const cornerFlo = (cls, seed = 0) => `<svg class="pcorner ${cls}" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 58C10 40 22 24 50 6" fill="none" stroke="#9fb39a" stroke-width=".8" stroke-linecap="round"/>
   ${lf(8, 46, -60)}${lf(14, 38, 20)}${lf(20, 30, -50)}${lf(30, 22, 15)}${lf(38, 15, -40, .8)}${lf(10, 50, 60, .8)}
   ${fl(24, 28, 7, PAL[seed % 6])}${fl(42, 11, 5, PAL[(seed + 2) % 6], 20)}${fl(9, 44, 5.5, PAL[(seed + 4) % 6], -15)}
   <circle cx="33" cy="30" r="1.3" fill="#e8b2a6"/><circle cx="18" cy="20" r="1" fill="#f0d68f"/><circle cx="48" cy="22" r=".9" fill="#c9b6dd"/></svg>`;
+const cornerWitch = (cls, seed = 0) => { const I = window.ICONS; return `<svg class="pcorner ${cls} wsc" viewBox="0 0 60 60" aria-hidden="true"><path class="ln" d="M2 58C14 44 30 30 52 8"/><path class="fl" d="M${30 + seed % 3 * 3} ${22 + seed % 2 * 4}a8 8 0 1 1-6.5-9.5 6.5 6.5 0 0 0 6.5 9.5z"/>${I.star(48, 12, 4)}${I.star(14, 44, 3)}${I.dots([[40, 34, 1.2], [22, 30, 1], [52, 26, 1]])}</svg>`; };
+const corner = (cls, seed) => (window.ICONS.witch && window.ICONS.witch() ? cornerWitch(cls, seed) : cornerFlo(cls, seed));
 const tape = (i = 0) => `<span class="ptape tp${i % 4}"></span>`;
 const heartsDoodle = () => `<svg class="pdood" viewBox="0 0 40 12" aria-hidden="true"><path d="M5 7c-1.5-2-4-.6-2.6 1.4L5 10.5l2.6-2.1C9 6.4 6.5 5 5 7z" fill="#ecb2a6"/><circle cx="14" cy="8" r=".9" fill="#c9b6dd"/><path d="M20 4l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#f0d68f"/><circle cx="27" cy="7" r=".9" fill="#b8cbb3"/><path d="M35 7c-1.5-2-4-.6-2.6 1.4L35 10.5l2.6-2.1C39 6.4 36.5 5 35 7z" fill="#d9c3e3"/></svg>`;
 let pageN = 0;
