@@ -18,6 +18,13 @@ const GROUPS = [
     ['Futuro', 'future', 'i prossimi 6 mesi', view('future')],
     ['Abitudini', 'habit', 'tracker e umore', view('habits')]
   ]],
+  ['La mia era', '#EFE1EC', [
+    ['Rituali di oggi', 'sun', 'mattina, pomeriggio, sera', go('glow', 'oggi')],
+    ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
+    ['Diario', 'book', 'la domanda del giorno', go('glow', 'diario')],
+    ['Analisi', 'chart', 'come è andata la settimana', go('glow', 'settimana')],
+    ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')]
+  ]],
   ['Per me', '#F6DDD6', [
     ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],
     ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')],
