@@ -75,6 +75,7 @@ function recolorValue(v, kind = 'bg') {
 const PROPS = ['color', 'background-color', 'background-image', 'background', 'border-color', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color',
   'outline-color', 'box-shadow', 'fill', 'stroke', 'text-decoration-color', 'caret-color', 'accent-color'];
 const doneRules = new WeakSet();
+const swaps = []; // [stile, proprietà, valore chiaro, valore scuro, priorità]
 function recolorRules(rules) {
   for (const r of rules) {
     if (doneRules.has(r)) continue; doneRules.add(r);
@@ -84,7 +85,7 @@ function recolorRules(rules) {
       const p = r.style[i];
       if (p.startsWith('--') || PROPS.includes(p) || /color$/.test(p)) {
         const v = r.style.getPropertyValue(p), nv = recolorValue(v, p === 'fill' || p === 'stroke' ? 'art' : p === 'color' || p === 'caret-color' ? 'text' : p.startsWith('--') ? 'var' : 'bg');
-        if (nv !== v) r.style.setProperty(p, nv, r.style.getPropertyPriority(p));
+        if (nv !== v) { const pr = r.style.getPropertyPriority(p); swaps.push([r.style, p, v, nv, pr]); r.style.setProperty(p, nv, pr); }
       }
     }
   }
@@ -105,7 +106,7 @@ function setOnce(el, a, kind) {
   const nv = a === 'style' ? v.split(';').map(d => { const i = d.indexOf(':'); if (i < 0) return d; const prop = d.slice(0, i).trim().toLowerCase();
     return d.slice(0, i + 1) + recolorValue(d.slice(i + 1), kind === 'art' && (prop === 'fill' || prop === 'stroke') ? 'art' : prop === 'color' ? 'text' : prop.startsWith('--') ? 'var' : kind === 'art' ? 'art' : 'bg'); }).join(';') : recolorValue(v, kind);
   m[a] = nv; mine.set(el, m);
-  if (nv !== v) el.setAttribute(a, nv);
+  if (nv !== v) { el.setAttribute('data-wl-' + a, v); el.setAttribute(a, nv); }
 }
 function fixEl(el) {
   if (el.nodeType !== 1 || el.closest('#print, .keep')) return;
@@ -130,6 +131,31 @@ function start() {
   fixTree(document.body);
   mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'fill', 'stroke'] });
 }
+// ---------- stampa: sempre su base bianca, con i colori chiari originali ----------
+let printing = false;
+function toLight() {
+  if (printing) return; printing = true; mo.disconnect();
+  // se il telefono non avvisa la fine della stampa, si torna allo scuro al primo tocco
+  setTimeout(() => window.addEventListener('pointerdown', toDark, { once: true }), 800);
+  document.documentElement.classList.remove('th-witch');
+  swaps.forEach(([st, p, light, , pr]) => st.setProperty(p, light, pr));
+  document.querySelectorAll('[data-wl-style],[data-wl-fill],[data-wl-stroke],[data-wl-stop-color]').forEach(el => {
+    ['style', 'fill', 'stroke', 'stop-color'].forEach(a => { const o = el.getAttribute('data-wl-' + a); if (o != null) { el.setAttribute('data-wd-' + a, el.getAttribute(a) || ''); el.setAttribute(a, o); } });
+  });
+}
+function toDark() {
+  if (!printing) return; printing = false;
+  document.documentElement.classList.add('th-witch');
+  swaps.forEach(([st, p, , dark, pr]) => st.setProperty(p, dark, pr));
+  document.querySelectorAll('[data-wd-style],[data-wd-fill],[data-wd-stroke],[data-wd-stop-color]').forEach(el => {
+    ['style', 'fill', 'stroke', 'stop-color'].forEach(a => { const d = el.getAttribute('data-wd-' + a); if (d != null) { el.setAttribute(a, d); el.removeAttribute('data-wd-' + a); } });
+  });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'fill', 'stroke'] });
+}
+window.addEventListener('beforeprint', toLight);
+window.addEventListener('afterprint', toDark);
+try { matchMedia('print').addEventListener('change', e => (e.matches ? toLight() : toDark())); } catch {}
+window.BUJO_THEME.light = toLight; window.BUJO_THEME.dark = toDark;
 const css = document.querySelector('link[rel=stylesheet][href*="style.css"]');
 if (css && !css.sheet) css.addEventListener('load', start); else start();
 })();

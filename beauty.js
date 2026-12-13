@@ -782,7 +782,7 @@ document.addEventListener('submit', e => {
   }
   if (id === 'pdfF') {
     buildPrint({ kind: fd.get('kind'), size: fd.get('size'), from: fd.get('from'), holes: !!fd.get('holes'), duplex: !!fd.get('duplex'), margin: +fd.get('margin') || 15 });
-    try { window.print(); } catch { A.flash('Stampa non disponibile qui: apri l\'app pubblicata.'); }
+    try { window.BUJO_THEME && window.BUJO_THEME.light && window.BUJO_THEME.light(); window.print(); } catch { A.flash('Stampa non disponibile qui: apri l\'app pubblicata.'); }
   }
 });
 // i trattamenti compaiono anche nella vista Beauty all'apertura

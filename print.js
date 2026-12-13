@@ -227,7 +227,7 @@ document.addEventListener('submit', async e => {
       const fn = { kit, giorni: pDays, settimana: pWeek, mese: pMonth, abitudini: pHabits, visite: pVisite, importanti: pImportanti, cura: pCura, barattolo: pJar }[k];
       render(await fn(o), o);
     }
-    setTimeout(() => { try { window.print(); } catch { A.flash('Stampa non disponibile qui.'); } }, 300);
+    setTimeout(() => { try { window.BUJO_THEME && window.BUJO_THEME.light && window.BUJO_THEME.light(); window.print(); } catch { A.flash('Stampa non disponibile qui.'); } }, 300);
   } catch (err) { A.flash('Non sono riuscita a preparare la stampa.'); }
 });
 
