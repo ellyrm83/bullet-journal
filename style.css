@@ -1116,3 +1116,41 @@ html.th-witch .grit.on .gdot{background:#9b7fb8;border-color:#c9a96e}
 html.th-witch #print{--paper:#F6F1E7;--ink:#2F2438;--soft:#7D7280;--line:#DCD0C0;--dot:#D5C8B5;--card:#FFFCF6;--hand:'IM Fell English',Georgia,serif;color:#2F2438}
 #print .wsc .f0,#print .wsc .f1{fill:#fff}#print .wsc .f2{fill:#eee6f4}
 #print .wsc .g,#print .wsc .ln{stroke:#3e2a56;stroke-width:.9}#print .wsc .fl{fill:#ead39b;filter:none}#print .wsc .st{fill:#b89a5a;filter:none}
+
+/* ---------- Penna sulle pagine ---------- */
+#page{position:relative}
+.inklayer{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:6}
+.inklayer canvas{position:absolute;left:0;top:0}
+.inklayer .isticks{position:absolute;inset:0}
+.istick{position:absolute;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.istick svg{width:100%;height:auto;display:block}
+.inklayer.on{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+.inklayer.on .istick{pointer-events:none}
+.inklayer.on.stmode canvas{pointer-events:none}
+.inklayer.on.stmode .istick{pointer-events:auto}
+.istick.sel{outline:2px dashed #c9a96e;outline-offset:3px;border-radius:6px}
+.iword{display:inline-block;width:100%;text-align:center;box-sizing:border-box;padding:.35em .5em;background:#2f2342;color:#f0dcae;border:2px solid #fff;border-radius:999px;font-family:'IM Fell English',Georgia,serif;font-style:italic;font-size:clamp(12px,4.2vw,22px);transform:rotate(-2deg)}
+html:not(.th-witch) .iword{background:#F1D6DC;color:#3E3348}
+.inkfab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:54px;height:54px;border-radius:50%;border:1px solid #c9a96e;background:#2f2148;color:#f0dcae;display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+html:not(.th-witch) .inkfab{background:#3E3348;color:#fff;border-color:#3E3348}
+body.inkable .inkfab:not([hidden]){display:flex}
+.inkbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:41;background:rgba(27,20,36,.97);border:1px solid #4a3766;border-radius:20px;padding:8px;box-shadow:0 8px 26px rgba(0,0,0,.45);color:#ece4f3;max-width:640px;margin:0 auto}
+html:not(.th-witch) .inkbar{background:rgba(255,253,249,.98);border-color:#e3d7c9;color:#3E3348}
+.irow{display:flex;align-items:center;gap:4px;overflow-x:auto}
+.irow button{border:none;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;font-size:18px;min-width:48px;padding:4px 2px;border-radius:12px}
+.irow button small{font-size:10px;margin-top:1px}
+.irow button.on{background:rgba(201,169,110,.22);color:#f0dcae}
+html:not(.th-witch) .irow button.on{background:#efe6f6;color:#3E3348}
+.idone{margin-left:auto;font-size:14px!important;font-weight:700;background:#c9a96e!important;color:#1b1424!important;padding:8px 14px!important;flex-direction:row!important}
+.irow.sub{margin-top:6px;padding-top:6px;border-top:1px solid rgba(201,169,110,.2)}
+.isw{min-width:30px!important;width:30px;height:30px;border-radius:50%!important;border:2px solid rgba(255,255,255,.6)!important;padding:0!important}
+.isw.on{box-shadow:0 0 0 2px #c9a96e}
+.isep{width:1px;height:24px;background:rgba(201,169,110,.3);margin:0 4px}
+.ith{min-width:36px!important;justify-content:center}.ith i{display:block;width:22px;border-radius:4px;background:currentColor}
+.itxt{font-size:13px!important;min-width:auto!important;padding:6px 10px!important;border:1px solid rgba(201,169,110,.35)!important;flex:none}
+.ist button{min-width:66px;height:58px;justify-content:center}.ist svg{width:58px;height:auto}
+.ist .iwordb{min-width:96px}.ist .iword{font-size:13px}
+.ihint{font-size:13px;opacity:.75;margin:6px 4px 2px}
+body.inking .tabs,body.inking .topbar{pointer-events:none;opacity:.55}
+body.inking{padding-bottom:150px}
+@media print{.inkfab,.inkbar,.inklayer{display:none!important}}

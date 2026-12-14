@@ -431,6 +431,7 @@ async function render() {
     clearTimeout(slow);
     if (my !== renderToken) return;
     page.innerHTML = html;
+    (API.afterRender || []).forEach(f => { try { f(view, cursor); } catch (e) { console.error(e); } });
     window.scrollTo(0, same ? y : 0);
     const hs = document.getElementById('habitsScroll'), td = hs && hs.querySelector('td.t');
     if (td) hs.scrollLeft = Math.max(0, td.offsetLeft - hs.clientWidth / 2);
