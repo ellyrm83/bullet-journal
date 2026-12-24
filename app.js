@@ -797,6 +797,24 @@ async function toGoogle(e, day) {
   } catch (err) { /* resta nel journal anche se Google non risponde */ }
 }
 
+// impegni con l'orario arrivati da altri dispositivi (es. iPad vecchio, che Google non lo vede):
+// li porta in Google Calendar il primo dispositivo collegato a Google che si apre
+let pushing = false;
+async function pushPending() {
+  if (pushing || window.BUJO_IPAD || isDemo() || !accounts.length || !tokOf(accounts[0])) return;
+  pushing = true;
+  try {
+    const oggi = dk(today());
+    for (const k of Object.keys(S.logs || {})) {
+      if (k < oggi) continue;
+      for (const e of S.logs[k]) if (e.at && e.type === 'event' && !e.gid && e.status !== 'migrated' && e.status !== 'scheduled') await toGoogle(e, k);
+    }
+  } finally { pushing = false; }
+}
+setTimeout(pushPending, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pushPending, 4000); });
+API.pushPending = pushPending;
+
 // ---------- scrivere direttamente sulle righe della pagina ----------
 const LINEK = { top: ['task', true, 'Una delle 3 cose…'], task: ['task', false, 'Cosa devi fare?'], note: ['note', false, 'Una nota…'] };
 function lineEditor(host, o) {

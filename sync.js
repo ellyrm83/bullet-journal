@@ -185,7 +185,7 @@ async function sync(manual) {
     if (unlockByKey()) changed = true;
     status.last = new Date().toISOString(); status.msg = n ? `${n} aggiornament${n === 1 ? 'o' : 'i'} da Claude applicat${n === 1 ? 'o' : 'i'}` : 'Tutto sincronizzato';
     try { localStorage.setItem('bujo.gh.last', status.last); } catch {}
-    if (n || nt || changed || manual) { if (n || manual) A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); if (!document.getElementById('scrivi')) renderWhenFree(); }
+    if (n || nt || changed || manual) { if (n || manual) A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); if (!document.getElementById('scrivi')) renderWhenFree(); if (A.pushPending) A.pushPending(); }
   } catch (e) {
     status.msg = e.message === 'auth' ? 'La chiave non funziona: controlla che sia giusta e con Contents "Read and write".' : e.message === 'nokey' ? '' : 'Non riesco a collegarmi: ' + e.message;
     if (manual) A.flash(status.msg, 6000);
