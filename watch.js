@@ -18,6 +18,24 @@ async function righeDiOggi() {
   ((S.logs || {})[key] || []).filter(e => e.status === 'open' && e.type !== 'note').forEach(e => out.push(`${sym[e.type] || '•'} ${e.text}`));
   return out;
 }
+// voci già mandate oggi (per non creare doppioni)
+const SENT = 'bujo.watch.sent', AUTO = 'bujo.watch.auto';
+const sentToday = () => { try { const o = JSON.parse(localStorage.getItem(SENT) || '{}'); return o.day === A.dk(A.today()) ? o.lines || [] : []; } catch (e) { return []; } };
+const markSent = lines => { try { localStorage.setItem(SENT, JSON.stringify({ day: A.dk(A.today()), lines: Array.from(new Set(sentToday().concat(lines))) })); } catch (e) {} };
+const autoOn = () => { try { return localStorage.getItem(AUTO) !== 'off'; } catch (e) { return true; } };
+const runUrl = t => 'shortcuts://x-callback-url/run-shortcut?name=' + encodeURIComponent(SHORTCUT) + '&input=text&text=' + encodeURIComponent(t) + '&x-success=' + encodeURIComponent(location.href.split('#')[0]);
+// invio automatico: la prima volta che apri il Bullet (e quando ci sono voci nuove), senza toccare niente
+async function auto() {
+  if (window.BUJO_IPAD || !isIphone() || !autoOn() || document.hidden) return;
+  const righe = await righeDiOggi(), nuove = righe.filter(r => !sentToday().includes(r));
+  if (!nuove.length) return;
+  markSent(nuove);
+  location.href = runUrl(nuove.join('\n'));
+}
+let autoT;
+const planAuto = () => { clearTimeout(autoT); autoT = setTimeout(auto, 2500); };
+window.addEventListener('load', planAuto);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) planAuto(); });
 async function manda() {
   // le voci vanno anche negli Appunti: il comando le prende da lì (è il modo più semplice da preparare)
   const testo = righeDiOggi().then(r => r.join('\n'));
@@ -27,17 +45,18 @@ async function manda() {
   } catch (e) {}
   const t = await testo;
   if (!t) { A.flash('Oggi non c\'è niente da mandare al Watch ♡'); return; }
-  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(SHORTCUT) + '&input=text&text=' + encodeURIComponent(t);
+  markSent(t.split('\n'));
+  location.href = runUrl(t);
 }
 function guida() {
   A.sheet(`<h2>⌚ Bullet sul Watch</h2>
     <p>Si prepara una volta sola, con l'app <b>Comandi</b> dell'iPhone:</p>
     <ol class="wguide">
       <li>Apri <b>Comandi</b> → tocca <b>+</b> e chiama il comando <b>${SHORTCUT}</b>.</li>
-      <li>Cerca <b>dividi</b> e aggiungi <b>Dividi testo</b>. Tocca la parola <b>Testo</b>: sopra la tastiera compare <b>Appunti</b>, toccalo. Deve risultare: Dividi <b>[Appunti]</b> per <b>Nuove righe</b>.</li>
+      <li>Cerca <b>dividi</b> e aggiungi <b>Dividi testo</b>. Tocca la parola <b>Testo</b> e scegli <b>Input comando rapido</b>. Deve risultare: Dividi <b>[Input comando rapido]</b> per <b>Nuove righe</b>.</li>
       <li>Cerca <b>ripeti</b> e aggiungi <b>Ripeti con ognuno</b>.</li>
       <li>Cerca <b>promemoria</b> e aggiungi <b>Aggiungi nuovo promemoria</b> dentro la ripetizione: titolo = <b>Elemento ripetuto</b>, elenco = <b>Bullet</b> (crealo nei Promemoria se non c'è).</li>
-      <li>Fatto: il pulsante <b>Manda al Watch</b> copia le voci di oggi e le fa diventare promemoria; il Watch le mostra.</li>
+      <li>Fatto: quando apri il Bullet le voci nuove di oggi diventano promemoria da sole (c'è anche il pulsante <b>Manda al Watch</b>); il Watch le mostra.</li>
     </ol>
     <p class="muted">Gli impegni del calendario arrivano sul Watch anche da soli, se l'account Google è aggiunto in Impostazioni → Calendario → Account.</p>
     <div class="acts"><button class="btn" onclick="window.BUJO.closeSheet()">Ho capito</button></div>`);
@@ -46,8 +65,10 @@ A.dayExtras.push(key => {
   if (window.BUJO_IPAD || !isIphone() || key !== A.dk(A.today())) return '';
   return `<div class="card wcard"><h2>⌚ Al polso</h2>
     <p class="muted">Manda impegni e attività aperte di oggi ai Promemoria: li vedi e li spunti sull'Apple Watch.</p>
-    <div class="tdaynav"><button class="btn" data-watch="send">Manda al Watch</button><button class="btn ghost" data-watch="help">Come si prepara</button></div></div>`;
+    <div class="tdaynav"><button class="btn" data-watch="send">Manda al Watch</button><button class="btn ghost" data-watch="help">Come si prepara</button></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" data-watch-auto ${autoOn() ? 'checked' : ''}> Manda da solo quando apro il Bullet (solo le voci nuove)</label></div>`;
 });
+document.addEventListener('change', e => { if (e.target.hasAttribute && e.target.hasAttribute('data-watch-auto')) { try { localStorage.setItem(AUTO, e.target.checked ? 'on' : 'off'); } catch (x) {} } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-watch]'); if (!b) return;
   if (b.dataset.watch === 'send') manda(); else guida();
