@@ -51,9 +51,10 @@ async function recognize(ink, w, h) {
 const TIPI = [['task', '•', 'Attività'], ['note', '–', 'Nota'], ['event', '○', 'Evento']];
 let st = null;
 
-function open() {
+function open(o) {
   if (document.getElementById('scrivi')) return;
-  st = { day: A.today(), tipo: 'task', strokes: [], cur: null, timer: null, hwOk: true, busy: false };
+  o = o && o.day ? o : {};
+  st = { day: o.day || A.today(), tipo: o.tipo || 'task', prio: !!o.prio, at: o.at || '', once: !!o.once, strokes: [], cur: null, timer: null, hwOk: true, busy: false };
   const el = document.createElement('div');
   el.id = 'scrivi';
   el.innerHTML = `<div class="scr-card">
@@ -71,6 +72,7 @@ function open() {
   document.body.classList.add('scr-open');
   setupCanvas(el.querySelector('.scr-can'));
   el.addEventListener('click', onClick);
+  if (o.testo) el.querySelector('.scr-txt').value = o.testo;
   paintHead();
 }
 function close() {
@@ -132,7 +134,7 @@ async function onClick(e) {
   const s = b.getAttribute('data-s'), t = b.getAttribute('data-t'), c = b.getAttribute('data-c');
   if (t) { st.tipo = t; return paintHead(); }
   if (c != null) return addText(c);
-  if (s === 'close') return close();
+  if (s === 'close') { const r = st.once; close(); if (r) A.render(); return; }
   if (s === 'prev' || s === 'next') { st.day = A.addDays(st.day, s === 'prev' ? -1 : 1); return paintHead(); }
   if (s === 'undo') { st.strokes.pop(); redraw(); clearTimeout(st.timer); if (st.strokes.length) st.timer = setTimeout(run, 600); else showCands([]); return; }
   if (s === 'clear') { st.strokes = []; st.t0 = 0; redraw(); showCands([]); info(''); return; }
@@ -146,9 +148,12 @@ async function save() {
   if (!testo) { A.flash('Scrivi qualcosa e tocca la parola riconosciuta, oppure salva il foglio come immagine.', 5000); return; }
   const S = A.state(); S.logs = S.logs || {};
   const key = A.dk(st.day), l = S.logs[key] = S.logs[key] || [];
-  l.push({ id: A.uid(), type: st.tipo, text: testo, status: 'open', prio: false, created: Date.now() });
+  const voce = { id: A.uid(), type: st.tipo, text: testo, status: 'open', prio: st.prio, created: Date.now() };
+  if (st.at) voce.at = st.at;
+  l.push(voce);
   A.save();
   ta.value = ''; info('Salvato ♡');
+  if (st.once) { close(); A.render(); }
   A.flash('Aggiunto al journal ♡', 3000);
 }
 async function saveImage() {

@@ -484,16 +484,19 @@ function plannerPage(d, key, evs, mine) {
   S.focus = S.focus || {};
   const tasks = mine.filter(x => x.type === 'task' && x.status !== 'migrated' && x.status !== 'scheduled');
   const top = tasks.filter(x => x.prio).slice(0, 3), rest = tasks.filter(x => !top.includes(x));
-  const notes = mine.filter(x => x.type !== 'task');
+  const atH = x => (x.at ? +x.at.split(':')[0] : -1);
+  const notes = mine.filter(x => x.type !== 'task' && !x.at);
+  const mineAt = mine.filter(x => x.type === 'event' && x.at && x.status !== 'migrated' && x.status !== 'scheduled');
   const moved = mine.filter(x => x.status === 'migrated' || x.status === 'scheduled');
   const allDay = evs.filter(e => e.allDay || !sameDay(e.start, d));
   const timed = evs.filter(e => !e.allDay && sameDay(e.start, d));
-  const h0 = Math.min(7, ...timed.map(e => e.start.getHours())), h1 = Math.max(22, ...timed.map(e => e.end.getHours()));
+  const h0 = Math.min(7, ...timed.map(e => e.start.getHours()), ...mineAt.map(atH)), h1 = Math.max(22, ...timed.map(e => e.end.getHours()), ...mineAt.map(atH));
   const check = x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><button class="pcirc" data-act="toggle">${x.status === 'done' ? '✓' : ''}</button><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`;
   let hours = '';
   for (let h = h0; h <= h1; h++) {
     const here = timed.filter(e => e.start.getHours() === h);
-    hours += `<div class="hr"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(e.title)}</span></span>`).join('')}</div></div>`;
+    const mineH = mineAt.filter(x => atH(x) === h);
+    hours += `<div class="hr" data-act="hradd" data-h="${h}" data-day="${key}"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(e.title)}</span></span>`).join('')}${mineH.map((x, i) => `<span class="hl entry event mine ${x.status}" data-id="${x.id}" data-act="menu" style="--hl:${HL[(h + i + 2) % HL.length]}"><i>${esc(x.at)}</i> <span class="hw">${esc(x.text)}</span></span>`).join('')}</div></div>`;
   }
   const v = S.mood[key];
   return `<div class="planner">
@@ -506,10 +509,10 @@ function plannerPage(d, key, evs, mine) {
       <div class="pgrid2">
         <div class="pcolL">
           <section class="psec"><h3><span class="lbl" style="--lc:#E3D2EE">Le mie 3 cose</span></h3>
-            <ol class="ptop">${[0, 1, 2].map(i => top[i] ? `<li class="entry pl task ${top[i].status}" data-id="${top[i].id}"><button class="pbox2" data-act="toggle">${top[i].status === 'done' ? '✓' : ''}</button><span class="hw">${esc(top[i].text)}</span><button class="more" data-act="menu">⋯</button></li>` : `<li class="emptyl"><span class="pbox2"></span><span class="line"></span></li>`).join('')}</ol></section>
+            <ol class="ptop">${[0, 1, 2].map(i => top[i] ? `<li class="entry pl task ${top[i].status}" data-id="${top[i].id}"><button class="pbox2" data-act="toggle">${top[i].status === 'done' ? '✓' : ''}</button><span class="hw">${esc(top[i].text)}</span><button class="more" data-act="menu">⋯</button></li>` : `<li class="emptyl" data-act="lineadd" data-k="top" data-day="${key}"><span class="pbox2"></span><span class="line"></span></li>`).join('')}</ol></section>
           <section class="psec"><h3><span class="lbl" style="--lc:#E8DCC3">Da fare</span></h3>
-            <ul class="plist">${rest.map(check).join('')}${rest.length < 4 ? '<li class="emptyl"><span class="pcirc"></span><span class="line"></span></li>'.repeat(4 - rest.length) : ''}</ul></section>
-          ${notes.length ? `<section class="psec"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}</ul></section>` : ''}
+            <ul class="plist">${rest.map(check).join('')}${`<li class="emptyl" data-act="lineadd" data-k="task" data-day="${key}"><span class="pcirc"></span><span class="line"></span></li>`.repeat(Math.max(1, 4 - rest.length))}</ul></section>
+          <section class="psec"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}<li class="emptyl" data-act="lineadd" data-k="note" data-day="${key}"><span class="pdash">–</span><span class="line"></span></li></ul></section>
         </div>
         <div class="pcolR">
           <section class="psec"><h3><span class="lbl" style="--lc:#D3DCEC">Programma</span></h3><div class="phrs">${hours}</div></section>
@@ -780,6 +783,41 @@ document.addEventListener('change', async e => {
   }
 });
 
+// ---------- scrivere direttamente sulle righe della pagina ----------
+const LINEK = { top: ['task', true, 'Una delle 3 cose…'], task: ['task', false, 'Cosa devi fare?'], note: ['note', false, 'Una nota…'] };
+function lineEditor(host, o) {
+  if (host.querySelector('.linein')) return;
+  host.classList.add('editing');
+  host.innerHTML = `<form class="linein"><input name="t" autocomplete="off" placeholder="${esc(o.ph)}"><button type="button" class="lpen" aria-label="Scrivi a mano">✎</button><button type="submit" aria-label="Salva">✓</button></form>`;
+  const f = host.querySelector('form'), inp = f.t;
+  let done = false;
+  const commit = () => {
+    if (done) return; done = true;
+    const t = inp.value.trim();
+    if (t) { const e = { id: uid(), type: o.type, text: t, status: 'open', prio: !!o.prio, created: Date.now() }; if (o.at) e.at = o.at; list(o.day).push(e); save(); }
+    render();
+  };
+  f.addEventListener('submit', ev => { ev.preventDefault(); commit(); });
+  inp.addEventListener('blur', () => setTimeout(() => { if (!host.contains(document.activeElement)) commit(); }, 250));
+  f.querySelector('.lpen').addEventListener('mousedown', ev => ev.preventDefault());
+  f.querySelector('.lpen').addEventListener('click', () => {
+    done = true;
+    if (API.scrivi) API.scrivi({ day: fromDk(o.day), tipo: o.type, prio: o.prio, at: o.at, testo: inp.value, once: true });
+  });
+  inp.focus();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act="lineadd"],[data-act="hradd"]'); if (!b) return;
+  if (b.dataset.act === 'hradd') {
+    if (e.target.closest('.entry')) return; // tocco su un impegno già scritto
+    const h = String(b.dataset.h).padStart(2, '0'), host = b.querySelector('.hrl');
+    const slot = document.createElement('span'); slot.className = 'hlnew'; host.appendChild(slot);
+    return lineEditor(slot, { day: b.dataset.day, type: 'event', at: h + ':00', ph: `Alle ${h}:00…` });
+  }
+  const k = LINEK[b.dataset.k] || LINEK.task;
+  lineEditor(b, { day: b.dataset.day, type: k[0], prio: k[1], ph: k[2] });
+});
+
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return;
   const act = b.dataset.act;
@@ -882,5 +920,5 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 // niente ricollegamento automatico: Safari lo bloccherebbe come finestra a comparsa.
 // Il collegamento parte solo quando tocchi Accedi o ⟳.
 // tornando sull'app dopo un po', ricarica gli eventi
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); if (view !== 'settings') render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); const a = document.activeElement; if (view !== 'settings' && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render(); } });
 })();

@@ -1070,16 +1070,38 @@ body.scr-open{overflow:hidden}
 }
 
 /* =========================================================
+   Tema "Strega" — chiaro: carta lilla e bianca, inchiostro viola, oro, luna e stelle.
+   (Il tema scuro "Notte" è più sotto, con html.th-dark.)
+   ========================================================= */
+html.th-witch:not(.th-dark){
+  --paper:#F6F2F9; --ink:#2B2140; --soft:#76688a; --line:#E4DAEE; --dot:#DCCFEA;
+  --accent:#6E4E9A; --accent2:#B8924A; --card:#FFFFFF; --gold:#B8924A;
+  --hand:'IM Fell English',Georgia,serif;
+}
+html.th-witch:not(.th-dark) body{background-color:#F6F2F9;color:#2B2140;
+  background-image:radial-gradient(1.3px 1.3px at 14% 20%,#cdb7e6 50%,transparent 51%),radial-gradient(1.1px 1.1px at 70% 9%,#d8bf8a 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 40% 64%,#cdb7e6 50%,transparent 51%),radial-gradient(1px 1px at 86% 46%,#d8bf8a 50%,transparent 51%),
+    radial-gradient(ellipse at 85% -10%,rgba(190,160,230,.22),transparent 55%),radial-gradient(ellipse at -10% 110%,rgba(230,200,225,.25),transparent 55%);
+  background-size:240px 240px,240px 240px,240px 240px,240px 240px,100% 100%,100% 100%;background-attachment:fixed}
+html.th-witch:not(.th-dark) .brand{font-family:'Cinzel Decorative',serif;font-size:24px;letter-spacing:1px;color:#5a3d82}
+html.th-witch:not(.th-dark) .head h1,html.th-witch:not(.th-dark) .card h2,html.th-witch:not(.th-dark) .mh1{font-family:'IM Fell English',Georgia,serif;font-weight:400;color:#3b2a58}
+html.th-witch:not(.th-dark) .mgroup h2{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;color:#8a6a2f}
+html.th-witch:not(.th-dark) .card,html.th-witch:not(.th-dark) .mtile{border-color:#e6dcef;box-shadow:0 1px 0 #fff inset,0 4px 14px rgba(90,60,130,.08)}
+html.th-witch:not(.th-dark) .btn:not(.ghost){background:#5a3d82;border-color:#5a3d82;color:#fff}
+.wsc .f0,.wsc .f1{fill:#fff}.wsc .f2{fill:#ede4f6}
+.wsc .g,.wsc .ln{stroke:#4a3470;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.wsc .ln{fill:none}.wsc .fl{fill:#ecd49c}.wsc .st{fill:#c4a058}.wsc .tx{fill:#76688a}
+/* =========================================================
    Tema "witchy" — scuro, gotico, luna e stelle.
    I colori delle singole sezioni li ricolora theme.js; qui la base e i dettagli.
    ========================================================= */
-html.th-witch{
+html.th-dark{
   --paper:#120d18; --ink:#ece4f3; --soft:#a99bb8; --line:#3a2c4b; --dot:#3c2f4e;
   --accent:#b48ee0; --accent2:#c9a96e; --card:#1b1424; --gold:#c9a96e;
   --hand:'IM Fell English',Georgia,serif; color-scheme:dark;
 }
-html.th-witch,html.th-witch body{background-color:#120d18;color:#ece4f3;color-scheme:dark}
-html.th-witch body{
+html.th-dark,html.th-dark body{background-color:#120d18;color:#ece4f3;color-scheme:dark}
+html.th-dark body{
   background-image:
     radial-gradient(1px 1px at 12% 18%,#e9d8a6 50%,transparent 51%),
     radial-gradient(1px 1px at 72% 8%,#cbb9e6 50%,transparent 51%),
@@ -1092,26 +1114,26 @@ html.th-witch body{
   background-size:260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,100% 100%,100% 100%;
   background-attachment:fixed;
 }
-html.th-witch .brand{font-family:'Cinzel Decorative',serif;font-size:24px;letter-spacing:1px;color:#e7d3a3;text-shadow:0 0 12px rgba(201,169,110,.35)}
-html.th-witch .head h1,html.th-witch .card h2,html.th-witch .mh1,html.th-witch .mgroup h2{font-family:'IM Fell English',Georgia,serif;font-weight:400;letter-spacing:.3px}
-html.th-witch .mgroup h2{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;color:#d9c08a}
-html.th-witch .card,html.th-witch .gcard,html.th-witch .bcard,html.th-witch .mtile{border-color:#3d2e50!important;box-shadow:0 0 0 1px rgba(201,169,110,.07),0 6px 18px rgba(0,0,0,.35)}
-html.th-witch .mtile .mic{color:#e7d3a3}
-html.th-witch .tabs{background:rgba(18,13,24,.92);border-bottom:1px solid #2e2340;backdrop-filter:blur(6px)}
-html.th-witch .tabs button.active,html.th-witch .gnav button.on{color:#e7d3a3}
-html.th-witch .tabs button.active{background:#2a1f3a;border-color:#c9a96e}
-html.th-witch input,html.th-witch textarea,html.th-witch select{background-color:#1b1424;color:#ece4f3;border-color:#3a2c4b}
-html.th-witch ::placeholder{color:#7d6f8c}
-html.th-witch .btn:not(.ghost),html.th-witch .gform .btn{background:linear-gradient(180deg,#4a3470,#2f2148)!important;border-color:#c9a96e!important;color:#f3e7c9!important}
-html.th-witch .glow{background:transparent}
-html.th-witch .gtape{background:#2f2342;color:#e7d3a3;font-family:'IM Fell English',serif;font-style:italic;font-size:17px;border:1px solid #4a3766}
-html.th-witch .gdays button.on{background:#c9a96e;color:#1b1424}html.th-witch .gdays button.on b{color:#1b1424}
-html.th-witch .grit.on .gdot{background:#9b7fb8;border-color:#c9a96e}
+html.th-dark .brand{font-family:'Cinzel Decorative',serif;font-size:24px;letter-spacing:1px;color:#e7d3a3;text-shadow:0 0 12px rgba(201,169,110,.35)}
+html.th-dark .head h1,html.th-dark .card h2,html.th-dark .mh1,html.th-dark .mgroup h2{font-family:'IM Fell English',Georgia,serif;font-weight:400;letter-spacing:.3px}
+html.th-dark .mgroup h2{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;color:#d9c08a}
+html.th-dark .card,html.th-dark .gcard,html.th-dark .bcard,html.th-dark .mtile{border-color:#3d2e50!important;box-shadow:0 0 0 1px rgba(201,169,110,.07),0 6px 18px rgba(0,0,0,.35)}
+html.th-dark .mtile .mic{color:#e7d3a3}
+html.th-dark .tabs{background:rgba(18,13,24,.92);border-bottom:1px solid #2e2340;backdrop-filter:blur(6px)}
+html.th-dark .tabs button.active,html.th-dark .gnav button.on{color:#e7d3a3}
+html.th-dark .tabs button.active{background:#2a1f3a;border-color:#c9a96e}
+html.th-dark input,html.th-dark textarea,html.th-dark select{background-color:#1b1424;color:#ece4f3;border-color:#3a2c4b}
+html.th-dark ::placeholder{color:#7d6f8c}
+html.th-dark .btn:not(.ghost),html.th-dark .gform .btn{background:linear-gradient(180deg,#4a3470,#2f2148)!important;border-color:#c9a96e!important;color:#f3e7c9!important}
+html.th-dark .glow{background:transparent}
+html.th-dark .gtape{background:#2f2342;color:#e7d3a3;font-family:'IM Fell English',serif;font-style:italic;font-size:17px;border:1px solid #4a3766}
+html.th-dark .gdays button.on{background:#c9a96e;color:#1b1424}html.th-dark .gdays button.on b{color:#1b1424}
+html.th-dark .grit.on .gdot{background:#9b7fb8;border-color:#c9a96e}
 /* illustrazioni witchy */
-.wsc .f0{fill:#1d1529}.wsc .f1{fill:#2f2342}.wsc .f2{fill:#4a3766}
-.wsc .g,.wsc .ln{stroke:#c9a96e;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-.wsc .ln{fill:none}.wsc .fl{fill:#f0c46c}.wsc .st{fill:#e9d8a6}.wsc .tx{fill:#a99bb8}
-.wsc .fl,.wsc .st{filter:drop-shadow(0 0 2px rgba(240,196,108,.6))}
+html.th-dark .wsc .f0{fill:#1d1529}html.th-dark .wsc .f1{fill:#2f2342}html.th-dark .wsc .f2{fill:#4a3766}
+html.th-dark .wsc .g,html.th-dark .wsc .ln{stroke:#c9a96e;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+html.th-dark .wsc .fl{fill:#f0c46c}html.th-dark .wsc .st{fill:#e9d8a6}html.th-dark .wsc .tx{fill:#a99bb8}
+html.th-dark .wsc .fl,html.th-dark .wsc .st{filter:drop-shadow(0 0 2px rgba(240,196,108,.6))}
 /* le pagine stampate restano chiare */
 html.th-witch #print{--paper:#F6F1E7;--ink:#2F2438;--soft:#7D7280;--line:#DCD0C0;--dot:#D5C8B5;--card:#FFFCF6;--hand:'IM Fell English',Georgia,serif;color:#2F2438}
 #print .wsc .f0,#print .wsc .f1{fill:#fff}#print .wsc .f2{fill:#eee6f4}
@@ -1154,3 +1176,14 @@ html:not(.th-witch) .irow button.on{background:#efe6f6;color:#3E3348}
 body.inking .tabs,body.inking .topbar{pointer-events:none;opacity:.55}
 body.inking{padding-bottom:150px}
 @media print{.inkfab,.inkbar,.inklayer{display:none!important}}
+
+/* righe da scrivere nella pagina Oggi */
+.planner .emptyl[data-act]{cursor:text}
+.planner .hr[data-act]{cursor:text}
+.planner .hr[data-act]:active,.planner .emptyl[data-act]:active{background:rgba(155,127,184,.08)}
+.linein{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%}
+.linein input{-webkit-flex:1;flex:1;min-width:0;border:none;border-bottom:1.5px solid var(--accent,#9b7fb8);background:transparent;font:inherit;font-size:17px;padding:4px 2px;color:inherit;outline:none;border-radius:0}
+.linein button{border:none;background:none;font-size:18px;padding:2px 8px;color:var(--accent,#9b7fb8)}
+.emptyl.editing{display:block}
+.hlnew{display:block;width:100%}
+.hl.mine{border-left:2px solid var(--accent2,#c9a96e)}

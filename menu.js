@@ -44,7 +44,7 @@ const GROUPS = [
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
     ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
     ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')],
-    ['Tema', 'moon', (window.BUJO_THEME && BUJO_THEME.get() === 'carta') ? 'ora: carta chiara · passa a witchy' : 'ora: witchy · passa a carta chiara', () => BUJO_THEME.set(BUJO_THEME.get() === 'carta' ? 'witch' : 'carta')]
+    ['Tema', 'moon', ({ strega: 'ora: Strega (chiaro) · tocca per Notte', notte: 'ora: Notte (scuro) · tocca per Carta', carta: 'ora: Carta · tocca per Strega' })[window.BUJO_THEME ? BUJO_THEME.get() : 'strega'], () => BUJO_THEME.set(({ strega: 'notte', notte: 'carta', carta: 'strega' })[BUJO_THEME.get()])]
   ]]
 ];
 

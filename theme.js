@@ -4,8 +4,9 @@
 (() => {
 'use strict';
 const KEY = 'bujo.theme';
-const theme = () => { try { return localStorage.getItem(KEY) || 'witch'; } catch { return 'witch'; } };
-const isWitch = () => theme() === 'witch';
+// 'strega' chiaro (predefinito), 'notte' scuro, 'carta' quello originale
+const theme = () => { let t; try { t = localStorage.getItem(KEY); } catch {} return t === 'notte' || t === 'carta' ? t : 'strega'; };
+const isWitch = () => theme() === 'notte'; // solo il tema scuro ricolora le pagine
 window.BUJO_THEME = {
   get: theme,
   set(t) { try { localStorage.setItem(KEY, t); } catch {} location.reload(); }
@@ -80,7 +81,7 @@ function recolorRules(rules) {
   for (const r of rules) {
     if (doneRules.has(r)) continue; doneRules.add(r);
     if (r.media) { if (/print/.test(r.media.mediaText) && !/screen/.test(r.media.mediaText)) continue; recolorRules(r.cssRules); continue; }
-    if (!r.style || !r.selectorText || /#print|\.ppage|th-witch|\.keep\b|\.wsc/.test(r.selectorText)) continue;
+    if (!r.style || !r.selectorText || /#print|\.ppage|th-witch|th-dark|\.keep\b|\.wsc/.test(r.selectorText)) continue;
     for (let i = 0; i < r.style.length; i++) {
       const p = r.style[i];
       if (p.startsWith('--') || PROPS.includes(p) || /color$/.test(p)) {
@@ -137,7 +138,7 @@ function toLight() {
   if (printing) return; printing = true; mo.disconnect();
   // se il telefono non avvisa la fine della stampa, si torna allo scuro al primo tocco
   setTimeout(() => window.addEventListener('pointerdown', toDark, { once: true }), 800);
-  document.documentElement.classList.remove('th-witch');
+  document.documentElement.classList.remove('th-witch', 'th-dark');
   swaps.forEach(([st, p, light, , pr]) => st.setProperty(p, light, pr));
   document.querySelectorAll('[data-wl-style],[data-wl-fill],[data-wl-stroke],[data-wl-stop-color]').forEach(el => {
     ['style', 'fill', 'stroke', 'stop-color'].forEach(a => { const o = el.getAttribute('data-wl-' + a); if (o != null) { el.setAttribute('data-wd-' + a, el.getAttribute(a) || ''); el.setAttribute(a, o); } });
@@ -145,7 +146,7 @@ function toLight() {
 }
 function toDark() {
   if (!printing) return; printing = false;
-  document.documentElement.classList.add('th-witch');
+  document.documentElement.classList.add('th-witch', 'th-dark');
   swaps.forEach(([st, p, , dark, pr]) => st.setProperty(p, dark, pr));
   document.querySelectorAll('[data-wd-style],[data-wd-fill],[data-wd-stroke],[data-wd-stop-color]').forEach(el => {
     ['style', 'fill', 'stroke', 'stop-color'].forEach(a => { const d = el.getAttribute('data-wd-' + a); if (d != null) { el.setAttribute(a, d); el.removeAttribute('data-wd-' + a); } });

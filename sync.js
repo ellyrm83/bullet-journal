@@ -185,7 +185,7 @@ async function sync(manual) {
     if (unlockByKey()) changed = true;
     status.last = new Date().toISOString(); status.msg = n ? `${n} aggiornament${n === 1 ? 'o' : 'i'} da Claude applicat${n === 1 ? 'o' : 'i'}` : 'Tutto sincronizzato';
     try { localStorage.setItem('bujo.gh.last', status.last); } catch {}
-    if (n || nt || changed || manual) { if (n || manual) A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); if (!document.getElementById('scrivi')) A.render(); }
+    if (n || nt || changed || manual) { if (n || manual) A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); if (!document.getElementById('scrivi')) renderWhenFree(); }
   } catch (e) {
     status.msg = e.message === 'auth' ? 'La chiave non funziona: controlla che sia giusta e con Contents "Read and write".' : e.message === 'nokey' ? '' : 'Non riesco a collegarmi: ' + e.message;
     if (manual) A.flash(status.msg, 6000);
@@ -198,6 +198,12 @@ const origSave = A.save;
 A.save = (...a) => { const r = origSave.apply(null, a); later(); return r; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(t); sync(false); } else later(800); });
 // mentre l'app è aperta controllo ogni tanto se è cambiato qualcosa su un altro dispositivo
+// non ridisegno la pagina mentre stai scrivendo: aspetto che tu abbia finito
+function renderWhenFree() {
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { a.addEventListener('blur', () => setTimeout(renderWhenFree, 300), { once: true }); return; }
+  A.render();
+}
 setInterval(() => { if (!document.hidden) sync(false); }, 90000);
 setTimeout(() => sync(false), 1200);
 

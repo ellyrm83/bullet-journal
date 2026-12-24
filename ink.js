@@ -4,9 +4,10 @@
 (() => {
 'use strict';
 const A = window.BUJO, I = window.ICONS;
+if (!window.PointerEvent) return; // iPad vecchi (iOS 9): niente penna sulle pagine, resta "Scrivi a mano"
 const { dk, mk, esc } = A;
 const VIEWS = { day: 'Oggi', week: 'Settimana', month: 'Mese' };
-const witch = () => document.documentElement.classList.contains('th-witch');
+const witch = () => document.documentElement.classList.contains('th-dark'); // penne chiare solo sul tema scuro
 const PENS = () => witch() ? ['#ece4f3', '#e7c27a', '#c9a2f0', '#ff8fb1'] : ['#2f2438', '#3a5ea8', '#b23a48', '#6E5491'];
 const HLS = ['#f5ff5c', '#ff7ad9', '#5cffc8', '#7ab8ff'];
 const STICK = [
