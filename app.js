@@ -813,7 +813,6 @@ async function pushPending() {
 }
 setTimeout(pushPending, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pushPending, 4000); });
-API.pushPending = pushPending;
 
 // ---------- scrivere direttamente sulle righe della pagina ----------
 const LINEK = { top: ['task', true, 'Una delle 3 cose…'], task: ['task', false, 'Cosa devi fare?'], note: ['note', false, 'Una nota…'] };
@@ -943,6 +942,7 @@ document.addEventListener('click', async e => {
 
 // ---------- API per i moduli (es. Beauty) ----------
 const API = window.BUJO = {
+  pushPending: () => pushPending(),
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
   views: {}, dayExtras: [], dayTop: [], dayBody: [], gcalInsert, inturnoDay, isDemo, fetchEvents, byDay
