@@ -10,7 +10,7 @@ const { minify } = require('terser');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'ipad');
 const SRC = path.join(OUT, 'src');
-const FILES = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'glow.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js'];
+const FILES = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'glow.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js', 'spese-dati.js', 'spese.js'];
 const mod = n => require.resolve(n, { paths: [process.cwd(), ROOT] });
 
 (async () => {
@@ -24,7 +24,9 @@ const mod = n => require.resolve(n, { paths: [process.cwd(), ROOT] });
   fs.writeFileSync(path.join(OUT, 'polyfills.js'), (await minify(poly, { ecma: 5, safari10: true })).code);
 
   // 2) file dell'app tradotti per Safari 9
-  for (const f of FILES.concat(['boot.js'])) {
+  // con ONLY="file.js,…" si traducono solo quei file
+  const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
+  for (const f of FILES.concat(['boot.js']).filter(f => !only || only.includes(f))) {
     const from = f === 'boot.js' ? path.join(SRC, f) : path.join(ROOT, f);
     // prima passata: solo i template `...` (evita un errore di Babel con await dentro i template)
     const r0 = await babel.transformAsync(fs.readFileSync(from, 'utf8'), {

@@ -61,3 +61,9 @@ ogni dispositivo scarica la copia comune, la unisce con le proprie modifiche (un
   come immagine in `bullet-dati/scritti/` e lo trascrive Claude.
 - **Apple Watch**: in Oggi, sull'iPhone, "Manda al Watch" avvia il comando rapido *Bullet Watch*, che mette impegni e attività
   di oggi nei Promemoria (elenco "Bullet"); il Watch li mostra da solo.
+
+## Spese (collegate a "Quanto resta")
+- `spese-dati.js` – archivio unico delle spese (locale + `bullet-dati/spese.json`, privato), unione voce per voce
+- `spese.js` – scheda "Spese del giorno" in Oggi e pulsante nel Menu
+- `spese/` – l'app "Quanto resta" (spese fisse, scadenze, riepilogo); sul vecchio iPad c'è solo la scheda in Oggi
+- Per tradurre solo alcuni file per l'iPad: `ONLY=spese.js,spese-dati.js node tools/build-ipad.cjs`
