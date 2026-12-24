@@ -1,0 +1,7 @@
+.git
+_privato
+tools
+README.md
+wrangler.jsonc
+.assetsignore
+node_modules
