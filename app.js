@@ -489,7 +489,8 @@ function plannerPage(d, key, evs, mine) {
   const mineAt = mine.filter(x => x.type === 'event' && x.at && x.status !== 'migrated' && x.status !== 'scheduled');
   const moved = mine.filter(x => x.status === 'migrated' || x.status === 'scheduled');
   const allDay = evs.filter(e => e.allDay || !sameDay(e.start, d));
-  const timed = evs.filter(e => !e.allDay && sameDay(e.start, d));
+  const gids = new Set(mine.map(x => x.gid).filter(Boolean));
+  const timed = evs.filter(e => !e.allDay && sameDay(e.start, d) && !gids.has(String(e.id).split('|').pop()) && !gids.has(e.id));
   const h0 = Math.min(7, ...timed.map(e => e.start.getHours()), ...mineAt.map(atH)), h1 = Math.max(22, ...timed.map(e => e.end.getHours()), ...mineAt.map(atH));
   const check = x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><button class="pcirc" data-act="toggle">${x.status === 'done' ? '✓' : ''}</button><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`;
   let hours = '';
@@ -783,6 +784,19 @@ document.addEventListener('change', async e => {
   }
 });
 
+// un impegno con l'orario va anche in Google Calendar, con l'avviso 10 minuti prima:
+// la notifica arriva sull'iPhone e sull'Apple Watch anche con il Bullet chiuso
+async function toGoogle(e, day) {
+  if (window.BUJO_IPAD || isDemo() || !accounts.length || !tokOf(accounts[0])) return;
+  try {
+    const [h, m] = e.at.split(':').map(Number), s0 = fromDk(day); s0.setHours(h, m || 0, 0, 0);
+    const s1 = new Date(s0.getTime() + 3600e3), tz = 'Europe/Rome';
+    const iso = x => `${dk(x)}T${pad(x.getHours())}:${pad(x.getMinutes())}:00`;
+    const r = await gcalInsert({ summary: e.text, description: 'Dal Bullet Journal', start: { dateTime: iso(s0), timeZone: tz }, end: { dateTime: iso(s1), timeZone: tz }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 10 }] } });
+    e.gid = r.id; save(); flash('Messo anche in Google Calendar: ti avviso 10 minuti prima ♡');
+  } catch (err) { /* resta nel journal anche se Google non risponde */ }
+}
+
 // ---------- scrivere direttamente sulle righe della pagina ----------
 const LINEK = { top: ['task', true, 'Una delle 3 cose…'], task: ['task', false, 'Cosa devi fare?'], note: ['note', false, 'Una nota…'] };
 function lineEditor(host, o) {
@@ -794,7 +808,11 @@ function lineEditor(host, o) {
   const commit = () => {
     if (done) return; done = true;
     const t = inp.value.trim();
-    if (t) { const e = { id: uid(), type: o.type, text: t, status: 'open', prio: !!o.prio, created: Date.now() }; if (o.at) e.at = o.at; list(o.day).push(e); save(); }
+    if (t) {
+      const e = { id: uid(), type: o.type, text: t, status: 'open', prio: !!o.prio, created: Date.now() }; if (o.at) e.at = o.at;
+      list(o.day).push(e); save();
+      if (o.at) toGoogle(e, o.day);
+    }
     render();
   };
   f.addEventListener('submit', ev => { ev.preventDefault(); commit(); });

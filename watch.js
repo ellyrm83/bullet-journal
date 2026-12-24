@@ -22,7 +22,7 @@ async function righeDiOggi() {
 const SENT = 'bujo.watch.sent', AUTO = 'bujo.watch.auto';
 const sentToday = () => { try { const o = JSON.parse(localStorage.getItem(SENT) || '{}'); return o.day === A.dk(A.today()) ? o.lines || [] : []; } catch (e) { return []; } };
 const markSent = lines => { try { localStorage.setItem(SENT, JSON.stringify({ day: A.dk(A.today()), lines: Array.from(new Set(sentToday().concat(lines))) })); } catch (e) {} };
-const autoOn = () => { try { return localStorage.getItem(AUTO) !== 'off'; } catch (e) { return true; } };
+const autoOn = () => { try { return localStorage.getItem(AUTO) === 'on'; } catch (e) { return false; } };
 const runUrl = t => 'shortcuts://x-callback-url/run-shortcut?name=' + encodeURIComponent(SHORTCUT) + '&input=text&text=' + encodeURIComponent(t) + '&x-success=' + encodeURIComponent(location.href.split('#')[0]);
 // invio automatico: la prima volta che apri il Bullet (e quando ci sono voci nuove), senza toccare niente
 async function auto() {
@@ -66,7 +66,7 @@ A.dayExtras.push(key => {
   return `<div class="card wcard"><h2>⌚ Al polso</h2>
     <p class="muted">Manda impegni e attività aperte di oggi ai Promemoria: li vedi e li spunti sull'Apple Watch.</p>
     <div class="tdaynav"><button class="btn" data-watch="send">Manda al Watch</button><button class="btn ghost" data-watch="help">Come si prepara</button></div>
-    <label class="chk" style="margin-top:8px"><input type="checkbox" data-watch-auto ${autoOn() ? 'checked' : ''}> Manda da solo quando apro il Bullet (solo le voci nuove)</label></div>`;
+    <p class="muted small" style="margin-top:8px">Gli impegni con l'orario scritti nel Programma vanno anche in Google Calendar con l'avviso 10 minuti prima: la notifica arriva sul Watch da sola.</p></div>`;
 });
 document.addEventListener('change', e => { if (e.target.hasAttribute && e.target.hasAttribute('data-watch-auto')) { try { localStorage.setItem(AUTO, e.target.checked ? 'on' : 'off'); } catch (x) {} } });
 document.addEventListener('click', e => {
