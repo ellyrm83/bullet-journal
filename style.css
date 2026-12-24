@@ -1191,3 +1191,6 @@ body.inking{padding-bottom:150px}
 /* tasto penna nascosto quando è aperta una finestra; titolo che non esce dallo schermo */
 body:has(#sheet:not(.hidden)) .inkfab,body.scr-open .inkfab{display:none!important}
 html.th-witch .brand{font-size:clamp(16px,5.2vw,24px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* collegamento con il Coach */
+.coachlink .cogrid{display:flex;flex-wrap:wrap;margin:6px -6px 10px}.coachlink .cogrid>div{width:33.33%;box-sizing:border-box;padding:6px}.coachlink .cogrid b{display:block;font-size:20px}.coachlink .cogrid span{font-size:12px;opacity:.75}.coachlink a.bbtn{display:block;text-align:center;text-decoration:none}
