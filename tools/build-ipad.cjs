@@ -37,7 +37,9 @@ const mod = n => require.resolve(n, { paths: [process.cwd(), ROOT] });
       filename: f, sourceType: 'script', babelrc: false, configFile: false, compact: false, comments: false,
       presets: [[mod('@babel/preset-env'), { targets: { ios: '9' }, modules: false, useBuiltIns: false }]]
     });
-    const m = await minify(r.code, { ecma: 5, safari10: true, compress: { passes: 1 }, mangle: true });
+    // ogni file chiuso in una funzione: le funzioni di aiuto di Babel non finiscono globali
+    // (Safari di iOS 9 dà "readonly property" se due file dichiarano la stessa funzione globale)
+    const m = await minify('(function(){\n' + r.code + '\n})();', { ecma: 5, safari10: true, compress: { passes: 1 }, mangle: true });
     fs.writeFileSync(path.join(OUT, f), m.code);
   }
   fs.copyFileSync(path.join(SRC, 'ipad.css'), path.join(OUT, 'ipad.css'));
