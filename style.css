@@ -1187,3 +1187,7 @@ body.inking{padding-bottom:150px}
 .emptyl.editing{display:block}
 .hlnew{display:block;width:100%}
 .hl.mine{border-left:2px solid var(--accent2,#c9a96e)}
+
+/* tasto penna nascosto quando è aperta una finestra; titolo che non esce dallo schermo */
+body:has(#sheet:not(.hidden)) .inkfab,body.scr-open .inkfab{display:none!important}
+html.th-witch .brand{font-size:clamp(16px,5.2vw,24px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

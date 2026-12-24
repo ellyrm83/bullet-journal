@@ -28,11 +28,13 @@ function guida() {
     <p>Si prepara una volta sola, con l'app <b>Comandi</b> dell'iPhone:</p>
     <ol class="wguide">
       <li>Apri <b>Comandi</b> → tocca <b>+</b> e chiama il comando <b>${SHORTCUT}</b> (proprio così).</li>
-      <li>Aggiungi l'azione <b>Dividi testo</b>: testo = <b>Input comando rapido</b>, separatore = <b>Nuove righe</b>.</li>
-      <li>Aggiungi <b>Ripeti con ognuno</b>.</li>
-      <li>Dentro la ripetizione aggiungi <b>Aggiungi nuovo promemoria</b>: titolo = <b>Elemento ripetuto</b>, elenco = <b>Bullet</b> (crealo nei Promemoria se non c'è).</li>
+      <li>Tocca <b>Aggiungi azione</b> e nella ricerca scrivi <b>testo</b>: scegli l'azione che divide il testo. A seconda della versione dell'iPhone si chiama <b>Dividi testo</b> o <b>Suddividi testo</b> (icona gialla). Imposta: testo = <b>Input comando rapido</b>, separatore = <b>Nuove righe</b>.</li>
+      <li>Cerca <b>ripeti</b> e aggiungi <b>Ripeti con ognuno</b> (o <b>Ripeti con ciascuno</b>).</li>
+      <li>Dentro la ripetizione cerca <b>promemoria</b> e aggiungi <b>Aggiungi nuovo promemoria</b>: titolo = <b>Elemento ripetuto</b>, elenco = <b>Bullet</b> (crealo nei Promemoria se non c'è).</li>
+      <li>Se Comandi chiede da dove riceve l'input, scegli <b>Testo</b>.</li>
       <li>Fatto: da ora il pulsante <b>Manda al Watch</b> mette le voci di oggi nei Promemoria, e il Watch le mostra.</li>
     </ol>
+    <p><b>Versione più semplice</b>, se non trovi l'azione per dividere il testo: metti solo <b>Aggiungi nuovo promemoria</b> con titolo = <b>Input comando rapido</b> ed elenco = <b>Bullet</b>. Arriva un promemoria unico con tutte le voci di oggi, da leggere sul Watch.</p>
     <p class="muted">Gli impegni del calendario arrivano sul Watch anche da soli, se l'account Google è aggiunto in Impostazioni → Calendario → Account.</p>
     <div class="acts"><button class="btn" onclick="window.BUJO.closeSheet()">Ho capito</button></div>`);
 }
