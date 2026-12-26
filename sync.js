@@ -185,7 +185,7 @@ async function sync(manual) {
     if (unlockByKey()) changed = true;
     status.last = new Date().toISOString(); status.msg = n ? `${n} aggiornament${n === 1 ? 'o' : 'i'} da Claude applicat${n === 1 ? 'o' : 'i'}` : 'Tutto sincronizzato';
     try { localStorage.setItem('bujo.gh.last', status.last); } catch {}
-    if (n || nt || changed || manual) { if (n || manual) A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); if (!document.getElementById('scrivi')) renderWhenFree(); if (A.pushPending) A.pushPending(); }
+    if (n || nt || changed || manual) { if (n || manual) A.flash(n ? `Claude ha aggiornato il Bullet (${n}) ♡` : 'Sincronizzato ♡'); renderWhenFree(); if (A.pushPending) A.pushPending(); }
   } catch (e) {
     status.msg = e.message === 'auth' ? 'La chiave non funziona: controlla che sia giusta e con Contents "Read and write".' : e.message === 'nokey' ? '' : 'Non riesco a collegarmi: ' + e.message;
     if (manual) A.flash(status.msg, 6000);
@@ -200,6 +200,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { cle
 // mentre l'app è aperta controllo ogni tanto se è cambiato qualcosa su un altro dispositivo
 // non ridisegno la pagina mentre stai scrivendo: aspetto che tu abbia finito
 function renderWhenFree() {
+  if (document.querySelector('.linein') || document.getElementById('scrivi')) { setTimeout(renderWhenFree, 3000); return; }
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { a.addEventListener('blur', () => setTimeout(renderWhenFree, 300), { once: true }); return; }
   A.render();

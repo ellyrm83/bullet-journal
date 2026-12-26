@@ -1232,3 +1232,16 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
   .wkgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
   .wkside{border-left:1.5px dashed var(--line);padding-left:18px}
 }
+
+/* tastiera o penna: i due simboli sulle caselle e il testo scritto a mano, riscritto in bella */
+#modo{position:absolute;z-index:95;display:-webkit-flex;display:flex;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:20px;padding:2px;box-shadow:0 3px 12px rgba(60,40,70,.18)}
+#modo button,.linein .lkey,.linein .lpen{width:42px;height:36px;padding:0;border:0;border-radius:18px;background:none;color:var(--accent,#9b7fb8);-webkit-tap-highlight-color:transparent}
+#modo svg,.linein svg{width:22px;height:22px;display:block;margin:0 auto;pointer-events:none}
+#modo button.on{background:var(--line,#eee)}
+.linein.scrive .lkey{background:var(--line,#eee)}
+.linein .lok{display:none}.linein.scrive .lok{display:block}
+.pen,.hw.pen{font-family:'Dancing Script',cursive!important;font-weight:500;font-size:22px!important;line-height:1.2;text-transform:none}
+.pen-stampatello .pen,.pen-stampatello .hw.pen{font-family:'Patrick Hand',sans-serif!important;font-weight:400;font-size:20px!important}
+.scr-f.corsivo{font-family:'Dancing Script',cursive;font-size:19px}.scr-f.stampatello{font-family:'Patrick Hand',sans-serif;font-size:17px;font-weight:400}
+.scr-foto.hidden{display:none}.scr-info{margin-top:4px;min-height:18px}
+.scr-cands:empty{min-height:0}
