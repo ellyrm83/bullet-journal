@@ -203,6 +203,21 @@ function activeCalendars(list) {
 }
 
 const evCache = new Map();
+// Turni nel calendario. I vecchi importati da file ("Turno F24 12:00–18:00") hanno l'evento spostato di un'ora:
+// vale l'orario scritto nel titolo. Nei giorni in cui c'è il calendario InTurno sempre aggiornato
+// ("12–18 Turno", "🔄 ..."), i vecchi importati si nascondono: sono superati.
+const T_OLD = /^Turno\s.*?(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})\s*$/i, T_NEW = /^(🔄\s*)?\d{1,2}(:\d{2})?[–-]\d{1,2}(:\d{2})?\s+Turno$/i;
+const REST = /^(Riposo|Ferie|R1|R2|FER)([\s(]|$)/i, isFeed = e => /^InTurno( ·|$)/i.test(e.cal || '') || (!e.allDay && T_NEW.test(String(e.title).trim()));
+function fixTurni(list) {
+  const seen = new Set(), live = new Set();
+  const out = list.filter(e => { const k = e.id + '|' + e.start.getTime() + '|' + (e.cal || ''); if (seen.has(k)) return false; seen.add(k); return true; });
+  out.forEach(e => { if (isFeed(e) && (T_NEW.test(String(e.title).trim()) || e.allDay)) live.add(dk(e.start)); });
+  return out.filter(e => isFeed(e) || !live.has(dk(e.start)) || !(T_OLD.test(e.title) || (e.allDay && REST.test(e.title)))).map(e => {
+    const m = !e.allDay && T_OLD.exec(String(e.title).trim()); if (!m) return e;
+    const s = new Date(e.start), f = new Date(e.start); s.setHours(+m[1], +m[2], 0, 0); f.setHours(+m[3], +m[4], 0, 0); if (f <= s) f.setDate(f.getDate() + 1);
+    return Object.assign({}, e, { start: s, end: f });
+  });
+}
 async function fetchEvents(start, end) {
   const key = dk(start) + '_' + dk(end);
   if (evCache.has(key)) return evCache.get(key);
@@ -217,7 +232,7 @@ async function fetchEvents(start, end) {
     API.needAuth = false; API.missing = accounts.filter(x => !tokOf(x));
     const cals = activeCalendars(await getCalendars());
     const lists = await Promise.all(cals.map(c => fetchCal(c, start, end).catch(() => [])));
-    events = lists.flat();
+    events = fixTurni(lists.flat());
     if (!API.missing.length) cacheEvents(start, end, events);
   }
   events.sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
@@ -243,7 +258,7 @@ function cacheEvents(start, end, events) {
 }
 function cachedEvents(start, end) {
   const items = (S.calCache && S.calCache.items) || [];
-  return items.map(evIn).filter(e => e.start < end && e.end > start).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+  return fixTurni(items.map(evIn)).filter(e => e.start < end && e.end > start).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
 }
 async function fetchCal(c, start, end) {
   {
@@ -954,7 +969,7 @@ const API = window.BUJO = {
   pushPending: () => pushPending(),
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
-  views: {}, dayExtras: [], dayTop: [], dayBody: [], gcalInsert, inturnoDay, isDemo, fetchEvents, byDay
+  views: {}, dayExtras: [], dayTop: [], dayBody: [], gcalInsert, inturnoDay, calSaved: () => (S.calCache && S.calCache.agg) || '', isDemo, fetchEvents, byDay
 };
 
 // ---------- avvio ----------

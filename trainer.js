@@ -488,7 +488,7 @@ async function vOggi() {
   const head = `<div class="bcard gold tday"><div class="tdayrow">${ring(pr.pct)}<div><div class="tshift">${shiftLine(x.sh)}</div><div class="muted">${esc((KINDS[x.sh.kind] || KINDS.libero)[1])}</div>
       ${next ? `<div class="tnext">Adesso: <b>${esc(next.title)}</b> alle ${hm(next.t)}</div>` : pr.pct === 100 ? '<div class="tnext">Tutto fatto. Brava ♡</div>' : ''}</div></div>
       <div class="tdaynav"><button class="bbtn sm ghost" data-t="dprev">‹</button><button class="bbtn sm ghost" data-t="dtoday">Oggi</button><button class="bbtn sm ghost" data-t="dnext">›</button><button class="bbtn sm ghost" data-t="kind">Cambia giornata</button></div></div>
-    ${auth ? '<div class="bcard"><p class="muted">Collega Google Calendar (tasto ⟳ in alto) così leggo i tuoi turni.</p></div>' : ''}`;
+    ${auth ? `<div class="bcard"><p class="muted">${A.calSaved && A.calSaved() ? `Questi turni sono la copia salvata il ${esc(new Date(A.calSaved()).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}: i cambi fatti dopo non ci sono. ` : ''}Collega Google Calendar (tasto ⟳ in alto) così leggo i tuoi turni.</p></div>` : ''}`;
   const openId = (next || tasks.find(t => !dn[t.id]) || {}).id;
   const card = t => `<div class="ttask ${dn[t.id] ? 'done closed' : t.id === openId ? '' : 'closed'}">
       <div class="ttop"><button class="chk" data-t="check" data-id="${t.id}" aria-label="Fatto">${dn[t.id] ? '✓' : ''}</button>
@@ -577,9 +577,8 @@ function vImposta() {
       <p class="muted">In più puoi mettere la settimana nel tuo Google Calendar: ogni attività diventa un evento con avviso all'ora giusta, anche ad app chiusa.</p>
       <button class="bbtn sage" data-t="gcalweek">Metti questa settimana nel calendario</button></div>
     <form class="bcard bform" id="tCode"><h2>Aggiornamento da Claude</h2><p class="muted">Incolla qui il link o il codice che ti prepara Claude con quello che hai fatto.</p><label>Codice<textarea name="code" rows="3"></textarea></label><button class="bbtn">Applica</button></form>
-    <div class="bcard"><h2>Turni da InTurno</h2>${(() => { const tu = T().turni; return tu && tu.agg ? `<p class="muted">Ultimo aggiornamento: ${new Date(tu.agg).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${Object.keys(tu.giorni || {}).length} giorni</p>` : '<p class="muted">Ancora nessun turno importato.</p>'; })()}
-      <p class="muted">In InTurno: Turni → "📆 Aggiungi al calendario" → <b>"📓 Copia i turni per il Bullet Journal"</b>. Poi torna qui e tocca il pulsante. Fallo dopo i cambi turno: gli orari dei turni li prendo da qui, tutto il resto dal calendario.</p>
-      <button class="bbtn sage" data-t="itpaste">Turni da InTurno</button></div>
+    <div class="bcard"><h2>Turni da InTurno</h2>${(() => { const tu = T().turni; return tu && tu.agg ? `<p class="muted">Ultimo aggiornamento: ${new Date(tu.agg).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${Object.keys(tu.giorni || {}).length} giorni</p>` : ''; })()}
+      <p class="muted">In InTurno: Turni → "📆 Aggiungi al calendario" → <b>"Calendario sempre aggiornato"</b> → Attiva → Aggiungi a Google. Lo fai una volta sola: da lì i cambi turno arrivano in Google Calendar e poi qui.</p></div>
     <div class="bcard"><h2>Turni</h2><p class="muted">Leggo dal calendario i codici F.. (il numero diviso 2 è l'ora di inizio, turno di 6 ore), R1, R2 e FER. Se un codice ha orari diversi, impostali in ⚙︎ Impostazioni → codici turno. Se un giorno è sbagliato, usa "Cambia giornata" in Oggi.</p></div>`;
   return shell('Promemoria e impostazioni', 'Versione Trainer 32', body);
 }
