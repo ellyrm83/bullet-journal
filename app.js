@@ -850,7 +850,7 @@ function lineEditor(host, o) {
   inp.focus();
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[onclick="" data-act="lineadd"],[onclick="" data-act="hradd"]'); if (!b) return;
+  const b = e.target.closest('[data-act="lineadd"],[data-act="hradd"]'); if (!b) return;
   if (b.dataset.act === 'hradd') {
     if (e.target.closest('.entry')) return; // tocco su un impegno già scritto
     const h = String(b.dataset.h).padStart(2, '0'), host = b.querySelector('.hrl');
