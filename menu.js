@@ -40,6 +40,7 @@ const GROUPS = [
     ['Scheda pelle', 'face', 'come sta la pelle', go('beauty', 'pelle')]
   ]],
   ['Strumenti', '#F3E6C4', [
+    ['Carattere', 'pen', 'scegli la tua scrittura', () => A.caratteri.apri()],
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
     ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
     ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')],

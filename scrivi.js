@@ -61,11 +61,6 @@ function minuscolo(t, inizio) {
   return r;
 }
 
-// ---------- carattere della scrittura a mano ----------
-const PENNE = [['corsivo', 'Corsivo'], ['stampatello', 'Stampatello minuscolo']];
-const penna = () => (A.state().settings || {}).penna === 'stampatello' ? 'stampatello' : 'corsivo';
-function paintPenna() { const c = document.documentElement.classList; c.toggle('pen-stampatello', penna() === 'stampatello'); }
-
 const TASTI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>';
 const PENNA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13.5 6.5l4 4"/></svg>';
 
@@ -87,10 +82,12 @@ function open(o) {
     <div class="scr-info muted"></div>
     <div class="scr-cands"></div>
     <textarea class="scr-txt pen" rows="2" aria-label="Testo riscritto" placeholder="Qui compare il testo riscritto"></textarea>
-    <div class="scr-row">${PENNE.map(([k, l]) => `<button class="scr-b scr-f ${k}" data-f="${k}">${l}</button>`).join('')}<span class="scr-sp"></span><button class="btn" data-s="save">Fatto ✓</button></div>
+    <div class="scr-fonts">${A.caratteri.lista.map(c => `<button class="scr-b scr-f" data-f="${c[0]}" style="${A.caratteri.stile(c)}">Ciao Elisa</button>`).join('')}</div>
+    <div class="scr-row"><span class="scr-sp"></span><button class="btn" data-s="save">Fatto ✓</button></div>
     <div class="scr-row scr-foto hidden"><button class="scr-b" data-s="foto">Salva il foglio come immagine</button></div>
     <p class="muted small">La scrittura viene letta dal servizio di Google.</p>
   </div>`;
+  A.caratteri.tutti();
   document.body.appendChild(el);
   document.body.classList.add('scr-open');
   const ta = el.querySelector('.scr-txt'); ta.value = st.base;
@@ -105,8 +102,7 @@ function close() {
   document.body.classList.remove('scr-open'); st = null;
 }
 function paintHead() {
-  paintPenna();
-  document.querySelectorAll('#scrivi .scr-f').forEach(b => b.classList.toggle('on', b.getAttribute('data-f') === penna()));
+  document.querySelectorAll('#scrivi .scr-f').forEach(b => b.classList.toggle('on', b.getAttribute('data-f') === A.caratteri.ora()));
 }
 function info(t) { const el = document.querySelector('#scrivi .scr-info'); if (el) el.textContent = t || ''; }
 
@@ -168,7 +164,7 @@ function conferma(t) { st.base = unisci(t); mostra(st.base); pulisci(); }
 async function onClick(e) {
   const b = e.target.closest('button'); if (!b || !st) return;
   const s = b.getAttribute('data-s'), f = b.getAttribute('data-f'), c = b.getAttribute('data-c');
-  if (f) { A.state().settings.penna = f; A.save(); return paintHead(); }
+  if (f) { A.caratteri.scegli(f); return paintHead(); }
   if (c != null) return conferma(c);
   if (s === 'close') { const a = st.annulla; close(); if (a) a(); return; }
   if (s === 'undo') { st.strokes.pop(); st.letto = ''; mostra(st.base); showCands([]); info(''); redraw(); if (st.strokes.length) plan(600); return; }
@@ -252,5 +248,4 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('focusout', () => setTimeout(() => { if (campo && document.activeElement !== campo) via(); }, 150));
 window.addEventListener('scroll', posto, true); window.addEventListener('resize', posto);
-paintPenna();
 })();

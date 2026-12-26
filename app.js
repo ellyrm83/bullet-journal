@@ -77,7 +77,7 @@ function setView(v, c) {
 }
 $('#syncBtn').addEventListener('click', async () => {
   evCache.clear();
-  if (!isDemo()) { const miss = accounts.find(x => !tokOf(x)); if (miss) await signIn(true, miss); }
+  if (!isDemo()) { await rinnova(); const miss = accounts.find(x => !tokOf(x)); if (miss) await signIn(true, miss); }
   render();
 });
 
@@ -91,6 +91,31 @@ try { const t = JSON.parse(sessionStorage.getItem('bujo.tok') || 'null'); if (t 
 const saveToks = () => { try { localStorage.setItem('bujo.toks', JSON.stringify(toks)); } catch {} };
 const tokOf = a => { const t = toks[a.id]; return t && t.exp > Date.now() ? t.v : null; };
 const anyToken = () => accounts.some(tokOf);
+// accesso che resta: con il "client secret" (scritto una volta in Impostazioni, resta solo qui) Google dà una chiave
+// di rinnovo per ogni account, e l'app rinnova da sola l'accesso, che altrimenti dura un'ora
+let gsec = '', rts = {};
+try { gsec = localStorage.getItem('bujo.gsec') || ''; rts = JSON.parse(localStorage.getItem('bujo.grt') || '{}') || {}; } catch {}
+const saveRts = () => { try { localStorage.setItem('bujo.grt', JSON.stringify(rts)); } catch {} };
+async function gtoken(p) {
+  const q = Object.assign({ client_id: clientId(), client_secret: gsec }, p);
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&') });
+  return r.json();
+}
+let rinnovo = null;
+function rinnova() {
+  if (rinnovo) return rinnovo;
+  const da = accounts.filter(a => !tokOf(a) && rts[a.id]); if (!gsec || !da.length) return Promise.resolve();
+  rinnovo = (async () => {
+    for (const a of da) {
+      try {
+        const r = await gtoken({ grant_type: 'refresh_token', refresh_token: rts[a.id] });
+        if (r.access_token) { toks[a.id] = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 }; saveToks(); calList = null; evCache.clear(); }
+        else if (r.error === 'invalid_grant') { delete rts[a.id]; saveRts(); flash(`Google chiede di rientrare con ${a.email}: tocca Accedi.`, 7000); }
+      } catch (e) { /* senza rete: si riprova alla prossima apertura */ }
+    }
+  })().then(() => { rinnovo = null; }, () => { rinnovo = null; });
+  return rinnovo;
+}
 const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events';
 let calList = null;
 
@@ -109,33 +134,40 @@ async function signIn(interactive, acc = accounts[0], pick = false) {
       client_id: clientId(), scope: SCOPE,
       callback: async r => {
         if (r.error) { if (interactive) flash('Accesso a Google non riuscito: ' + r.error); return res(false); }
+        if (r.code) {
+          let x = {}; try { x = await gtoken({ grant_type: 'authorization_code', code: r.code, redirect_uri: 'postmessage' }); } catch (e) { x = { error: 'connessione' }; }
+          if (!x.access_token) { flash(x.error === 'invalid_client' ? 'Il client secret non è giusto: ricontrollalo in Impostazioni.' : 'Accesso a Google non riuscito: ' + (x.error_description || x.error || ''), 9000); return res(false); }
+          r = x;
+        }
         const tok = { v: r.access_token, exp: Date.now() + (Number(r.expires_in) - 60) * 1000 };
+        const tieni = a => { if (r.refresh_token) { rts[a.id] = r.refresh_token; saveRts(); } };
         // quale account ha scelto davvero?
         let email = '';
         try { const rr = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary', { headers: { Authorization: 'Bearer ' + tok.v } }); if (rr.ok) email = (await rr.json()).id || ''; } catch {}
         const other = accounts.find(x => x !== acc && x.email && x.email === email);
         if (!pick && acc.email && email && email !== acc.email) {
           // ha scelto un altro account: non tocco niente, e se è un account già collegato aggiorno quello
-          if (other) { toks[other.id] = tok; saveToks(); }
+          if (other) { toks[other.id] = tok; saveToks(); tieni(other); }
           flash(`Hai scelto ${email}. Per ricollegare ${acc.email} tocca di nuovo Accedi e scegli proprio quell'account.`, 7000);
           calList = null; evCache.clear(); return res(false);
         }
         if (pick && other) {
           // nuovo account ma è uno già collegato: rinfresco quello e tolgo solo il posto vuoto appena creato
-          toks[other.id] = tok; saveToks();
+          toks[other.id] = tok; saveToks(); tieni(other);
           accounts = S.settings.accounts = accounts.filter(x => x !== acc); save();
           flash(email + ' è già collegato. Per aggiungerne un altro scegli un account diverso.', 7000);
           calList = null; evCache.clear(); return res(false);
         }
-        toks[acc.id] = tok; saveToks();
+        toks[acc.id] = tok; saveToks(); tieni(acc);
         if (email) acc.email = email;
         save(); calList = null; evCache.clear(); res(true);
       },
       error_callback: () => res(false)
     };
     if (acc.email && !pick) { cfg.login_hint = acc.email; cfg.hint = acc.email; }
+    if (gsec && interactive) { cfg.ux_mode = 'popup'; cfg.select_account = pick || !acc.email; google.accounts.oauth2.initCodeClient(cfg).requestCode(); return; }
     const tc = google.accounts.oauth2.initTokenClient(cfg);
-    tc.requestAccessToken({ prompt: pick || (interactive && accounts.length > 1) ? 'select_account' : (interactive ? '' : 'none') });
+    tc.requestAccessToken({ prompt: pick || (interactive && !acc.email) ? 'select_account' : (interactive ? '' : 'none') });
   });
 }
 async function addAccount() {
@@ -149,7 +181,7 @@ async function addAccount() {
 function removeAccount(id) {
   const acc = accounts.find(a => a.id === id); if (!acc) return;
   const t = tokOf(acc); if (t && window.google) google.accounts.oauth2.revoke(t, () => {});
-  delete toks[id]; saveToks();
+  delete toks[id]; saveToks(); delete rts[id]; saveRts();
   if (accounts.length > 1) accounts = S.settings.accounts = accounts.filter(a => a.id !== id);
   else acc.email = '';
   if (Array.isArray(S.settings.calendars)) S.settings.calendars = S.settings.calendars.filter(k => !k.startsWith(id + '|'));
@@ -158,6 +190,7 @@ function removeAccount(id) {
 // crea un evento nel calendario principale del primo account (visite e cose importanti, con promemoria di Google)
 async function gcalInsert(body) {
   if (isDemo()) throw new Error('demo');
+  await rinnova();
   const acc = accounts[0];
   if (!tokOf(acc)) { const ok = await signIn(true, acc); if (!ok) throw new Error('auth'); }
   const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', headers: { Authorization: 'Bearer ' + tokOf(acc), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -167,10 +200,9 @@ async function gcalInsert(body) {
   return r.json();
 }
 // cambia o toglie un evento creato dal journal; true se è a posto (anche quando in Google non c'è più)
-async function gcalTocca(id, method, body) {
+async function gcalTocca(id, method, body, acc = accounts[0], cal = 'primary') {
   try {
-    const acc = accounts[0];
-    const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent(id), { method, headers: { Authorization: 'Bearer ' + tokOf(acc), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(cal) + '/events/' + encodeURIComponent(id), { method, headers: { Authorization: 'Bearer ' + tokOf(acc), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     if (r.ok) evCache.clear();
     return r.ok || r.status === 404 || r.status === 410;
   } catch (e) { return false; }
@@ -193,7 +225,7 @@ async function getCalendars() {
       let pageToken;
       do {
         const r = await gapiAs(acc, 'users/me/calendarList', pageToken ? { pageToken } : {});
-        (r.items || []).forEach(c => all.push({ key: acc.id + '|' + c.id, id: c.id, acc, name: c.summaryOverride || c.summary, color: c.backgroundColor, selected: !!c.selected, primary: !!c.primary }));
+        (r.items || []).forEach(c => all.push({ key: acc.id + '|' + c.id, id: c.id, acc, name: c.summaryOverride || c.summary, color: c.backgroundColor, selected: !!c.selected, primary: !!c.primary, scrivo: /owner|writer/.test(c.accessRole || '') }));
         pageToken = r.nextPageToken;
       } while (pageToken);
     } catch {}
@@ -230,6 +262,7 @@ function fixTurni(list) {
   });
 }
 async function fetchEvents(start, end) {
+  if (!isDemo() && !window.BUJO_IPAD) await rinnova();
   const key = dk(start) + '_' + dk(end);
   if (evCache.has(key)) return evCache.get(key);
   let events;
@@ -291,7 +324,7 @@ async function fetchCal(c, start, end) {
           start: allDay ? fromDk(e.start.date) : new Date(e.start.dateTime),
           end: allDay ? fromDk(e.end.date) : new Date(e.end.dateTime),
           location: e.location || '', description: e.description || '',
-          color: c.color || '#A8834A', cal: c.name + (accounts.length > 1 && c.acc.email ? ' · ' + c.acc.email : ''), link: e.htmlLink
+          color: c.color || '#A8834A', cal: c.name + (accounts.length > 1 && c.acc.email ? ' · ' + c.acc.email : ''), link: e.htmlLink, scrivo: c.scrivo, acc: c.acc.id, calId: c.id, ripete: !!e.recurringEventId
         };
       });
   }
@@ -402,12 +435,11 @@ document.querySelectorAll('#tabs button').forEach(b => {
 document.querySelector('.brand').insertAdjacentHTML('afterbegin', window.ICONS.sprigDeco(34));
 // ---------- blocco all'apertura: solo gli account autorizzati ----------
 const ALLOWED = () => ((window.BUJO_CONFIG || {}).allowed || []).map(x => x.toLowerCase());
-const LOCK_DAYS = 30;
 function isUnlocked() {
   if (isDemo() || !ALLOWED().length) return true;
   try {
     const u = JSON.parse(localStorage.getItem('bujo.unlock') || 'null');
-    if (u && ALLOWED().includes(String(u.email).toLowerCase()) && Date.now() - u.t < LOCK_DAYS * 864e5) return true;
+    if (u && ALLOWED().includes(String(u.email).toLowerCase())) return true;
   } catch {}
   return false;
 }
@@ -722,6 +754,11 @@ async function vSettings() {
       <div class="field"><label for="cid">ID client OAuth di Google</label>
       <input type="text" id="cid" value="${esc(S.settings.clientId)}" placeholder="${esc((window.BUJO_CONFIG || {}).googleClientId || '…apps.googleusercontent.com')}">
       <button class="btn" data-act="savecid" style="margin-top:8px">Salva</button></div>
+      <details class="field"${gsec && accounts.every(a => rts[a.id]) ? "" : " open"}><summary><b>Accesso che resta sempre attivo</b> · ${gsec ? (accounts.every(a => rts[a.id]) ? 'attivo ✓' : 'manca un ultimo accesso') : 'da attivare'}</summary>
+      <p class="muted">Google di base chiude l'accesso dopo un'ora. Con il <b>client secret</b> l'app lo rinnova da sola. Resta solo su questo dispositivo.</p>
+      <input type="password" id="gsec" autocomplete="off" placeholder="${gsec ? 'già salvato' : 'GOCSPX-…'}">
+      <button class="btn" data-act="savegsec" style="margin-top:8px">Salva</button>${gsec ? ' <button class="btn ghost" data-act="delgsec">Togli</button>' : ''}
+      ${gsec && !accounts.every(a => rts[a.id]) ? `<p>Ora fai l'ultimo accesso:</p>${accounts.filter(a => !rts[a.id]).map(a => `<button class="btn" data-act="signin" data-acc="${a.id}">Accedi ${esc(a.email)}</button>`).join(' ')}` : ''}</details>
       <h2 style="margin-top:10px">Calendari da trasformare</h2>${cals}</div>`) +
     `
      <div class="card"><h2>${hi('clock')} Orari dei codici turno</h2>
@@ -781,6 +818,8 @@ function eventMenu(id, day) {
   sheet(`<h3>${esc(e.title)}</h3><p class="muted">${when} · ${esc(e.cal)}${e.location ? ' · ' + esc(e.location) : ''}</p>
     ${e.description ? `<p style="font-size:14px;white-space:pre-wrap;max-height:120px;overflow:auto">${esc(e.description.replace(/<[^>]+>/g, ' '))}</p>` : ''}
     <div class="acts" data-ev="${esc(id)}" data-day="${day}">
+    ${e.scrivo ? `<button data-act="e-edit"><b>✎</b>Correggi il testo</button>
+    <button data-act="e-del" style="color:#a8402a"><b>🗑</b>Elimina${e.ripete ? ' (solo questo giorno)' : ''}</button>` : e.scrivo === undefined && !isDemo() ? `<p class="muted">${window.BUJO_IPAD ? 'Per correggerlo o eliminarlo usa il telefono.' : 'Per correggerlo o eliminarlo collega prima Google Calendar con ⟳ in alto.'}</p>` : '<p class="muted">Questo calendario è in sola lettura: si cambia dove è stato creato.</p>'}
     <button data-act="e-task"><b>•</b>Crea un'attività per questo evento</button>
     <button data-act="e-note"><b>–</b>Aggiungi una nota al giorno</button>
     <button data-act="e-cancel"><b>⌀</b>${S.eventMarks[id + '|' + day] === 'cancelled' ? 'Ripristina' : 'Segna come saltato'}</button>
@@ -836,6 +875,7 @@ async function toGoogle(e, day) {
 // li porta in Google Calendar il primo dispositivo collegato a Google che si apre
 let pushing = false;
 async function pushPending() {
+  if (!window.BUJO_IPAD && !isDemo()) await rinnova();
   if (pushing || window.BUJO_IPAD || isDemo() || !accounts.length || !tokOf(accounts[0])) return;
   pushing = true;
   try {
@@ -960,6 +1000,8 @@ document.addEventListener('click', async e => {
     case 'addacc': { await addAccount(); return render(); }
     case 'signout': { const acc = accounts.find(x => x.id === b.dataset.acc) || accounts[0]; if (!(await askYes('Scollegare ' + (acc.email || 'questo account') + '?'))) return; removeAccount(acc.id); return render(); }
     case 'retry': evCache.clear(); return render();
+    case 'savegsec': { const v = $('#gsec').value.trim(); if (!v) return flash('Incolla prima il client secret.'); gsec = v; try { localStorage.setItem('bujo.gsec', v); } catch {} flash('Salvato. Ora accedi un\'ultima volta con ogni account.', 6000); return render(); }
+    case 'delgsec': { gsec = ''; rts = {}; try { localStorage.removeItem('bujo.gsec'); } catch {} saveRts(); return render(); }
     case 'savecid':
       S.settings.clientId = $('#cid').value.trim(); save(); Object.keys(toks).forEach(k => delete toks[k]); saveToks(); calList = null; evCache.clear();
       flash(S.settings.clientId ? 'ID salvato. Ora accedi con Google.' : 'Modalità demo attiva.'); return render();
@@ -1016,6 +1058,16 @@ document.addEventListener('click', async e => {
     if (act === 'e-task') { const t = await askText('Nuova attività', 'Preparare: ' + ev.title); if (t) addEntry(day, 'task', t); }
     else if (act === 'e-note') { const t = await askText('Nota su ' + ev.title); if (t) addEntry(day, 'note', ev.title + ': ' + t); }
     else if (act === 'e-cancel') { if (S.eventMarks[k] === 'cancelled') delete S.eventMarks[k]; else S.eventMarks[k] = 'cancelled'; save(); }
+    else if (act === 'e-edit' || act === 'e-del') {
+      const id = String(ev.id), del = act === 'e-del';
+      const t = del ? null : await askText('Correggi', ev.title);
+      if (del ? !(await askYes(`Eliminare «${ev.title}» anche da Google Calendar?`)) : !t || t === ev.title) return;
+      await rinnova();
+      const acc = accounts.find(x => x.id === ev.acc);
+      const ok = acc && tokOf(acc) && await gcalTocca(id, del ? 'DELETE' : 'PATCH', del ? null : { summary: t }, acc, ev.calId);
+      evCache.clear();
+      flash(ok ? (del ? 'Eliminato anche da Google Calendar.' : 'Corretto anche in Google Calendar.') : 'Google non ha accettato la modifica: ricollega l\'account con ⟳ e riprova.', 5000);
+    }
     else if (act === 'e-open') { window.open(ev.link, '_blank'); }
     closeSheet(); return render();
   }

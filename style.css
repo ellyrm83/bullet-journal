@@ -1241,8 +1241,6 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .linein.scrive .lkey{background:var(--line,#eee)}
 .linein .lok{display:none}.linein.scrive .lok{display:block}
 .pen,.hw.pen{font-family:'Dancing Script',cursive!important;font-weight:500;font-size:22px!important;line-height:1.2;text-transform:none}
-.pen-stampatello .pen,.pen-stampatello .hw.pen{font-family:'Patrick Hand',sans-serif!important;font-weight:400;font-size:20px!important}
-.scr-f.corsivo{font-family:'Dancing Script',cursive;font-size:19px}.scr-f.stampatello{font-family:'Patrick Hand',sans-serif;font-size:17px;font-weight:400}
 .scr-foto.hidden{display:none}.scr-info{margin-top:4px;min-height:18px}
 .scr-cands:empty{min-height:0}
 .linein .ldel{color:#a8402a}
@@ -1250,3 +1248,11 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .linein .lbt{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-left:auto}
 .entry.editing .linein input,.hlnew.editing .linein input{-webkit-flex:1 1 180px;flex:1 1 180px}
 .entry[data-id] .hw,.entry[data-id] .txt{cursor:pointer}
+.scr-fonts{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0;padding-bottom:4px}
+.scr-fonts .scr-f{margin-right:6px;font-weight:400;height:44px;padding:0 14px;line-height:1}
+.cartesta{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;font-size:19px}
+.carmis .scr-b{margin:8px 6px 0 0}.cargr{font-weight:700;margin:16px 0 4px;color:var(--soft)}
+.carriga{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 8px;color:var(--ink);overflow:hidden}
+.carriga span{display:block;line-height:1.35;white-space:nowrap}.carriga small{color:var(--soft);font-size:12px}
+.carriga.on{background:var(--line);border-radius:12px}
+.carlista{max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
