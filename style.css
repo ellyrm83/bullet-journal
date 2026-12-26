@@ -1178,8 +1178,9 @@ body.inking{padding-bottom:150px}
 @media print{.inkfab,.inkbar,.inklayer{display:none!important}}
 
 /* righe da scrivere nella pagina Oggi */
-.planner .emptyl[data-act]{cursor:text}
-.planner .hr[data-act]{cursor:text}
+/* su iPhone e iPad il tocco su un elemento "non cliccabile" non arriva se non ha cursor:pointer */
+[data-act]{cursor:pointer}
+.planner .emptyl[data-act],.planner .hr[data-act]{cursor:pointer;-webkit-tap-highlight-color:rgba(217,102,140,.12)}
 .planner .hr[data-act]:active,.planner .emptyl[data-act]:active{background:rgba(155,127,184,.08)}
 .linein{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%}
 .linein input{-webkit-flex:1;flex:1;min-width:0;border:none;border-bottom:1.5px solid var(--accent,#9b7fb8);background:transparent;font:inherit;font-size:17px;padding:4px 2px;color:inherit;outline:none;border-radius:0}

@@ -497,7 +497,7 @@ function plannerPage(d, key, evs, mine) {
   for (let h = h0; h <= h1; h++) {
     const here = timed.filter(e => e.start.getHours() === h);
     const mineH = mineAt.filter(x => atH(x) === h);
-    hours += `<div class="hr" data-act="hradd" data-h="${h}" data-day="${key}"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(e.title)}</span></span>`).join('')}${mineH.map((x, i) => `<span class="hl entry event mine ${x.status}" data-id="${x.id}" data-act="menu" style="--hl:${HL[(h + i + 2) % HL.length]}"><i>${esc(x.at)}</i> <span class="hw">${esc(x.text)}</span></span>`).join('')}</div></div>`;
+    hours += `<div class="hr" onclick="" data-act="hradd" data-h="${h}" data-day="${key}"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(e.title)}</span></span>`).join('')}${mineH.map((x, i) => `<span class="hl entry event mine ${x.status}" data-id="${x.id}" data-act="menu" style="--hl:${HL[(h + i + 2) % HL.length]}"><i>${esc(x.at)}</i> <span class="hw">${esc(x.text)}</span></span>`).join('')}</div></div>`;
   }
   const v = S.mood[key];
   return `<div class="planner">
@@ -510,10 +510,10 @@ function plannerPage(d, key, evs, mine) {
       <div class="pgrid2">
         <div class="pcolL">
           <section class="psec"><h3><span class="lbl" style="--lc:#E3D2EE">Le mie 3 cose</span></h3>
-            <ol class="ptop">${[0, 1, 2].map(i => top[i] ? `<li class="entry pl task ${top[i].status}" data-id="${top[i].id}"><button class="pbox2" data-act="toggle">${top[i].status === 'done' ? '✓' : ''}</button><span class="hw">${esc(top[i].text)}</span><button class="more" data-act="menu">⋯</button></li>` : `<li class="emptyl" data-act="lineadd" data-k="top" data-day="${key}"><span class="pbox2"></span><span class="line"></span></li>`).join('')}</ol></section>
+            <ol class="ptop">${[0, 1, 2].map(i => top[i] ? `<li class="entry pl task ${top[i].status}" data-id="${top[i].id}"><button class="pbox2" data-act="toggle">${top[i].status === 'done' ? '✓' : ''}</button><span class="hw">${esc(top[i].text)}</span><button class="more" data-act="menu">⋯</button></li>` : `<li class="emptyl" onclick="" data-act="lineadd" data-k="top" data-day="${key}"><span class="pbox2"></span><span class="line"></span></li>`).join('')}</ol></section>
           <section class="psec"><h3><span class="lbl" style="--lc:#E8DCC3">Da fare</span></h3>
-            <ul class="plist">${rest.map(check).join('')}${`<li class="emptyl" data-act="lineadd" data-k="task" data-day="${key}"><span class="pcirc"></span><span class="line"></span></li>`.repeat(Math.max(1, 4 - rest.length))}</ul></section>
-          <section class="psec"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}<li class="emptyl" data-act="lineadd" data-k="note" data-day="${key}"><span class="pdash">–</span><span class="line"></span></li></ul></section>
+            <ul class="plist">${rest.map(check).join('')}${`<li class="emptyl" onclick="" data-act="lineadd" data-k="task" data-day="${key}"><span class="pcirc"></span><span class="line"></span></li>`.repeat(Math.max(1, 4 - rest.length))}</ul></section>
+          <section class="psec"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3><ul class="plist">${notes.map(x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}"><span class="pdash">${x.type === 'event' ? '○' : '–'}</span><span class="hw">${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`).join('')}<li class="emptyl" onclick="" data-act="lineadd" data-k="note" data-day="${key}"><span class="pdash">–</span><span class="line"></span></li></ul></section>
         </div>
         <div class="pcolR">
           <section class="psec"><h3><span class="lbl" style="--lc:#D3DCEC">Programma</span></h3><div class="phrs">${hours}</div></section>
@@ -562,7 +562,7 @@ async function vWeek() {
     const d = addDays(s, i), k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.status !== 'migrated');
     days += `<section class="psec wday ${sameDay(d, today()) ? 'tod' : ''}"><h3><button class="lbl" style="--lc:${LC[i]}" data-act="goday" data-day="${k}"><b class="wdn">${d.getDate()}</b> ${fmt(d, { weekday: 'long' })}</button></h3>
       <div class="wchips">${evs.map((x, j) => evChip(x, d, k, i + j)).join('')}</div>
-      <ul class="plist">${mine.map(taskRow).join('')}<li class="emptyl" data-act="lineadd" data-k="task" data-day="${k}"><span class="line"></span></li></ul></section>`;
+      <ul class="plist">${mine.map(taskRow).join('')}<li class="emptyl" onclick="" data-act="lineadd" data-k="task" data-day="${k}"><span class="line"></span></li></ul></section>`;
   }
   // colonna di destra: priorità, abitudini della settimana, note
   const prio = list(wkey);
@@ -570,7 +570,7 @@ async function vWeek() {
   const hab = S.habits.length ? `<table class="whab"><tr><th></th>${WDS.map((w, i) => `<th class="${sameDay(addDays(s, i), today()) ? 't' : ''}">${w}</th>`).join('')}</tr>${S.habits.map((h, j) => `<tr><th class="name">${esc(h.name)}</th>${WDS.map((_, i) => { const k = dk(addDays(s, i)), on = (S.habitLog[k] || []).includes(h.id); return `<td><button class="hdot ${on ? 'on' : ''}" style="--hc:${HC[j % HC.length]}" data-act="habit" data-id="${h.id}" data-day="${k}" aria-label="${esc(h.name)}"></button></td>`; }).join('')}</tr>`).join('')}</table>`
     : `<p class="muted">Nessuna abitudine. <a href="#" data-act="goview" data-view="habits">Aggiungile</a> (lettura, acqua, passeggiata…).</p>`;
   const side = `<section class="psec wside"><h3><span class="pill">Priorità</span></h3>
-      <ul class="plist">${prio.map(taskRow).join('')}${('<li class="emptyl" data-act="lineadd" data-k="top" data-day="' + wkey + '"><span class="pcirc"></span><span class="line"></span></li>').repeat(Math.max(1, 4 - prio.length))}</ul></section>
+      <ul class="plist">${prio.map(taskRow).join('')}${('<li class="emptyl" onclick="" data-act="lineadd" data-k="top" data-day="' + wkey + '"><span class="pcirc"></span><span class="line"></span></li>').repeat(Math.max(1, 4 - prio.length))}</ul></section>
     <section class="psec wside"><h3><span class="pill">Abitudini</span></h3>${hab}</section>
     <section class="psec wside focus"><h3><span class="pill">Note</span></h3>
       <textarea class="hw focusin lined" data-focus="${wkey}-n" rows="5" placeholder="…">${esc(S.focus[wkey + '-n'] || '')}</textarea></section>`;
@@ -850,7 +850,7 @@ function lineEditor(host, o) {
   inp.focus();
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-act="lineadd"],[data-act="hradd"]'); if (!b) return;
+  const b = e.target.closest('[onclick="" data-act="lineadd"],[onclick="" data-act="hradd"]'); if (!b) return;
   if (b.dataset.act === 'hradd') {
     if (e.target.closest('.entry')) return; // tocco su un impegno già scritto
     const h = String(b.dataset.h).padStart(2, '0'), host = b.querySelector('.hrl');
