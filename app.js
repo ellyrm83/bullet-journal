@@ -166,6 +166,15 @@ async function gcalInsert(body) {
   evCache.clear();
   return r.json();
 }
+// cambia o toglie un evento creato dal journal; true se è a posto (anche quando in Google non c'è più)
+async function gcalTocca(id, method, body) {
+  try {
+    const acc = accounts[0];
+    const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent(id), { method, headers: { Authorization: 'Bearer ' + tokOf(acc), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (r.ok) evCache.clear();
+    return r.ok || r.status === 404 || r.status === 410;
+  } catch (e) { return false; }
+}
 async function gapiAs(acc, path, params = {}) {
   const t = tokOf(acc); if (!t) throw new Error('auth');
   const u = new URL('https://www.googleapis.com/calendar/v3/' + path);
@@ -209,6 +218,8 @@ const evCache = new Map();
 const T_OLD = /^Turno\s.*?(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})\s*$/i, T_NEW = /^(🔄\s*)?\d{1,2}(:\d{2})?[–-]\d{1,2}(:\d{2})?\s+Turno$/i;
 const REST = /^(Riposo|Ferie|R1|R2|FER)([\s(]|$)/i, isFeed = e => /^InTurno( ·|$)/i.test(e.cal || '') || (!e.allDay && T_NEW.test(String(e.title).trim()));
 function fixTurni(list) {
+  const via = new Set((S.gdel || []).map(g => g.id));
+  if (via.size) list = list.filter(e => !via.has(String(e.id).split('|').pop()));
   const seen = new Set(), live = new Set();
   const out = list.filter(e => { const k = e.id + '|' + e.start.getTime() + '|' + (e.cal || ''); if (seen.has(k)) return false; seen.add(k); return true; });
   out.forEach(e => { if (isFeed(e) && (T_NEW.test(String(e.title).trim()) || e.allDay)) live.add(dk(e.start)); });
@@ -833,6 +844,8 @@ async function pushPending() {
       if (k < oggi) continue;
       for (const e of S.logs[k]) if (e.at && e.type === 'event' && !e.gid && e.status !== 'migrated' && e.status !== 'scheduled') await toGoogle(e, k);
     }
+    for (const k of Object.keys(S.logs || {})) for (const e of S.logs[k]) if (e.gup && e.gid && await gcalTocca(e.gid, 'PATCH', { summary: e.text })) { delete e.gup; save(); }
+    for (const g of S.gdel || []) if (!g.ok && await gcalTocca(g.id, 'DELETE')) { g.ok = 1; save(); }
   } finally { pushing = false; }
 }
 setTimeout(pushPending, 4000);
@@ -840,6 +853,28 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 
 // ---------- scrivere direttamente sulle righe della pagina ----------
 const LINEK = { top: ['task', true, 'Una delle 3 cose…'], task: ['task', false, 'Cosa devi fare?'], note: ['note', false, 'Una nota…'] };
+const CESTINO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v5.5M13.5 10.5v5.5"/></svg>';
+// correzioni ed eliminazioni valgono anche per la copia messa in Google Calendar (subito, o appena ci si collega)
+function correggi(id, t, mano) {
+  const f = findEntry(id); if (!f || !t) return;
+  if (f.e.text !== t) { f.e.text = t; if (f.e.gid) f.e.gup = 1; }
+  if (mano) f.e.hand = true;
+  save(); pushPending();
+}
+function elimina(id) {
+  const f = findEntry(id); if (!f) return;
+  if (f.e.gid) S.gdel = (S.gdel || []).concat({ id: f.e.gid }).slice(-100);
+  S.logs[f.key].splice(f.i, 1); save(); pushPending();
+}
+// tocco sul testo di una voce già scritta: si corregge o si elimina lì
+document.addEventListener('click', e => {
+  const t = e.target.closest('.entry[data-id] .hw, .entry[data-id] .txt'); if (!t || e.target.closest('.linein')) return;
+  const li = t.closest('.entry'), f = findEntry(li.dataset.id); if (!f) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  let host = li;
+  if (li.classList.contains('hl')) { host = document.createElement('span'); host.className = 'hlnew'; li.parentNode.replaceChild(host, li); }
+  lineEditor(host, { id: f.e.id, testo: f.e.text, mano: f.e.hand, day: f.key.length === 10 ? f.key : dk(today()), type: f.e.type, ph: 'Correggi…' });
+});
 function lineEditor(host, o) {
   if (host.querySelector('.linein')) return;
   const aperta = document.querySelector('.linein'); if (aperta && aperta.chiudi) aperta.chiudi(true);
@@ -847,11 +882,12 @@ function lineEditor(host, o) {
   const prima = host.innerHTML;
   host.classList.add('editing');
   // prima si sceglie: tastiera o penna (toccando la riga si apre la tastiera)
-  host.innerHTML = `<form class="linein"><input name="t" autocomplete="off" placeholder="${esc(o.ph)}"><button type="button" class="lkey" aria-label="Tastiera">${ic.TASTI}</button><button type="button" class="lpen" aria-label="Penna">${ic.PENNA}</button><button type="submit" class="lok" aria-label="Salva">✓</button></form>`;
+  host.innerHTML = `<form class="linein"><input name="t" autocomplete="off" placeholder="${esc(o.ph)}" value="${esc(o.testo || '')}">${o.id ? '<span class="lbt">' : ''}<button type="button" class="lkey" aria-label="Tastiera">${ic.TASTI}</button><button type="button" class="lpen" aria-label="Penna">${ic.PENNA}</button>${o.id ? `<button type="button" class="ldel" aria-label="Elimina">${CESTINO}</button>` : ''}<button type="submit" class="lok" aria-label="Salva">✓</button>${o.id ? '</span>' : ''}</form>`;
   const f = host.querySelector('form'), inp = f.t;
   let done = false;
   const metti = (t, mano) => {
     if (!t) return;
+    if (o.id) return correggi(o.id, t, mano);
     const e = { id: uid(), type: o.type, text: t, status: 'open', prio: !!o.prio, created: Date.now() }; if (o.at) e.at = o.at; if (mano) e.hand = true;
     list(o.day).push(e); save();
     if (o.at) toGoogle(e, o.day);
@@ -859,10 +895,10 @@ function lineEditor(host, o) {
   const commit = zitto => {
     if (done) return; done = true;
     document.removeEventListener('touchstart', fuori); document.removeEventListener('mousedown', fuori);
-    metti(inp.value.trim(), false);
+    metti(inp.value.trim(), !!o.mano);
     if (!zitto) return render();
     // si sta aprendo un'altra riga: questa torna com'era, con quello che c'era scritto
-    host.classList.remove('editing'); host.innerHTML = inp.value.trim() ? `<span class="hw">${esc(inp.value.trim())}</span>` : prima;
+    host.classList.remove('editing'); host.innerHTML = !o.id && inp.value.trim() ? `<span class="hw">${esc(inp.value.trim())}</span>` : prima;
   };
   const fuori = ev => { if (!document.body.contains(f)) return commit(true); if (ev.target.closest && ev.target.closest('[data-act="lineadd"],[data-act="hradd"]')) return; if (!f.contains(ev.target) && document.activeElement !== inp) setTimeout(() => commit(), 350); };
   f.chiudi = commit;
@@ -870,12 +906,19 @@ function lineEditor(host, o) {
   f.addEventListener('submit', ev => { ev.preventDefault(); commit(); });
   inp.addEventListener('focus', () => f.classList.add('scrive'));
   inp.addEventListener('blur', () => setTimeout(() => { if (!host.contains(document.activeElement)) commit(); }, 250));
-  f.querySelector('.lkey').addEventListener('click', () => inp.focus());
+  f.querySelector('.lkey').addEventListener('click', () => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); });
+  const del = f.querySelector('.ldel');
+  if (del) { del.addEventListener('mousedown', ev => ev.preventDefault()); del.addEventListener('click', async () => {
+    if (done) return; done = true;
+    document.removeEventListener('touchstart', fuori); document.removeEventListener('mousedown', fuori);
+    if (await askYes('Eliminare «' + (o.testo || '') + '»?')) elimina(o.id);
+    render();
+  }); }
   f.querySelector('.lpen').addEventListener('mousedown', ev => ev.preventDefault());
   f.querySelector('.lpen').addEventListener('click', () => {
     if (done || !API.scrivi) return;
     done = true; document.removeEventListener('touchstart', fuori); document.removeEventListener('mousedown', fuori);
-    API.scrivi({ titolo: o.ph.replace('…', ''), testo: inp.value, day: fromDk(o.day), tipo: o.type, fine: (t, mano) => { metti(t, mano); render(); }, annulla: () => { metti(inp.value.trim(), false); render(); } });
+    API.scrivi({ titolo: o.ph.replace('…', ''), testo: inp.value, day: fromDk(o.day), tipo: o.type, fine: (t, mano) => { metti(t, mano || !!o.mano); render(); }, annulla: () => { metti(inp.value.trim(), !!o.mano); render(); } });
   });
 }
 document.addEventListener('click', e => {
@@ -962,9 +1005,9 @@ document.addEventListener('click', async e => {
     else if (act === 'm-tomorrow') migrate(x.id, f.key.length === 10 ? dk(addDays(fromDk(f.key), 1)) : dk(today()));
     else if (act === 'm-date') { const v = $('#mDate').value; if (!v) return; migrate(x.id, v); }
     else if (act === 'm-future') { const v = $('#mMonth').value; if (!v) return; migrate(x.id, v, 'scheduled'); }
-    else if (act === 'm-edit') { const t = await askText('Modifica', x.text); if (t && t.trim()) { x.text = t.trim(); if (askText.hand) x.hand = true; } }
+    else if (act === 'm-edit') { const t = await askText('Modifica', x.text); if (t && t.trim()) correggi(x.id, t.trim(), askText.hand); }
     else if (act === 'm-cancel') x.status = x.status === 'cancelled' ? 'open' : 'cancelled';
-    else if (act === 'm-del') { if (!(await askYes('Eliminare questa voce?'))) return; S.logs[f.key].splice(f.i, 1); }
+    else if (act === 'm-del') { if (!(await askYes('Eliminare questa voce?'))) return; elimina(x.id); }
     save(); closeSheet(); return render();
   }
   if (acts && acts.dataset.ev) {
