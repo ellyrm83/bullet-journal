@@ -11,6 +11,7 @@ const witch = () => document.documentElement.classList.contains('th-dark'); // p
 const PENS = () => witch() ? ['#ece4f3', '#e7c27a', '#c9a2f0', '#ff8fb1'] : ['#2f2438', '#3a5ea8', '#b23a48', '#6E5491'];
 const HLS = ['#f5ff5c', '#ff7ad9', '#5cffc8', '#7ab8ff'];
 const STICK = [
+  ...Object.keys(window.STICKERS || {}).map(n => ({ id: 'd:' + n, html: () => window.STICKERS[n] })),
   ...['tazza', 'cestino', 'finestra', 'cagnolino', 'lettera', 'ombrello'].map(n => ({ id: 's:' + n, html: () => I.scene(n, 120) })),
   { id: 'luna', html: () => I.sprigDeco(70) }, { id: 'stella', html: () => I.flowerDeco(40) },
   ...['Relax', 'Self care', 'Importante!', 'Brava!', 'Ce la faccio', 'Giorno libero', 'Turno', 'Da fare'].map(t => ({ id: 'w:' + t, word: t, html: () => `<span class="iword">${esc(t)}</span>` }))

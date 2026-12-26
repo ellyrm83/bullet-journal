@@ -556,23 +556,31 @@ async function vWeek() {
   const s = startOfWeek(cursor), e = addDays(s, 7), I = window.ICONS;
   const map = byDay(await fetchEvents(s, e));
   const wkey = 'W-' + dk(s); S.focus = S.focus || {};
-  const LC = ['#E3D2EE', '#EEDFAE', '#E8DCC3', '#D3DCEC', '#D9CCE8', '#E9D3E6', '#EAD9BC'];
+  const LC = ['#F6D3DD', '#F3E1C8', '#E9DCF2', '#D8E6F2', '#F6D3DD', '#E3EEDC', '#F3E1C8'];
   let days = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(s, i), k = dk(d), evs = map[k] || [], mine = list(k).filter(x => x.status !== 'migrated');
-    days += `<section class="psec wday ${sameDay(d, today()) ? 'tod' : ''}"><h3><button class="lbl" style="--lc:${LC[i]}" data-act="goday" data-day="${k}">${fmt(d, { weekday: 'long' })} ${d.getDate()}</button></h3>
+    days += `<section class="psec wday ${sameDay(d, today()) ? 'tod' : ''}"><h3><button class="lbl" style="--lc:${LC[i]}" data-act="goday" data-day="${k}"><b class="wdn">${d.getDate()}</b> ${fmt(d, { weekday: 'long' })}</button></h3>
       <div class="wchips">${evs.map((x, j) => evChip(x, d, k, i + j)).join('')}</div>
-      <ul class="plist">${mine.map(taskRow).join('')}${!evs.length && !mine.length ? '<li class="emptyl"><span class="line"></span></li>' : ''}</ul></section>`;
+      <ul class="plist">${mine.map(taskRow).join('')}<li class="emptyl" data-act="lineadd" data-k="task" data-day="${k}"><span class="line"></span></li></ul></section>`;
   }
-  const inner = `<div class="pphead"><div class="ppday"><span>settimana</span><b class="wk">${s.getDate()}–${addDays(s, 6).getDate()}</b><span>${fmt(addDays(s, 6), { month: 'long', year: 'numeric' })}</span></div>
-      <div class="ppstick">${I.scene(I.SCENES[(s.getDate() + 2) % I.SCENES.length], 74)}</div></div>
-    ${days}
-    <div class="pgrid2 low"><section class="psec focus"><h3><span class="lbl" style="--lc:#EEDFAE">Obiettivi della settimana</span></h3>
-      <textarea class="hw focusin" data-focus="${wkey}" rows="3" placeholder="Cosa voglio fare questa settimana…">${esc(S.focus[wkey] || '')}</textarea></section>
-      <section class="psec focus"><h3><span class="lbl" style="--lc:#D9CCE8">Note</span></h3>
-      <textarea class="hw focusin" data-focus="${wkey}-n" rows="3" placeholder="…">${esc(S.focus[wkey + '-n'] || '')}</textarea></section></div>`;
+  // colonna di destra: priorità, abitudini della settimana, note
+  const prio = list(wkey);
+  const WDS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'], HC = ['#E7819F', '#CDB8E6', '#9FC5E8', '#A8D5B5', '#F2C96B', '#F4A6BF', '#B7A2C9'];
+  const hab = S.habits.length ? `<table class="whab"><tr><th></th>${WDS.map((w, i) => `<th class="${sameDay(addDays(s, i), today()) ? 't' : ''}">${w}</th>`).join('')}</tr>${S.habits.map((h, j) => `<tr><th class="name">${esc(h.name)}</th>${WDS.map((_, i) => { const k = dk(addDays(s, i)), on = (S.habitLog[k] || []).includes(h.id); return `<td><button class="hdot ${on ? 'on' : ''}" style="--hc:${HC[j % HC.length]}" data-act="habit" data-id="${h.id}" data-day="${k}" aria-label="${esc(h.name)}"></button></td>`; }).join('')}</tr>`).join('')}</table>`
+    : `<p class="muted">Nessuna abitudine. <a href="#" data-act="goview" data-view="habits">Aggiungile</a> (lettura, acqua, passeggiata…).</p>`;
+  const side = `<section class="psec wside"><h3><span class="pill">Priorità</span></h3>
+      <ul class="plist">${prio.map(taskRow).join('')}${('<li class="emptyl" data-act="lineadd" data-k="top" data-day="' + wkey + '"><span class="pcirc"></span><span class="line"></span></li>').repeat(Math.max(1, 4 - prio.length))}</ul></section>
+    <section class="psec wside"><h3><span class="pill">Abitudini</span></h3>${hab}</section>
+    <section class="psec wside focus"><h3><span class="pill">Note</span></h3>
+      <textarea class="hw focusin lined" data-focus="${wkey}-n" rows="5" placeholder="…">${esc(S.focus[wkey + '-n'] || '')}</textarea></section>`;
+  const inner = `<div class="pphead"><div class="ppday"><span>settimana ${weekNum(s)}</span><b class="wk">${s.getDate()} – ${addDays(s, 6).getDate()}</b><span>${fmt(addDays(s, 6), { month: 'long', year: 'numeric' })}</span></div>
+      <div class="ppstick">${window.STICKERS && !document.documentElement.classList.contains('th-witch') ? `<span class="stkwrap">${Object.values(window.STICKERS)[s.getDate() % Object.keys(window.STICKERS).length]}</span>` : I.scene(I.SCENES[(s.getDate() + 2) % I.SCENES.length], 74)}</div></div>
+    <div class="wkgrid"><div class="wkdays">${days}</div><aside class="wkside">${side}</aside></div>`;
   return head('Settimana', `${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(addDays(s, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`) + notebook(s, inner);
 }
+// numero della settimana (ISO)
+function weekNum(d) { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3 - (d.getDay() + 6) % 7), w1 = new Date(t.getFullYear(), 0, 4); return 1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7); }
 
 async function vMonth() {
   const s = new Date(cursor.getFullYear(), cursor.getMonth(), 1), e = addMonths(s, 1), I = window.ICONS;
@@ -873,6 +881,7 @@ document.addEventListener('click', async e => {
     case 'addcode': { (S.settings.codes = S.settings.codes || []).push({ code: b.dataset.c || '', from: '', to: '' }); save(); return render(); }
     case 'delcode': { S.settings.codes.splice(+b.dataset.i, 1); save(); evCache.clear(); return render(); }
     case 'goday': return setView('day', fromDk(b.dataset.day));
+    case 'goview': e.preventDefault(); setView(b.dataset.view); break;
     case 'gomonth': return setView('month', fromDk(b.dataset.month));
     case 'star': b.classList.toggle('on'); return;
     case 'signin': { const acc = accounts.find(x => x.id === b.dataset.acc) || accounts.find(x => !tokOf(x)) || accounts[0]; await signIn(true, acc); return render(); }

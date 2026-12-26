@@ -1194,3 +1194,40 @@ html.th-witch .brand{font-size:clamp(16px,5.2vw,24px)!important;white-space:nowr
 
 /* collegamento con il Coach */
 .coachlink .cogrid{display:flex;flex-wrap:wrap;margin:6px -6px 10px}.coachlink .cogrid>div{width:33.33%;box-sizing:border-box;padding:6px}.coachlink .cogrid b{display:block;font-size:20px}.coachlink .cogrid span{font-size:12px;opacity:.75}.coachlink a.bbtn{display:block;text-align:center;text-decoration:none}
+
+/* =========================================================
+   Tema "Rosa" — planner digitale rosa: carta rosa cipria, etichette a pillola, adesivi dolci.
+   ========================================================= */
+html.th-rosa{--paper:#FBEFF2;--ink:#4A2E3A;--soft:#9A7884;--line:#F1D2DB;--dot:#EFCAD5;--accent:#D9668C;--accent2:#E8A0B4;--card:#FFF8FA;--hand:'Dancing Script','Caveat',cursive}
+html.th-rosa body{background:#F7E4EA radial-gradient(ellipse at 80% -10%,rgba(255,255,255,.7),transparent 55%);color:#4A2E3A}
+html.th-rosa .brand{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;color:#C2507A;font-size:clamp(18px,5.4vw,26px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.th-rosa .head h1,html.th-rosa .card h2,html.th-rosa .mh1{font-family:'Playfair Display',Georgia,serif;font-weight:500;color:#5A3446}
+html.th-rosa .mgroup h2{font-family:'Playfair Display',serif;font-style:italic;color:#C2507A}
+html.th-rosa .card,html.th-rosa .mtile{background:#FFF8FA;border-color:#F3D6DF;box-shadow:0 4px 14px rgba(194,80,122,.08)}
+html.th-rosa .btn:not(.ghost){background:#D9668C;border-color:#D9668C;color:#fff}
+html.th-rosa .planner .ppaper{background:#FFF7F9;box-shadow:0 6px 22px rgba(194,80,122,.12)}
+html.th-rosa .planner .lbl{border-radius:999px;font-family:'Playfair Display',Georgia,serif;font-style:italic;text-transform:none}
+html.th-rosa .planner .ppday b{font-family:'Playfair Display',Georgia,serif;color:#C2507A}
+html.th-rosa .inkfab{background:#D9668C;border-color:#D9668C;color:#fff}
+html.th-rosa .inkbar{background:rgba(255,248,250,.98);border-color:#F1D2DB;color:#4A2E3A}
+
+/* settimana a due colonne, come un planner */
+.wkgrid{display:block}
+.wkside .psec{margin-bottom:14px}
+.pill{display:inline-block;background:#F4C3D1;color:#7A2E4C;border-radius:999px;padding:3px 14px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;box-shadow:0 1px 0 #fff inset}
+html.th-witch .pill{background:#E3D6F0;color:#4a3470}
+.wdn{font-family:'Playfair Display',Georgia,serif;font-size:1.25em;margin-right:4px}
+.whab{width:100%;border-collapse:collapse;font-size:13px}
+.whab th{font-weight:600;color:var(--soft);padding:3px 2px;text-align:center}
+.whab th.t{color:var(--accent)}
+.whab th.name{text-align:left;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.whab td{text-align:center;padding:3px 1px}
+.hdot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--hc);background:transparent;padding:0}
+.hdot.on{background:var(--hc)}
+textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);line-height:28px;border:none!important;background-color:transparent!important}
+.stkwrap{display:inline-block;width:84px}.stkwrap svg,.istick .stk{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 4px rgba(120,60,80,.25))}
+.ist .stk{width:56px}
+@media (min-width:700px){
+  .wkgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+  .wkside{border-left:1.5px dashed var(--line);padding-left:18px}
+}

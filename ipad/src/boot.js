@@ -8,7 +8,7 @@
   'use strict';
   window.BUJO_IPAD = true;
   var GHKEY = 'bujo.gh', REPO = 'ellyrm83/bullet-dati', COOKIE = 'bujo_gh';
-  var SCRIPTS = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'glow.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js', 'spese-dati.js', 'spese.js', 'coach.js'];
+  var SCRIPTS = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'glow.js', 'stickers.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'scrivi.js', 'watch.js', 'spese-dati.js', 'spese.js', 'coach.js'];
   var VER = window.BUJO_IPAD_VER || '1';
   var page = document.getElementById('page');
 

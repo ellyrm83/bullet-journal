@@ -4,8 +4,8 @@
 (() => {
 'use strict';
 const KEY = 'bujo.theme';
-// 'strega' chiaro (predefinito), 'notte' scuro, 'carta' quello originale
-const theme = () => { let t; try { t = localStorage.getItem(KEY); } catch {} return t === 'notte' || t === 'carta' ? t : 'strega'; };
+// 'rosa' planner rosa (predefinito), 'strega' chiaro witchy, 'notte' scuro, 'carta' quello originale
+const theme = () => { let t; try { t = localStorage.getItem(KEY); } catch {} return t === 'notte' || t === 'carta' || t === 'strega' ? t : 'rosa'; };
 const isWitch = () => theme() === 'notte'; // solo il tema scuro ricolora le pagine
 window.BUJO_THEME = {
   get: theme,
@@ -81,7 +81,7 @@ function recolorRules(rules) {
   for (const r of rules) {
     if (doneRules.has(r)) continue; doneRules.add(r);
     if (r.media) { if (/print/.test(r.media.mediaText) && !/screen/.test(r.media.mediaText)) continue; recolorRules(r.cssRules); continue; }
-    if (!r.style || !r.selectorText || /#print|\.ppage|th-witch|th-dark|\.keep\b|\.wsc/.test(r.selectorText)) continue;
+    if (!r.style || !r.selectorText || /#print|\.ppage|th-witch|th-dark|th-rosa|\.keep\b|\.wsc|\.stk/.test(r.selectorText)) continue;
     for (let i = 0; i < r.style.length; i++) {
       const p = r.style[i];
       if (p.startsWith('--') || PROPS.includes(p) || /color$/.test(p)) {
