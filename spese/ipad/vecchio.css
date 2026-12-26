@@ -1,0 +1,18 @@
+/* Correzioni per Safari di iOS 9: niente grid, gap, inset, clamp, dialog. */
+.w{padding-left:18px;padding-right:18px}body{overflow-x:hidden}
+.big{font-size:60px}
+nav{left:0;right:0;bottom:0;padding-bottom:0}nav .w{display:flex;padding-left:6px;padding-right:6px}nav button{display:block;flex:1;text-align:center}nav button svg{display:block;margin:0 auto 2px}nav .add{flex:none;margin:-16px 14px 0}nav .add svg{margin:14px auto}
+#toast{left:12px;right:12px;bottom:94px}
+.top button,.ic,form header button{display:flex;align-items:center;justify-content:center}
+.days div>*{margin-top:4px}.days div{margin-right:2px}
+.io{display:flex}.io>*{flex:1}
+.row>*+*,.today>*+*,.bg>*+*,.sumr>*+*,.gf>*+*,.ck>*+*,.bt>*+*,.bar p>*+*,.sum p>*+*{margin-left:12px}
+.today{padding-top:14px;padding-bottom:14px}
+.find{display:flex}.find input{flex:1;width:auto}.find select{width:170px;margin-left:8px}
+.chips{margin:0 -4px}.chips button{margin:4px}
+form{display:block}form>*{margin-bottom:14px}form>.btn{display:block;width:100%}label{display:block}label input:not([type=checkbox]),label select{margin-top:5px}.ck{display:flex}
+.two{display:flex}.two>*{flex:1}.two>*+*{margin-left:10px}
+.cats{display:flex;flex-wrap:wrap;margin:0 -3px 14px}.cats button{display:block;width:23%;margin:1%;text-align:center}.cats button svg{display:block;margin:0 auto 3px}.cats button span{display:block}
+.row>span:nth-child(2),.row>button.g{word-wrap:break-word}
+dialog{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0 auto;max-height:94%;-webkit-overflow-scrolling:touch;box-shadow:0 0 0 2000px rgba(43,10,27,.6)}dialog[open]{display:block}
+.am{display:block}

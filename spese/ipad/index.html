@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>Quanto resta</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Quanto resta"><link rel="apple-touch-icon" href="../icona.png">
+<link rel="stylesheet" href="stile.css?v=2"></head><body>
+<div class="hero" style="padding:8px 0 0"><div class="w"><a href="../../ipad/" style="color:#f0c4d7;text-decoration:none;display:inline-block;padding:8px 0">‹ Bullet Journal</a></div></div>
+<div id="note" role="status"></div>
+<main id="app"><div class="hero"><div class="w"><p class="mut">Apro i tuoi conti…</p></div></div></main>
+<div id="toast" role="status" hidden></div>
+<nav><div class="w" id="nav"></div></nav>
+<dialog id="dlg" aria-labelledby="ttl"></dialog>
+<script>
+window.BUJO_IPAD = true;
+window.onerror = function (msg, src, line) {
+  var p = document.getElementById('note'); if (!p) return;
+  p.textContent = 'Errore: ' + msg + ' (' + String(src || '').split('/').pop() + ':' + line + ')';
+};
+</script>
+<script src="../../ipad/polyfills.js?v=7"></script>
+<script src="../../ipad/spese-dati.js?v=14"></script>
+<script src="app.js?v=2"></script></body></html>

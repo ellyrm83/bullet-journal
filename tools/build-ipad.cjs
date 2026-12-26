@@ -42,6 +42,15 @@ const mod = n => require.resolve(n, { paths: [process.cwd(), ROOT] });
     const m = await minify('(function(){\n' + r.code + '\n})();', { ecma: 5, safari10: true, compress: { passes: 1 }, mangle: true });
     fs.writeFileSync(path.join(OUT, f), m.code);
   }
+  // 3) "Quanto resta" per iPad vecchi: spese/ → spese/ipad/ (colori chiari fissi + correzioni per iOS 9)
+  if (!only || only.includes('spese/app.js')) {
+    const SP = path.join(ROOT, 'spese'), SO = path.join(SP, 'ipad');
+    const a0 = await babel.transformAsync(fs.readFileSync(path.join(SP, 'app.js'), 'utf8'), { filename: 'app.js', sourceType: 'script', babelrc: false, configFile: false, compact: false, plugins: [mod('@babel/plugin-transform-template-literals')] });
+    const a1 = await babel.transformAsync(a0.code, { filename: 'app.js', sourceType: 'script', babelrc: false, configFile: false, compact: false, comments: false, presets: [[mod('@babel/preset-env'), { targets: { ios: '9' }, modules: false, useBuiltIns: false }]] });
+    fs.writeFileSync(path.join(SO, 'app.js'), (await minify('(function(){\n' + a1.code + '\n})();', { ecma: 5, safari10: true, compress: { passes: 1 }, mangle: true })).code);
+    const css = fs.readFileSync(path.join(SP, 'stile.css'), 'utf8').replace(/light-dark\(([^,]+),[^)]+\)/g, '$1').replace('color-scheme:light dark;', '');
+    fs.writeFileSync(path.join(SO, 'stile.css'), css + '\n' + fs.readFileSync(path.join(SO, 'vecchio.css'), 'utf8'));
+  }
   fs.copyFileSync(path.join(SRC, 'ipad.css'), path.join(OUT, 'ipad.css'));
   console.log('Versione iPad creata in ipad/');
 })().catch(e => { console.error(e); process.exit(1); });
