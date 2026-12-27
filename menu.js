@@ -63,6 +63,7 @@ A.views.menu = () => {
     <div class="mhello">${I.scene(I.SCENES[new Date().getDate() % I.SCENES.length], 84)}<div><div class="mh1">${saluto}, ${name}</div><div class="mh2">Dove vuoi andare?</div></div></div>
     ${GROUPS.map(([t, c, items], g) => `<section class="mgroup"><h2 style="--gc:${c}">${t}</h2>
       <div class="mtiles">${items.map(([l, i, d], k) => `<button class="mtile" data-menu="${g}-${k}" style="--gc:${c}"><span class="mic">${ic(i)}</span><b>${l}</b><small>${d}</small></button>`).join('')}</div></section>`).join('')}
+    ${window.BUJO_IPAD ? `<p class="muted" style="text-align:center;font-size:12px;margin:18px 0">Versione iPad ${window.BUJO_IPAD_VER}</p>` : ''}
   </div>`;
 };
 

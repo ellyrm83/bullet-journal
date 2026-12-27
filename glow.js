@@ -360,6 +360,16 @@ document.addEventListener('change', async e => {
   try { const p = await shrink(el.files[0]); const r = G().reset[el.dataset.m]; r.photos = (r.photos || []).concat(p).slice(0, 6); save(); A.render(); }
   catch { A.flash('Non sono riuscita a leggere la foto.'); }
 });
+// il diario si salva mentre scrivi (anche se il tasto Salva non arriva)
+let jT = null;
+document.addEventListener('input', e => {
+  const f = e.target.form; if (!f || f.id !== 'gJournal') return;
+  const g = G(), k = f.dataset.k, j = g.journal[k] = g.journal[k] || {};
+  const v = n => { const el = f.elements[n]; return el ? String(el.value || '').trim() : ''; };
+  if (!j.pend) j.pend = (j.good || []).slice(); // cosa c'era prima, per il barattolo al momento di Salva
+  j.q = v('q'); j.a = v('a'); j.good = [0, 1, 2].map(i => v('good' + i));
+  clearTimeout(jT); jT = setTimeout(save, 600);
+});
 document.addEventListener('submit', e => {
   const f = e.target, g = G();
   if (f.id === 'gCheck') {
@@ -372,7 +382,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'gJournal') {
     e.preventDefault(); const fd = new FormData(f), k = f.dataset.k;
-    const j = g.journal[k] = g.journal[k] || {}, old = (j.good || []).slice();
+    const j = g.journal[k] = g.journal[k] || {}, old = (j.pend || j.good || []).slice(); delete j.pend;
     j.q = fd.get('q'); j.a = String(fd.get('a') || '').trim(); j.good = [0, 1, 2].map(i => String(fd.get('good' + i) || '').trim());
     if (fd.get('jar')) { const S = A.state(); S.care = S.care || {}; S.care.jar = S.care.jar || []; j.good.filter(x => x && !old.includes(x)).forEach(t => S.care.jar.push({ id: uid(), date: k, text: t })); }
     save(); A.flash('Pagina salvata ♡'); return A.render();
