@@ -229,7 +229,7 @@ function vDiario() {
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => dk(addDays(s, i))).filter(x => g.journal[x] && (g.journal[x].a || (g.journal[x].good || []).some(Boolean)));
   const body = `<div class="grow gweek"><button class="gback" data-g="jweek" data-d="-7">‹</button><span>${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(e, { day: 'numeric', month: 'short' })}</span><button class="gback" data-g="jweek" data-d="7">›</button></div>
     <form id="gJournal" data-k="${k}" class="gcard gform">
-      <div class="grow"><b class="gday">${k === dk(today()) ? 'Oggi' : fmt(fromDk(k), { weekday: 'long', day: 'numeric' })}</b><button type="button" class="glink" data-g="newq" data-k="${k}">${ic('wand', 15)} altra domanda</button></div>
+      <div class="grow"><b class="gday">${k === dk(today()) ? 'Oggi' : fmt(fromDk(k), { weekday: 'long', day: 'numeric' })}</b><span><button type="button" class="glink" data-g="car" data-k="${k}">Aa carattere</button> <button type="button" class="glink" data-g="newq" data-k="${k}">${ic('wand', 15)} altra domanda</button></span></div>
       <p class="gq">${esc(q)}</p><input type="hidden" name="q" value="${esc(q)}">
       <textarea name="a" rows="4" placeholder="Scrivi qui…">${esc(j.a || '')}</textarea>
       <div class="gpaper">${tape('Tre cose belle di oggi')}${good.map((x, i) => `<label class="gnum"><span>${i + 1}</span><input name="good${i}" value="${esc(x)}" placeholder="${['un momento', 'una persona', 'una cosa che hai fatto bene'][i]}"></label>`).join('')}</div>
@@ -343,6 +343,10 @@ document.addEventListener('click', async e => {
     }
     case 'skip': g.ch.skips = g.ch.skips || {}; g.ch.skips[dk(today())] = true; save(); A.flash('Pausa presa. Riposare fa parte del percorso.'); return A.render();
     case 'chend': { if (!(await A.askYes('Concludere la sfida? La ritrovi tra le ere passate.'))) return; g.past.push({ ...g.ch, ok: chStats(g.ch).ok, ended: dk(today()) }); g.ch = null; save(); return go('sfide'); }
+    case 'car': { // prima metto al sicuro quello che è scritto, poi apro la scelta del carattere
+      const f = $('#gJournal'); if (f) { const j = g.journal[ds.k] = g.journal[ds.k] || {}, v = n => f.elements[n] ? String(f.elements[n].value || '') : ''; j.a = v('a'); j.good = [0, 1, 2].map(i => v('good' + i).trim()); save(); }
+      return A.caratteri && A.caratteri.apri();
+    }
     case 'newq': { const j = g.journal[ds.k] = g.journal[ds.k] || {}; const cur = j.q || qOf(ds.k); let q; do { q = Q[Math.floor(Math.random() * Q.length)]; } while (q === cur); const t = $('#gJournal textarea')?.value; j.q = q; if (t != null) j.a = t; save(); return A.render(); }
     case 'jweek': return go('diario', dk(addDays(fromDk(subArg || dk(today())), +ds.d)) > dk(today()) ? null : dk(addDays(fromDk(subArg || dk(today())), +ds.d)));
     case 'jday': return go('diario', ds.k);
@@ -362,14 +366,17 @@ document.addEventListener('change', async e => {
 });
 // il diario si salva mentre scrivi (anche se il tasto Salva non arriva)
 let jT = null;
-document.addEventListener('input', e => {
+const jKeep = e => {
   const f = e.target.form; if (!f || f.id !== 'gJournal') return;
   const g = G(), k = f.dataset.k, j = g.journal[k] = g.journal[k] || {};
   const v = n => { const el = f.elements[n]; return el ? String(el.value || '').trim() : ''; };
   if (!j.pend) j.pend = (j.good || []).slice(); // cosa c'era prima, per il barattolo al momento di Salva
   j.q = v('q'); j.a = v('a'); j.good = [0, 1, 2].map(i => v('good' + i));
   clearTimeout(jT); jT = setTimeout(save, 600);
-});
+};
+document.addEventListener('input', jKeep);
+document.addEventListener('change', jKeep);
+document.addEventListener('focusout', jKeep);
 document.addEventListener('submit', e => {
   const f = e.target, g = G();
   if (f.id === 'gCheck') {

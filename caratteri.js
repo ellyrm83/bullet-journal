@@ -34,6 +34,7 @@ function applica() {
 html .plist.small .hw,html .hl .hw{font-size:${px(19)}!important}
 html .focusin,html .motto{font-family:${fam(c[0])}!important;font-style:normal;font-weight:400}
 html .sheet-card h3{${f}font-size:${px(27)}!important}
+html .gform textarea,html .gform .gnum input,html .nme textarea,html #rForm textarea{${f}font-size:${px(20)}!important;line-height:1.4!important}
 html .entry .txt .time,html .entry .txt .muted{font-family:var(--sans);font-size:13px}`;
 }
 function scegli(n) { set().carattere = n; applica(); A.save(); }
