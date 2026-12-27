@@ -70,7 +70,47 @@ function moonSvg(x, size = 72) {
     <circle cx="50" cy="50" r="46" fill="url(#${id})"/><g fill="${x.c2}" opacity=".35"><circle cx="36" cy="40" r="9"/><circle cx="62" cy="30" r="5"/><circle cx="60" cy="62" r="11"/><circle cx="32" cy="66" r="5"/><circle cx="72" cy="48" r="4"/></g>
     <circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/></svg>`;
 }
-window.LUNE = { fullMoons, forDay, moonSvg };
+// ---------- fasi principali (luna nuova, primo quarto, luna piena, ultimo quarto) ----------
+function phaseJDE(k, q) {
+  const kk = k + q / 4, T = kk / 1236.85, r = Math.PI / 180;
+  let J = 2451550.09766 + 29.530588861 * kk + 0.00015437 * T * T - 0.00000015 * T * T * T;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const M = (2.5534 + 29.1053567 * kk) * r, Mp = (201.5643 + 385.81693528 * kk + 0.0107582 * T * T) * r, F = (160.7108 + 390.67050284 * kk - 0.0016118 * T * T) * r, Om = (124.7746 - 1.56375588 * kk) * r;
+  if (q === 0) J += -0.40720 * Math.sin(Mp) + 0.17241 * E * Math.sin(M) + 0.01608 * Math.sin(2 * Mp) + 0.01039 * Math.sin(2 * F) + 0.00739 * E * Math.sin(Mp - M) - 0.00514 * E * Math.sin(Mp + M) + 0.00208 * E * E * Math.sin(2 * M) - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M) - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F) + 0.00038 * E * Math.sin(M - 2 * F) - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om);
+  else if (q === 2) return fullMoonJDE(k + 0.5);
+  else {
+    J += -0.62801 * Math.sin(Mp) + 0.17172 * E * Math.sin(M) - 0.01183 * E * Math.sin(Mp + M) + 0.00862 * Math.sin(2 * Mp) + 0.00804 * Math.sin(2 * F) + 0.00454 * E * Math.sin(Mp - M) + 0.00204 * E * E * Math.sin(2 * M) - 0.00180 * Math.sin(Mp - 2 * F) - 0.00070 * Math.sin(Mp + 2 * F) - 0.00040 * Math.sin(3 * Mp) - 0.00034 * E * Math.sin(2 * Mp - M);
+    const W = 0.00306 - 0.00038 * E * Math.cos(M) + 0.00026 * Math.cos(Mp) - 0.00002 * Math.cos(Mp - M) + 0.00002 * Math.cos(Mp + M) + 0.00002 * Math.cos(2 * F);
+    J += q === 1 ? W : -W;
+  }
+  return J;
+}
+const jdToRome = jd => toRome(new Date((jd - 69 / 86400 - 2440587.5) * 864e5));
+const keyOf = it => `${it.getUTCFullYear()}-${pad(it.getUTCMonth() + 1)}-${pad(it.getUTCDate())}`;
+// tutte le fasi principali tra due date (oggetti Date locali)
+function phasesBetween(a, b) {
+  const out = [];
+  let k = Math.floor((a.getFullYear() + a.getMonth() / 12 - 2000) * 12.3685) - 1;
+  for (; ; k++) {
+    for (let q = 0; q < 4; q++) {
+      const it = jdToRome(phaseJDE(k, q)), key = keyOf(it);
+      const d = new Date(it.getUTCFullYear(), it.getUTCMonth(), it.getUTCDate());
+      if (d < a) continue; if (d > b) return out;
+      out.push({ q, key, time: `${pad(it.getUTCHours())}:${pad(it.getUTCMinutes())}`, date: d });
+    }
+  }
+}
+// solstizi ed equinozi (Meeus cap. 27, valori medi)
+function seasons(year) {
+  const Y = (year - 2000) / 1000;
+  const J = [
+    2451623.80984 + 365242.37404 * Y + 0.05169 * Y * Y - 0.00411 * Y * Y * Y - 0.00057 * Y ** 4,
+    2451716.56767 + 365241.62603 * Y + 0.00325 * Y * Y + 0.00888 * Y * Y * Y - 0.00030 * Y ** 4,
+    2451810.21715 + 365242.01767 * Y - 0.11575 * Y * Y + 0.00337 * Y * Y * Y + 0.00078 * Y ** 4,
+    2451900.05952 + 365242.74049 * Y - 0.06223 * Y * Y - 0.00823 * Y * Y * Y + 0.00032 * Y ** 4];
+  return J.map(j => { const it = jdToRome(j); return { key: keyOf(it), time: `${pad(it.getUTCHours())}:${pad(it.getUTCMinutes())}` }; });
+}
+window.LUNE = { fullMoons, forDay, moonSvg, phasesBetween, seasons };
 
 // nella pagina Oggi, il giorno della luna piena
 const A = window.BUJO;

@@ -1276,3 +1276,24 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 @media (min-width:700px){.lgrid{grid-template-columns:repeat(4,1fr)}}
 
 .lmoon.sup .moonimg{filter:drop-shadow(0 0 7px rgba(240,200,120,.75))}.lsup{color:#b08a3a;font-style:normal;font-weight:700}
+
+/* ---------- Rituali ---------- */
+.rit .gnav{flex-wrap:wrap}
+.rsrc{font-size:11.5px;color:#8a7a92;margin:8px 0 0;line-height:1.4;display:flex;gap:5px;align-items:flex-start}
+.rsrc .ic{flex:none;margin-top:1px}
+.rnow{display:flex;gap:14px;align-items:center}
+.rnow small{display:block;font-size:12px;opacity:.7}.rnow b{display:block;font-size:19px}.rnow span{font-size:13px}
+.rrow{display:flex;gap:10px;align-items:center;text-align:left;justify-content:flex-start;padding:6px 0;border-bottom:1px dashed rgba(0,0,0,.08)}
+.rrow b{display:block}.rrow small{font-size:12px;opacity:.75}.rrow.on b{color:#b2557a}
+.rfesta small{display:block;font-size:12px;opacity:.7}.rfesta b{font-size:17px;display:block}.rfesta em{font-size:12px;opacity:.7}
+.rfesta.past{opacity:.6}.rfesta.now{box-shadow:0 0 0 2px #d79bb4 inset}
+.rst{font-size:11px;padding:3px 8px;border-radius:20px;background:#efe6d4;white-space:nowrap}.rst.antica{background:#e6dcef}
+.rnota{font-size:14px;line-height:1.5}
+.rcorr summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+.rcorr summary b{font-size:17px}.rcorr summary small{opacity:.7}
+.rcorr dl{margin:10px 0 0;font-size:13.5px}.rcorr dt{font-weight:600;margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}.rcorr dd{margin:2px 0 0}
+#rForm label{display:block;font-size:13px;margin:8px 0}
+#rForm input,#rForm textarea{width:100%;box-sizing:border-box;margin-top:3px;font:inherit;padding:8px;border:1px solid rgba(0,0,0,.15);border-radius:10px;background:rgba(255,255,255,.7)}
+.gentry{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed rgba(0,0,0,.1);padding:8px 0;font:inherit;color:inherit;cursor:pointer}
+.gentry small{display:block;font-size:12px;opacity:.7}.gentry span{display:block;font-size:13px;opacity:.85}
+.rrow>span{flex:1;text-align:left}

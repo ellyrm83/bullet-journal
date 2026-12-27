@@ -19,12 +19,17 @@ const GROUPS = [
     ['Abitudini', 'habit', 'tracker e umore', view('habits')]
   ]],
   ['La mia era', '#EFE1EC', [
-    ['Rituali di oggi', 'sun', 'mattina, pomeriggio, sera', go('glow', 'oggi')],
     ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
     ['Diario', 'book', 'la domanda del giorno', go('glow', 'diario')],
     ['Analisi', 'chart', 'come è andata la settimana', go('glow', 'settimana')],
     ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
-    ['Lune piene', 'moon', "le 12 lune dell'anno", go('glow', 'lune')]
+  ]],
+  ['Rituali', '#E4DCEF', [
+    ['Fasi della luna', 'moon', 'oggi e le prossime fasi', go('rituali', 'fasi')],
+    ['Lune piene', 'moon', "le 12 lune dell'anno", go('glow', 'lune')],
+    ['Ruota dell\'anno', 'sun', 'le feste e la loro storia', go('rituali', 'ruota')],
+    ['Corrispondenze', 'sparkle', 'pianeti, pietre, piante', go('rituali', 'corr')],
+    ['Diario dei rituali', 'book', 'cosa hai fatto e come', go('rituali', 'diario')]
   ]],
   ['Per me', '#F6DDD6', [
     ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],
@@ -33,6 +38,7 @@ const GROUPS = [
     ['Cose belle', 'sparkle', 'il barattolo', go('care', 'cose')]
   ]],
   ['Beauty & Fit', '#DCE8D6', [
+    ['Routine del giorno', 'sun', 'mattina, pomeriggio, sera', go('glow', 'oggi')],
     ['Il mio piano', 'dumbbell', 'allenamento e trattamenti di oggi', go('trainer', 'oggi')],
     ['Settimana fit', 'week', 'piano sui turni', go('trainer', 'settimana')],
     ['Prodotti e apparecchi', 'bottle', 'in uso e in coda', go('trainer', 'prodotti')],

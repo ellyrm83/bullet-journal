@@ -106,9 +106,9 @@ function ritualsFor(k) {
 const hh = h => { const x = ((h % 24) + 24) % 24; return `${String(Math.floor(x)).padStart(2, '0')}:${String(Math.round((x % 1) * 60)).padStart(2, '0')}`; };
 function shiftNote(k) {
   const sh = shiftInfo(k); if (!sh) return '';
-  if (sh.early) return `Turno dalle ${hh(sh.s)}: stamattina bastano i rituali essenziali. Gli altri li ritrovi domani.`;
+  if (sh.early) return `Turno dalle ${hh(sh.s)}: stamattina basta la routine essenziale. Gli altri li ritrovi domani.`;
   if (sh.late) return `Turno fino alle ${hh(sh.e)}: stasera fai solo quello che riesci, il riposo viene prima.`;
-  return `Oggi turno ${hh(sh.s)}–${hh(sh.e)}: incastra i rituali prima e dopo, senza fretta.`;
+  return `Oggi turno ${hh(sh.s)}–${hh(sh.e)}: incastra la routine prima e dopo, senza fretta.`;
 }
 function progress(k) {
   const list = ritualsFor(k), d = G().done[k] || {};
@@ -157,16 +157,16 @@ function vOggi() {
     </div>
     ${shiftNote(k) ? `<div class="gnote">${ic('clock', 16)} ${esc(shiftNote(k))}</div>` : ''}
     <div class="gcard">
-      <div class="grow"><h2>Rituali ${isToday ? 'di oggi' : 'del ' + fmt(fromDk(k), { day: 'numeric', month: 'long' })}</h2><span class="gcount">${ring(p.n, p.tot)}<b>${p.n}/${p.tot}</b></span></div>
+      <div class="grow"><h2>Routine ${isToday ? 'di oggi' : 'del ' + fmt(fromDk(k), { day: 'numeric', month: 'long' })}</h2><span class="gcount">${ring(p.n, p.tot)}<b>${p.n}/${p.tot}</b></span></div>
       <div class="gpills">${[['tutti', 'Tutti'], ['m', 'Mattina'], ['p', 'Pomeriggio'], ['s', 'Sera']].concat(list.some(r => r.w === 'c') ? [['c', 'Sfida']] : []).map(([w, l]) => `<button data-g="filt" data-w="${w}" class="${filt === w ? 'on' : ''}">${l}${w !== 'tutti' ? ` <small>${cnt(w)}</small>` : ''}</button>`).join('')}</div>
       ${groups.map(([w, l, i]) => `<div class="ggroup"><div class="glabel">${ic(i, 15)} ${esc(l)}</div>
         ${list.filter(r => r.w === w).map(r => `<button class="grit ${d[r.id] ? 'on' : ''}" data-g="rit" data-id="${r.id}" data-k="${k}"><span class="gdot">${d[r.id] ? '✓' : ''}</span><span>${esc(r.t)}</span></button>`).join('')}</div>`).join('')}
-      <button class="glink" data-g="nav" data-s="rituali">Modifica i miei rituali ›</button>
+      <button class="glink" data-g="nav" data-s="rituali">Modifica la mia routine ›</button>
     </div>
     <div class="gcard gtip">${tape('Consiglio del giorno')}<p>${esc(tipOf())}</p></div>
     <div class="gcard"><div class="grow"><h2>Il diario di oggi</h2><button class="glink" data-g="nav" data-s="diario">Apri ›</button></div><p class="gq">${esc(qOf(k))}</p>
       ${(g.journal[k] || {}).a ? `<p class="gans">${esc(g.journal[k].a)}</p>` : '<p class="muted">Ancora niente. Bastano due righe.</p>'}</div>
-    <div class="gstreak">${ic('sparkle', 16)} ${streak()} ${streak() === 1 ? 'giorno' : 'giorni'} di fila con almeno metà dei rituali</div>`;
+    <div class="gstreak">${ic('sparkle', 16)} ${streak()} ${streak() === 1 ? 'giorno' : 'giorni'} di fila con almeno metà della routine</div>`;
   return shell(`Ciao, ${esc((A.state().care || {}).name || 'Elisa')}`, isToday ? fmt(today(), { weekday: 'long', day: 'numeric', month: 'long' }) : 'Stai guardando un altro giorno', body);
 }
 
@@ -187,16 +187,16 @@ function vCheckin() {
 
 function vRituali() {
   const g = G();
-  const body = `<p class="muted" style="margin:-4px 0 10px">I rituali con ★ restano anche nei giorni di turno presto.</p>
+  const body = `<p class="muted" style="margin:-4px 0 10px">Le voci con ★ restano anche nei giorni di turno presto.</p>
     ${['m', 'p', 's'].map(w => `<div class="gcard"><h2>${ic(WHEN[w][1], 17)} ${WHEN[w][0]}</h2>
       ${g.rituals.filter(r => r.w === w).map(r => `<div class="gedit"><button data-g="core" data-id="${r.id}" class="gstar ${r.core ? 'on' : ''}" aria-label="essenziale">★</button><span>${esc(r.t)}</span><button data-g="rdel" data-id="${r.id}" aria-label="elimina">×</button></div>`).join('') || '<p class="muted">Nessun rituale.</p>'}
       <form class="add gadd" data-w="${w}"><input name="t" placeholder="Nuovo rituale" required><button type="submit">+</button></form></div>`).join('')}`;
-  return shell('I miei rituali', 'mattina, pomeriggio e sera', body, 'oggi');
+  return shell('La mia routine', 'mattina, pomeriggio e sera', body, 'oggi');
 }
 
 function vSfide() {
   const g = G(), act = g.ch && !g.ch.ended ? g.ch : null;
-  const card = c => `<button class="gcard gpath ${act && act.id === c.id ? 'on' : ''}" data-g="ch" data-id="${c.id}">${I.scene(c.sc, 70, 'sc-right')}<span class="glvl">${c.lvl} · ${c.days} giorni</span><b>${esc(c.name)}</b><p>${esc(c.desc)}</p><small>${c.r.length} rituali al giorno · ${c.skip ? c.skip + (c.skip === 1 ? ' pausa' : ' pause') + ' a settimana' : 'nessuna pausa'}</small></button>`;
+  const card = c => `<button class="gcard gpath ${act && act.id === c.id ? 'on' : ''}" data-g="ch" data-id="${c.id}">${I.scene(c.sc, 70, 'sc-right')}<span class="glvl">${c.lvl} · ${c.days} giorni</span><b>${esc(c.name)}</b><p>${esc(c.desc)}</p><small>${c.r.length} voci di routine al giorno · ${c.skip ? c.skip + (c.skip === 1 ? ' pausa' : ' pause') + ' a settimana' : 'nessuna pausa'}</small></button>`;
   const body = `${act ? `<button class="btn" data-g="nav" data-s="sfida" style="margin-bottom:12px">Continua il giorno ${Math.min(dayN(act), chOf(act.id).days)} ›</button>` : ''}
     <div class="gpills static"><span>Scegli il tuo percorso</span></div>
     ${CH.filter(c => c.days >= 30).map(card).join('')}
@@ -251,12 +251,12 @@ function vSettimana() {
   const cnt = {}; ks.forEach(k => ritualsFor(k).forEach(r => { cnt[r.t] = cnt[r.t] || [0, 0]; cnt[r.t][1]++; if ((g.done[k] || {})[r.id]) cnt[r.t][0]++; }));
   const arr = Object.entries(cnt).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]);
   const pct = tot ? Math.round(done / tot * 100) : 0;
-  const msg = pct >= 80 ? 'Settimana splendida: la costanza si vede.' : pct >= 50 ? 'Buona settimana: più della metà dei rituali fatti.' : pct > 0 ? 'Settimana piena, forse. Scegli due rituali da tenere fissi la prossima.' : 'Nessun rituale segnato in questa settimana.';
+  const msg = pct >= 80 ? 'Settimana splendida: la costanza si vede.' : pct >= 50 ? 'Buona settimana: più della metà della routine fatta.' : pct > 0 ? 'Settimana piena, forse. Scegli due abitudini da tenere fisse la prossima.' : 'Nessuna voce di routine segnata in questa settimana.';
   const body = `<div class="grow gweek"><button class="gback" data-g="wk" data-d="${off - 1}">‹</button><span>${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(addDays(s, 6), { day: 'numeric', month: 'short' })}</span><button class="gback" data-g="wk" data-d="${Math.min(0, off + 1)}">›</button></div>
-    <div class="gcard gsum"><div><b>${pct}%</b><small>rituali fatti</small></div><div><b>${jn}</b><small>pagine di diario</small></div><div><b>${en.length ? ENERGY[Math.round(en.reduce((a, b) => a + b, 0) / en.length) - 1] : '–'}</b><small>energia media</small></div></div>
+    <div class="gcard gsum"><div><b>${pct}%</b><small>routine fatta</small></div><div><b>${jn}</b><small>pagine di diario</small></div><div><b>${en.length ? ENERGY[Math.round(en.reduce((a, b) => a + b, 0) / en.length) - 1] : '–'}</b><small>energia media</small></div></div>
     <div class="gcard"><h2>Giorno per giorno</h2><div class="gbars">${ks.map((k, i) => `<div><span class="gcol"><i style="height:${ps[i].tot ? Math.round(ps[i].n / ps[i].tot * 100) : 0}%"></i></span>${moods[i] ? I.mood(moods[i], 22) : '<em></em>'}<small>${fmt(fromDk(k), { weekday: 'short' }).slice(0, 3)}</small></div>`).join('')}</div>
       <p class="gq" style="margin-top:10px">${esc(msg)}</p>${best.i != null ? `<p class="muted">Il giorno migliore: ${fmt(fromDk(ks[best.i]), { weekday: 'long' })}.</p>` : ''}</div>
-    ${arr.length && tot ? `<div class="gcard"><h2>I tuoi rituali</h2><p class="muted">Il più costante</p><div class="gpill2">${esc(arr[0][0])} · ${arr[0][1][0]}/${arr[0][1][1]}</div>
+    ${arr.length && tot ? `<div class="gcard"><h2>La tua routine</h2><p class="muted">Il più costante</p><div class="gpill2">${esc(arr[0][0])} · ${arr[0][1][0]}/${arr[0][1][1]}</div>
       <p class="muted">Quello da curare di più</p><div class="gpill2 rose">${esc(arr[arr.length - 1][0])} · ${arr[arr.length - 1][1][0]}/${arr[arr.length - 1][1][1]}</div></div>` : ''}`;
   return shell('Analisi della settimana', 'come sei stata', body);
 }
@@ -297,7 +297,8 @@ function vLune() {
   const body = `<div class="grow gweek"><button class="gback" data-g="lyr" data-y="${y - 1}">‹</button><span>${y}</span><button class="gback" data-g="lyr" data-y="${y + 1}">›</button></div>
     ${next ? `<div class="gcard lnext">${L.moonSvg(next, 76)}<div><small>Prossima luna piena</small><b>${next.day} ${MESI[next.month]} · ${next.name}</b><span>alle ${next.time} · per ${next.mean}${next.superluna ? ' · <em class="lsup">superluna</em> a ' + next.km.toLocaleString('it-IT') + ' km' : ''}${next.eclipse ? ' · ' + next.eclipse : ''}</span></div></div>` : ''}
     <div class="lgrid">${list.map(x => `<div class="lmoon ${x.superluna ? 'sup' : ''} ${x.key === (next && next.key) ? 'now' : ''} ${x.key < tk ? 'past' : ''}">${L.moonSvg(x, 70)}<b>${x.day} ${MESI[x.month]}</b><small class="lname">${x.name}</small><em>${x.mean}</em>${x.eclipse || x.blue || x.superluna ? `<small class="ltag">${[x.superluna ? 'superluna' : '', x.blue ? 'luna blu' : '', x.eclipse].filter(Boolean).join(' · ')}</small>` : ''}</div>`).join('')}</div>
-    <p class="muted" style="text-align:center;font-size:12px">Date e ore per l'Italia. Superluna: luna piena a meno di 363.500 km dalla Terra, più grande e luminosa. Il giorno della luna piena la trovi anche in cima alla pagina Oggi.</p>`;
+    <p class="muted" style="text-align:center;font-size:12px">Date e ore per l'Italia. Superluna: luna piena a meno di 363.500 km dalla Terra, più grande e luminosa. Il giorno della luna piena la trovi anche in cima alla pagina Oggi.</p>
+    <p class="muted" style="text-align:center;font-size:12px">Da sapere: i nomi (Lupo, Neve…) vengono dalla tradizione nordamericana diffusa dal <i>Farmers' Almanac</i> nel Novecento, e i significati accanto sono moderni, non antichi. Date, ore e distanze sono astronomiche (J. Meeus).</p>`;
   return shell(`Lune piene ${y}`, 'e per cosa è bella ciascuna', body, 'oggi');
 }
 
@@ -307,7 +308,7 @@ A.views.glow = () => ({ lune: vLune, oggi: vOggi, checkin: vCheckin, rituali: vR
 A.dayTop.push(key => {
   if (key !== dk(today())) return '';
   const g = G(), p = progress(key), c = g.ch && !g.ch.ended && chOf(g.ch.id);
-  return `<button class="card gmini" data-g="nav" data-s="oggi">${ring(p.n, p.tot)}<span><b>La mia era</b><small>${p.n} rituali su ${p.tot}${c ? ` · ${esc(c.name)}, giorno ${Math.min(dayN(g.ch), c.days)}` : ''}</small></span><span class="glink">›</span></button>`;
+  return `<button class="card gmini" data-g="nav" data-s="oggi">${ring(p.n, p.tot)}<span><b>La mia era</b><small>routine ${p.n} su ${p.tot}${c ? ` · ${esc(c.name)}, giorno ${Math.min(dayN(g.ch), c.days)}` : ''}</small></span><span class="glink">›</span></button>`;
 });
 
 // ---------- foto ridotte (restano sul telefono) ----------
@@ -328,7 +329,7 @@ document.addEventListener('click', async e => {
     case 'day': return go('oggi', ds.k === dk(today()) ? null : ds.k);
     case 'filt': g.filt = ds.w; save(); return A.render();
     case 'checkin': return go('checkin', ds.w);
-    case 'rit': { const d = g.done[ds.k] = g.done[ds.k] || {}; d[ds.id] = !d[ds.id]; save(); const p = progress(ds.k); if (d[ds.id] && p.n === p.tot) A.flash('Tutti i rituali fatti. Che giornata ♡'); return A.render(); }
+    case 'rit': { const d = g.done[ds.k] = g.done[ds.k] || {}; d[ds.id] = !d[ds.id]; save(); const p = progress(ds.k); if (d[ds.id] && p.n === p.tot) A.flash('Routine completa. Che giornata ♡'); return A.render(); }
     case 'core': { const r = g.rituals.find(x => x.id === ds.id); r.core = !r.core; save(); return A.render(); }
     case 'rdel': g.rituals = g.rituals.filter(x => x.id !== ds.id); save(); return A.render();
     case 'ch': {
@@ -337,7 +338,7 @@ document.addEventListener('click', async e => {
         if (g.ch.id === ds.id) return go('sfida');
         if (!(await A.askYes(`Hai già "${chOf(g.ch.id).name}" in corso. Vuoi concluderla e iniziare "${c.name}"?`))) return;
         g.past.push({ ...g.ch, ok: chStats(g.ch).ok, ended: dk(today()) });
-      } else if (!(await A.askYes(`Iniziare "${c.name}" da oggi? Sono ${c.days} giorni, con ${c.r.length} rituali al giorno.`))) return;
+      } else if (!(await A.askYes(`Iniziare "${c.name}" da oggi? Sono ${c.days} giorni, con ${c.r.length} voci di routine al giorno.`))) return;
       g.ch = { id: c.id, start: dk(today()), skips: {} }; save(); A.flash('Benvenuta nella tua nuova era ♡'); return go('sfida');
     }
     case 'skip': g.ch.skips = g.ch.skips || {}; g.ch.skips[dk(today())] = true; save(); A.flash('Pausa presa. Riposare fa parte del percorso.'); return A.render();
