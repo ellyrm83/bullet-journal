@@ -15,6 +15,13 @@ function fullMoonJDE(k) {
     - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om);
   return J;
 }
+// distanza Terra-Luna in km (Meeus cap. 47): sotto i 363.500 km la luna piena è una superluna
+// distanza Terra-Luna (Meeus cap. 47, termini principali), km
+function moonDist(jd){const T=(jd-2451545)/36525,r=Math.PI/180;
+const D=(297.8501921+445267.1114034*T)*r,M=(357.5291092+35999.0502909*T)*r,Mp=(134.9633964+477198.8675055*T)*r,F=(93.2720950+483202.0175233*T)*r,E=1-0.002516*T;
+const t=[[0,0,1,0,-20905355],[2,0,-1,0,-3699111],[2,0,0,0,-2955968],[0,0,2,0,-569925],[0,1,0,0,48888*E],[0,0,0,2,-3149],[2,0,-2,0,246158],[2,-1,-1,0,-152138*E],[2,0,1,0,-170733],[2,-1,0,0,-204586*E],[0,1,-1,0,-129620*E],[1,0,0,0,108743],[0,1,1,0,104755*E],[2,0,0,-2,10321],[0,0,1,2,0],[4,0,-1,0,-34782],[0,0,3,0,-23210],[4,0,-2,0,-21636],[2,1,-1,0,24208*E],[2,1,0,0,30824*E],[1,0,-1,0,-8379],[1,1,0,0,-16675*E],[2,-1,1,0,-12831*E],[2,0,2,0,-10445],[4,0,0,0,-11650],[2,0,-3,0,14403],[0,1,-2,0,-7003*E],[2,-1,-2,0,10056*E],[1,0,1,0,6322],[2,-2,0,0,-9884*E*E],[0,1,2,0,5751*E],[2,-2,-1,0,-4950*E*E],[2,0,1,-2,4130],[4,-1,-1,0,-3958*E],[3,0,-1,0,3258],[2,1,1,0,2616*E],[2,1,-2,0,-1897*E],[0,2,-1,0,-2117*E*E],[2,2,-1,0,2354*E*E],[2,0,-1,-2,0],[0,0,1,-2,0],[0,0,0,0,0]];
+let s=0;for(const[a,b,c,d,k] of t)s+=k*Math.cos(a*D+b*M+c*Mp+d*F);return 385000.56+s/1000;}
+const SUPER_KM = 363500;
 // ora italiana (ora solare / ora legale dall'ultima domenica di marzo all'ultima di ottobre, alle 01:00 UTC)
 function lastSunday(y, m) { const d = new Date(Date.UTC(y, m + 1, 0, 1)); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d; }
 function toRome(d) { const y = d.getUTCFullYear(), dst = d >= lastSunday(y, 2) && d < lastSunday(y, 9); return new Date(d.getTime() + (dst ? 2 : 1) * 3600e3); }
@@ -48,7 +55,8 @@ function fullMoons(year) {
     const m = it.getUTCMonth(), key = `${y}-${pad(m + 1)}-${pad(it.getUTCDate())}`;
     const blue = out.length && out[out.length - 1].month === m;
     const inf = INFO[m];
-    out.push({ key, month: m, day: it.getUTCDate(), time: `${pad(it.getUTCHours())}:${pad(it.getUTCMinutes())}`, name: blue ? 'Luna Blu' : inf[0], mean: blue ? 'magia rara, un desiderio in più' : inf[1], c1: blue ? '#C9D6F2' : inf[2], c2: blue ? '#7F93C9' : inf[3], blue, eclipse: ECLISSI[key] || '' });
+    const km = Math.round(moonDist(jd + 69 / 86400) / 100) * 100;
+    out.push({ key, month: m, day: it.getUTCDate(), time: `${pad(it.getUTCHours())}:${pad(it.getUTCMinutes())}`, name: blue ? 'Luna Blu' : inf[0], mean: blue ? 'magia rara, un desiderio in più' : inf[1], c1: blue ? '#C9D6F2' : inf[2], c2: blue ? '#7F93C9' : inf[3], blue, eclipse: ECLISSI[key] || '', km, superluna: km < SUPER_KM });
   }
   return (cache[year] = out);
 }
@@ -68,6 +76,6 @@ window.LUNE = { fullMoons, forDay, moonSvg };
 const A = window.BUJO;
 if (A && A.dayTop) A.dayTop.push(key => {
   const x = forDay(key); if (!x) return '';
-  return `<button class="card lunacard" data-g="nav" data-s="lune">${moonSvg(x, 54)}<span><b>Luna piena alle ${x.time} · ${x.name}</b><small>per ${x.mean}${x.eclipse ? ' · ' + x.eclipse : ''}</small></span><span class="glink">›</span></button>`;
+  return `<button class="card lunacard" data-g="nav" data-s="lune">${moonSvg(x, 54)}<span><b>${x.superluna ? 'Superluna' : 'Luna piena'} alle ${x.time} · ${x.name}</b><small>${x.superluna ? 'superluna · ' : ''}per ${x.mean}${x.eclipse ? ' · ' + x.eclipse : ''}</small></span><span class="glink">›</span></button>`;
 });
 })();

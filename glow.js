@@ -295,9 +295,9 @@ function vLune() {
   const next = L.fullMoons(today().getFullYear()).concat(L.fullMoons(today().getFullYear() + 1)).find(x => x.key >= tk);
   const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
   const body = `<div class="grow gweek"><button class="gback" data-g="lyr" data-y="${y - 1}">‹</button><span>${y}</span><button class="gback" data-g="lyr" data-y="${y + 1}">›</button></div>
-    ${next ? `<div class="gcard lnext">${L.moonSvg(next, 76)}<div><small>Prossima luna piena</small><b>${next.day} ${MESI[next.month]} · ${next.name}</b><span>alle ${next.time} · per ${next.mean}${next.eclipse ? ' · ' + next.eclipse : ''}</span></div></div>` : ''}
-    <div class="lgrid">${list.map(x => `<div class="lmoon ${x.key === (next && next.key) ? 'now' : ''} ${x.key < tk ? 'past' : ''}">${L.moonSvg(x, 70)}<b>${x.day} ${MESI[x.month]}</b><small class="lname">${x.name}</small><em>${x.mean}</em>${x.eclipse || x.blue ? `<small class="ltag">${x.blue ? 'luna blu' : ''}${x.blue && x.eclipse ? ' · ' : ''}${x.eclipse}</small>` : ''}</div>`).join('')}</div>
-    <p class="muted" style="text-align:center;font-size:12px">Date e ore per l'Italia. Il giorno della luna piena la trovi anche in cima alla pagina Oggi.</p>`;
+    ${next ? `<div class="gcard lnext">${L.moonSvg(next, 76)}<div><small>Prossima luna piena</small><b>${next.day} ${MESI[next.month]} · ${next.name}</b><span>alle ${next.time} · per ${next.mean}${next.superluna ? ' · <em class="lsup">superluna</em> a ' + next.km.toLocaleString('it-IT') + ' km' : ''}${next.eclipse ? ' · ' + next.eclipse : ''}</span></div></div>` : ''}
+    <div class="lgrid">${list.map(x => `<div class="lmoon ${x.superluna ? 'sup' : ''} ${x.key === (next && next.key) ? 'now' : ''} ${x.key < tk ? 'past' : ''}">${L.moonSvg(x, 70)}<b>${x.day} ${MESI[x.month]}</b><small class="lname">${x.name}</small><em>${x.mean}</em>${x.eclipse || x.blue || x.superluna ? `<small class="ltag">${[x.superluna ? 'superluna' : '', x.blue ? 'luna blu' : '', x.eclipse].filter(Boolean).join(' · ')}</small>` : ''}</div>`).join('')}</div>
+    <p class="muted" style="text-align:center;font-size:12px">Date e ore per l'Italia. Superluna: luna piena a meno di 363.500 km dalla Terra, più grande e luminosa. Il giorno della luna piena la trovi anche in cima alla pagina Oggi.</p>`;
   return shell(`Lune piene ${y}`, 'e per cosa è bella ciascuna', body, 'oggi');
 }
 

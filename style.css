@@ -1274,3 +1274,5 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .lunacard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit}
 .lunacard span:nth-child(2){flex:1}.lunacard b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:17px}.lunacard small{color:var(--soft);font-size:13px}
 @media (min-width:700px){.lgrid{grid-template-columns:repeat(4,1fr)}}
+
+.lmoon.sup .moonimg{filter:drop-shadow(0 0 7px rgba(240,200,120,.75))}.lsup{color:#b08a3a;font-style:normal;font-weight:700}
