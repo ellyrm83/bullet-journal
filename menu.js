@@ -23,7 +23,8 @@ const GROUPS = [
     ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
     ['Diario', 'book', 'la domanda del giorno', go('glow', 'diario')],
     ['Analisi', 'chart', 'come è andata la settimana', go('glow', 'settimana')],
-    ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')]
+    ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
+    ['Lune piene', 'moon', "le 12 lune dell'anno", go('glow', 'lune')]
   ]],
   ['Per me', '#F6DDD6', [
     ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],

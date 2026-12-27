@@ -1257,3 +1257,20 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .carriga.on{background:var(--line);border-radius:12px}
 .carlista{max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
 .hl{transform:none}
+
+/* lune piene */
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:6px 0 14px}
+.lmoon{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.lmoon b{font-family:'Playfair Display','Cormorant Garamond',Georgia,serif;font-size:17px;color:#7A2E4C;margin-top:4px}
+.lmoon .lname{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#7d6a72;font-weight:600}
+.lmoon em{font-family:'Playfair Display','Cormorant Garamond',Georgia,serif;font-style:italic;font-size:13.5px;line-height:1.2}
+.lmoon .ltag{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:#b08a3a;font-weight:700}
+.lmoon.past{opacity:.5}
+.lmoon.now .moonimg{filter:drop-shadow(0 0 10px rgba(240,190,110,.8))}
+.lnext{display:flex;gap:14px;align-items:center}
+.lnext small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.lnext b{display:block;font-family:'Playfair Display','Cormorant Garamond',Georgia,serif;font-size:21px}
+.lnext span{font-size:13px;color:var(--soft)}
+.lunacard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit}
+.lunacard span:nth-child(2){flex:1}.lunacard b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:17px}.lunacard small{color:var(--soft);font-size:13px}
+@media (min-width:700px){.lgrid{grid-template-columns:repeat(4,1fr)}}

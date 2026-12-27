@@ -288,7 +288,20 @@ function vReset() {
   return shell('Reset del mese', 'rifletti e riparti', body);
 }
 
-A.views.glow = () => ({ oggi: vOggi, checkin: vCheckin, rituali: vRituali, sfide: vSfide, sfida: vSfida, diario: vDiario, settimana: vSettimana, reset: vReset }[sub] || vOggi)();
+// ---------- lune piene dell'anno ----------
+function vLune() {
+  const L = window.LUNE; if (!L) return shell('Lune piene', '', '<p class="muted">Non disponibile.</p>', 'oggi');
+  const y = +(subArg || today().getFullYear()), tk = dk(today()), list = L.fullMoons(y);
+  const next = L.fullMoons(today().getFullYear()).concat(L.fullMoons(today().getFullYear() + 1)).find(x => x.key >= tk);
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const body = `<div class="grow gweek"><button class="gback" data-g="lyr" data-y="${y - 1}">‹</button><span>${y}</span><button class="gback" data-g="lyr" data-y="${y + 1}">›</button></div>
+    ${next ? `<div class="gcard lnext">${L.moonSvg(next, 76)}<div><small>Prossima luna piena</small><b>${next.day} ${MESI[next.month]} · ${next.name}</b><span>alle ${next.time} · per ${next.mean}${next.eclipse ? ' · ' + next.eclipse : ''}</span></div></div>` : ''}
+    <div class="lgrid">${list.map(x => `<div class="lmoon ${x.key === (next && next.key) ? 'now' : ''} ${x.key < tk ? 'past' : ''}">${L.moonSvg(x, 70)}<b>${x.day} ${MESI[x.month]}</b><small class="lname">${x.name}</small><em>${x.mean}</em>${x.eclipse || x.blue ? `<small class="ltag">${x.blue ? 'luna blu' : ''}${x.blue && x.eclipse ? ' · ' : ''}${x.eclipse}</small>` : ''}</div>`).join('')}</div>
+    <p class="muted" style="text-align:center;font-size:12px">Date e ore per l'Italia. Il giorno della luna piena la trovi anche in cima alla pagina Oggi.</p>`;
+  return shell(`Lune piene ${y}`, 'e per cosa è bella ciascuna', body, 'oggi');
+}
+
+A.views.glow = () => ({ lune: vLune, oggi: vOggi, checkin: vCheckin, rituali: vRituali, sfide: vSfide, sfida: vSfida, diario: vDiario, settimana: vSettimana, reset: vReset }[sub] || vOggi)();
 
 // ---------- in cima alla pagina Oggi ----------
 A.dayTop.push(key => {
@@ -334,6 +347,7 @@ document.addEventListener('click', async e => {
     case 'jday': return go('diario', ds.k);
     case 'wk': return go('settimana', ds.d === '0' ? null : ds.d);
     case 'mon': return go('reset', ds.m);
+    case 'lyr': return go('lune', ds.y);
     case 'col': { const r = g.reset[ds.m]; r.colors = r.colors || []; r.colors = r.colors.includes(ds.c) ? r.colors.filter(x => x !== ds.c) : r.colors.concat(ds.c).slice(-6); save(); return A.render(); }
     case 'wdel': g.reset[ds.m].words.splice(+ds.i, 1); save(); return A.render();
     case 'pdel': g.reset[ds.m].photos.splice(+ds.i, 1); save(); return A.render();
