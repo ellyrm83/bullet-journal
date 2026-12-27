@@ -164,7 +164,7 @@ function vOggi() {
       <button class="glink" data-g="nav" data-s="rituali">Modifica la mia routine ›</button>
     </div>
     <div class="gcard gtip">${tape('Consiglio del giorno')}<p>${esc(tipOf())}</p></div>
-    <div class="gcard"><div class="grow"><h2>Il diario di oggi</h2><button class="glink" data-g="nav" data-s="diario">Apri ›</button></div><p class="gq">${esc(qOf(k))}</p>
+    <div class="gcard"><div class="grow"><h2>Il diario di oggi</h2><button class="glink" data-g="nav" data-s="diario">Apri ›</button></div><p class="gq">${esc(((g.journal[k] || {}).a || '').slice(0, 90) || 'Scrivi quello che vuoi, a modo tuo.')}</p>
       ${(g.journal[k] || {}).a ? `<p class="gans">${esc(g.journal[k].a)}</p>` : '<p class="muted">Ancora niente. Bastano due righe.</p>'}</div>
     <div class="gstreak">${ic('sparkle', 16)} ${streak()} ${streak() === 1 ? 'giorno' : 'giorni'} di fila con almeno metà della routine</div>`;
   return shell(`Ciao, ${esc((A.state().care || {}).name || 'Elisa')}`, isToday ? fmt(today(), { weekday: 'long', day: 'numeric', month: 'long' }) : 'Stai guardando un altro giorno', body);
@@ -224,18 +224,18 @@ function vSfida() {
 }
 
 function vDiario() {
-  const g = G(), k = subArg || dk(today()), j = g.journal[k] || {}, q = j.q || qOf(k), good = j.good || ['', '', ''];
+  const g = G(), k = subArg || dk(today()), j = g.journal[k] || {}, q = j.q || '', good = j.good || ['', '', ''];
   const s = A.startOfWeek(fromDk(k)), e = addDays(s, 6);
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => dk(addDays(s, i))).filter(x => g.journal[x] && (g.journal[x].a || (g.journal[x].good || []).some(Boolean)));
   const body = `<div class="grow gweek"><button class="gback" data-g="jweek" data-d="-7">‹</button><span>${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(e, { day: 'numeric', month: 'short' })}</span><button class="gback" data-g="jweek" data-d="7">›</button></div>
     <form id="gJournal" data-k="${k}" class="gcard gform">
-      <div class="grow"><b class="gday">${k === dk(today()) ? 'Oggi' : fmt(fromDk(k), { weekday: 'long', day: 'numeric' })}</b><span><button type="button" class="glink" data-g="car" data-k="${k}">Aa carattere</button> <button type="button" class="glink" data-g="newq" data-k="${k}">${ic('wand', 15)} altra domanda</button></span></div>
-      <p class="gq">${esc(q)}</p><input type="hidden" name="q" value="${esc(q)}">
-      <textarea name="a" rows="4" placeholder="Scrivi qui…">${esc(j.a || '')}</textarea>
+      <div class="grow"><b class="gday">${k === dk(today()) ? 'Oggi' : fmt(fromDk(k), { weekday: 'long', day: 'numeric' })}</b><span><button type="button" class="glink" data-g="car" data-k="${k}">Aa carattere</button> <button type="button" class="glink" data-g="newq" data-k="${k}">${ic('wand', 15)} ${q ? 'altra domanda' : 'una domanda?'}</button></span></div>
+      ${q ? `<p class="gq">${esc(q)} <button type="button" class="glink" data-g="noq" data-k="${k}" aria-label="togli la domanda">×</button></p>` : ''}<input type="hidden" name="q" value="${esc(q)}">
+      <textarea name="a" rows="4" placeholder="${q ? 'Scrivi qui…' : 'Caro diario…'}">${esc(j.a || '')}</textarea>
       <div class="gpaper">${tape('Tre cose belle di oggi')}${good.map((x, i) => `<label class="gnum"><span>${i + 1}</span><input name="good${i}" value="${esc(x)}" placeholder="${['un momento', 'una persona', 'una cosa che hai fatto bene'][i]}"></label>`).join('')}</div>
       <label class="chk"><input type="checkbox" name="jar" checked> Metti le cose belle anche nel barattolo di "Per te"</label>
       <button class="btn" type="submit">Salva</button></form>
-    <div class="gcard"><h2>${ic('book', 17)} Questa settimana</h2>${week.length ? week.map(x => `<button class="gentry" data-g="jday" data-k="${x}"><small>${fmt(fromDk(x), { weekday: 'short', day: 'numeric' })}</small><b>${esc(g.journal[x].q || '')}</b><span>${esc((g.journal[x].a || (g.journal[x].good || []).filter(Boolean).join(' · ')).slice(0, 140))}</span></button>`).join('') : '<p class="muted">Nessuna pagina scritta in questa settimana.</p>'}</div>`;
+    <div class="gcard"><h2>${ic('book', 17)} Questa settimana</h2>${week.length ? week.map(x => `<button class="gentry" data-g="jday" data-k="${x}"><small>${fmt(fromDk(x), { weekday: 'short', day: 'numeric' })}</small>${g.journal[x].q ? `<b>${esc(g.journal[x].q)}</b>` : ''}<span>${esc((g.journal[x].a || (g.journal[x].good || []).filter(Boolean).join(' · ')).slice(0, 140))}</span></button>`).join('') : '<p class="muted">Nessuna pagina scritta in questa settimana.</p>'}</div>`;
   return shell('Il mio diario', 'scrivi a modo tuo', body);
 }
 
@@ -347,7 +347,8 @@ document.addEventListener('click', async e => {
       const f = $('#gJournal'); if (f) { const j = g.journal[ds.k] = g.journal[ds.k] || {}, v = n => f.elements[n] ? String(f.elements[n].value || '') : ''; j.a = v('a'); j.good = [0, 1, 2].map(i => v('good' + i).trim()); save(); }
       return A.caratteri && A.caratteri.apri();
     }
-    case 'newq': { const j = g.journal[ds.k] = g.journal[ds.k] || {}; const cur = j.q || qOf(ds.k); let q; do { q = Q[Math.floor(Math.random() * Q.length)]; } while (q === cur); const t = $('#gJournal textarea')?.value; j.q = q; if (t != null) j.a = t; save(); return A.render(); }
+    case 'noq': { const j = g.journal[ds.k] = g.journal[ds.k] || {}; const t = $('#gJournal textarea')?.value; delete j.q; if (t != null) j.a = t; save(); return A.render(); }
+    case 'newq': { const j = g.journal[ds.k] = g.journal[ds.k] || {}; const cur = j.q || ''; let q; do { q = Q[Math.floor(Math.random() * Q.length)]; } while (q === cur); const t = $('#gJournal textarea')?.value; j.q = q; if (t != null) j.a = t; save(); return A.render(); }
     case 'jweek': return go('diario', dk(addDays(fromDk(subArg || dk(today())), +ds.d)) > dk(today()) ? null : dk(addDays(fromDk(subArg || dk(today())), +ds.d)));
     case 'jday': return go('diario', ds.k);
     case 'wk': return go('settimana', ds.d === '0' ? null : ds.d);
