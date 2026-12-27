@@ -840,6 +840,9 @@ document.addEventListener('submit', e => {
   render().then(() => { const nf = document.querySelector(`form.add[data-key="${f.dataset.key}"]`); if (nf) { nf.type.value = type; nf.text.focus(); } });
 });
 
+// i riquadri di testo crescono con quello che scrivi (sull'iPad vecchio il testo usciva dal bordo)
+function growTa(t) { if (!t || t.tagName !== 'TEXTAREA' || !t.value) return; t.style.overflow = 'hidden'; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }
+document.addEventListener('input', e => growTa(e.target));
 document.addEventListener('input', e => {
   const t = e.target; if (!t.dataset || !t.dataset.focus) return;
   S.focus = S.focus || {}; S.focus[t.dataset.focus] = t.value; save();
@@ -1092,4 +1095,5 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 // Il collegamento parte solo quando tocchi Accedi o ⟳.
 // tornando sull'app dopo un po', ricarica gli eventi
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { evCache.clear(); const a = document.activeElement; if (view !== 'settings' && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render(); } });
+(API.afterRender = API.afterRender || []).push(() => { setTimeout(() => document.querySelectorAll('#page textarea').forEach(growTa), 0); });
 })();

@@ -7,6 +7,32 @@
 (function () {
   'use strict';
   window.BUJO_IPAD = true;
+
+  // Safari di iOS 9 ha FormData ma senza get/getAll/has/forEach: senza questo i moduli (diario ecc.) non salvano.
+  (function () {
+    var F = window.FormData;
+    if (F && F.prototype && typeof F.prototype.get === 'function') return;
+    function FD(form) {
+      this._d = [];
+      if (!form || !form.elements) return;
+      for (var i = 0; i < form.elements.length; i++) {
+        var el = form.elements[i], n = el.name, t = (el.type || '').toLowerCase();
+        if (!n || el.disabled || t === 'submit' || t === 'button' || t === 'reset' || t === 'file' || t === 'image') continue;
+        if ((t === 'checkbox' || t === 'radio') && !el.checked) continue;
+        if (t === 'select-multiple') { for (var j = 0; j < el.options.length; j++) if (el.options[j].selected) this._d.push([n, el.options[j].value]); continue; }
+        this._d.push([n, el.value]);
+      }
+    }
+    FD.prototype.append = function (k, v) { this._d.push([String(k), String(v)]); };
+    FD.prototype.set = function (k, v) { this['delete'](k); this.append(k, v); };
+    FD.prototype['delete'] = function (k) { this._d = this._d.filter(function (x) { return x[0] !== String(k); }); };
+    FD.prototype.get = function (k) { for (var i = 0; i < this._d.length; i++) if (this._d[i][0] === String(k)) return this._d[i][1]; return null; };
+    FD.prototype.getAll = function (k) { return this._d.filter(function (x) { return x[0] === String(k); }).map(function (x) { return x[1]; }); };
+    FD.prototype.has = function (k) { return this.get(k) !== null; };
+    FD.prototype.forEach = function (cb, th) { var d = this._d.slice(); for (var i = 0; i < d.length; i++) cb.call(th, d[i][1], d[i][0], this); };
+    FD.prototype.entries = function () { var d = this._d.slice(), i = 0; var it = { next: function () { return i < d.length ? { value: d[i++], done: false } : { value: undefined, done: true }; } }; if (window.Symbol && Symbol.iterator) it[Symbol.iterator] = function () { return it; }; return it; };
+    window.FormData = FD;
+  })();
   var GHKEY = 'bujo.gh', REPO = 'ellyrm83/bullet-dati', COOKIE = 'bujo_gh';
   var SCRIPTS = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'moon.js', 'glow.js', 'rituali.js', 'identita.js', 'stickers.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'caratteri.js', 'scrivi.js', 'watch.js', 'spese-dati.js', 'spese.js', 'coach.js'];
   var VER = window.BUJO_IPAD_VER || '1';
