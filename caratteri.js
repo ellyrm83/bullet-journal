@@ -32,6 +32,7 @@ function applica() {
   const px = b => Math.round(b * c[1] * m * 10) / 10 + 'px', f = `font-family:${fam(c[0])}!important;font-style:normal!important;font-weight:400!important;letter-spacing:0!important;line-height:1.25!important;`;
   st.textContent = `html .hw,html .hw.pen,html .pen,html .entry .txt,html .scr-txt,html .linein input,html .ppaper .add input{${f}font-size:${px(21)}!important}
 html .plist.small .hw,html .hl .hw{font-size:${px(19)}!important}
+html .focusin,html .motto{font-family:${fam(c[0])}!important;font-style:normal;font-weight:400}
 html .sheet-card h3{${f}font-size:${px(27)}!important}
 html .entry .txt .time,html .entry .txt .muted{font-family:var(--sans);font-size:13px}`;
 }
@@ -60,6 +61,8 @@ function apri() {
 }
 A.caratteri = { apri, applica, scegli, tutti, lista: C, stile, ora: () => set().carattere || '' };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) applica(); });
+// il corsivo scelto da Elisa (lo stesso di "Il mio focus"); si cambia quando si vuole da Menu → Carattere
+if (!set().carattere && A.state().settings) A.state().settings.carattere = 'Dancing Script';
 setInterval(applica, 5000); // la scelta può arrivare da un altro dispositivo
 applica();
 })();

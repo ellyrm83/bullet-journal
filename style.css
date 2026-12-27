@@ -1256,3 +1256,4 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .carriga span{display:block;line-height:1.35;white-space:nowrap}.carriga small{color:var(--soft);font-size:12px}
 .carriga.on{background:var(--line);border-radius:12px}
 .carlista{max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+.hl{transform:none}

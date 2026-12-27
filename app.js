@@ -392,6 +392,8 @@ function migrate(id, toKey, mark = 'migrated') {
   save();
 }
 
+// i titoli tutti in MAIUSCOLO del calendario in corsivo si leggono male: a video "M7 Alitalia" (in Google restano com'erano)
+const bella = t => String(t || '').replace(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+/g, p => p.length > 3 && !/\d/.test(p) && p === p.toUpperCase() ? p.charAt(0) + p.slice(1).toLowerCase() : p);
 function entryHTML(e) {
   const sym = (SYMBOL[e.type] || SYMBOL.task)[e.status] || '•';
   return `<li class="entry ${e.type} ${e.status}" data-id="${e.id}">
@@ -410,7 +412,7 @@ function eventHTML(e, dayKey, compact) {
   const time = e.allDay ? (codeTime(e.title, dayKey) || (multi ? 'tutto il g.' : '')) : (sameDay(e.start, fromDk(dayKey)) ? hhmm(e.start) : 'cont.');
   return `<li class="entry event ${status}" data-ev="${esc(e.id)}" data-day="${dayKey}">
     <button class="bullet" data-act="evtoggle">${sym}</button>
-    <div class="txt"><span class="cal" style="background:${esc(e.color)}"></span>${time ? `<span class="time">${time}</span>` : ''}${esc(e.title)}${!compact && e.location ? ` <span class="muted">· ${esc(e.location)}</span>` : ''}</div>
+    <div class="txt"><span class="cal" style="background:${esc(e.color)}"></span>${time ? `<span class="time">${time}</span>` : ''}${esc(bella(e.title))}${!compact && e.location ? ` <span class="muted">· ${esc(e.location)}</span>` : ''}</div>
     ${compact ? '' : '<button class="more" data-act="evmenu">⋯</button>'}</li>`;
 }
 function addBar(key, placeholder) {
@@ -556,7 +558,7 @@ function plannerPage(d, key, evs, mine) {
   for (let h = h0; h <= h1; h++) {
     const here = timed.filter(e => e.start.getHours() === h);
     const mineH = mineAt.filter(x => atH(x) === h);
-    hours += `<div class="hr" onclick="" data-act="hradd" data-h="${h}" data-day="${key}"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(e.title)}</span></span>`).join('')}${mineH.map((x, i) => `<span class="hl entry event mine ${x.status}" data-id="${x.id}" data-act="menu" style="--hl:${HL[(h + i + 2) % HL.length]}"><i>${esc(x.at)}</i> <span class="hw${x.hand ? ' pen' : ''}">${esc(x.text)}</span></span>`).join('')}</div></div>`;
+    hours += `<div class="hr" onclick="" data-act="hradd" data-h="${h}" data-day="${key}"><b>${h}</b><div class="hrl">${here.map((e, i) => `<span class="hl entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(h + i) % HL.length]}"><i>${hhmm(e.start)}</i> <span class="hw">${esc(bella(e.title))}</span></span>`).join('')}${mineH.map((x, i) => `<span class="hl entry event mine ${x.status}" data-id="${x.id}" data-act="menu" style="--hl:${HL[(h + i + 2) % HL.length]}"><i>${esc(x.at)}</i> <span class="hw${x.hand ? ' pen' : ''}">${esc(x.text)}</span></span>`).join('')}</div></div>`;
   }
   const v = S.mood[key];
   return `<div class="planner">
@@ -565,7 +567,7 @@ function plannerPage(d, key, evs, mine) {
     <div class="ppaper">
       <div class="pphead"><div class="ppday"><span>${fmt(d, { weekday: 'long' })}</span><b>${d.getDate()}</b><span>${fmt(d, { month: 'long' })}</span></div>
         <div class="ppstick">${I.scene(I.SCENES[seed % I.SCENES.length], 74)}</div></div>
-      ${allDay.length ? `<div class="pallday">${allDay.map((e, i) => `<span class="tag2 entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(i + 3) % HL.length]}">${codeTime(e.title, key) ? `<i>${codeTime(e.title, key)}</i> ` : ''}<span class="hw">${esc(e.title)}</span></span>`).join('')}</div>` : ''}
+      ${allDay.length ? `<div class="pallday">${allDay.map((e, i) => `<span class="tag2 entry event" data-ev="${esc(e.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[(i + 3) % HL.length]}">${codeTime(e.title, key) ? `<i>${codeTime(e.title, key)}</i> ` : ''}<span class="hw">${esc(bella(e.title))}</span></span>`).join('')}</div>` : ''}
       <div class="pgrid2">
         <div class="pcolL">
           <section class="psec"><h3><span class="lbl" style="--lc:#E3D2EE">Le mie 3 cose</span></h3>
@@ -607,7 +609,7 @@ const evChip = (x, d, key, i) => {
   const first = sameDay(x.start, d), multi = eventDays(x).length > 1;
   const t = x.allDay ? (codeTime(x.title, key) || '') : first ? `${hhmm(x.start)}–${hhmm(x.end)}` : `fino ${hhmm(x.end)}`;
   shownEvents[x.id] = x;
-  return `<span class="hl entry event" data-ev="${esc(x.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[i % HL.length]}">${t ? `<i>${t}</i> ` : ''}<span class="hw">${esc(x.title)}</span></span>`;
+  return `<span class="hl entry event" data-ev="${esc(x.id)}" data-day="${key}" data-act="evmenu" style="--hl:${HL[i % HL.length]}">${t ? `<i>${t}</i> ` : ''}<span class="hw">${esc(bella(x.title))}</span></span>`;
 };
 const taskRow = x => `<li class="entry pl ${x.type} ${x.status}" data-id="${x.id}">${x.type === 'task' ? `<button class="pcirc" data-act="toggle">${x.status === 'done' ? '✓' : ''}</button>` : `<span class="pdash">${x.type === 'event' ? '○' : '–'}</span>`}<span class="hw">${x.prio ? '★ ' : ''}${esc(x.text)}</span><button class="more" data-act="menu">⋯</button></li>`;
 
@@ -688,7 +690,7 @@ async function vFuture() {
     big.forEach(x => shownEvents[x.id] = x);
     const mine = list(key);
     html += `<div class="card"><h2 style="text-transform:capitalize">${fmt(m, { month: 'long', year: 'numeric' })}</h2>
-      <ul class="entries">${big.map(x => `<li class="entry event"><span class="bullet">○</span><div class="txt"><span class="time">${x.start.getDate()}</span>${esc(x.title)}</div></li>`).join('')}${mine.map(entryHTML).join('')}</ul>
+      <ul class="entries">${big.map(x => `<li class="entry event"><span class="bullet">○</span><div class="txt"><span class="time">${x.start.getDate()}</span>${esc(bella(x.title))}</div></li>`).join('')}${mine.map(entryHTML).join('')}</ul>
       ${timed ? `<p class="muted">+ ${timed} appuntamenti in agenda · <a href="#" data-act="gomonth" data-month="${key}">vedi mese</a></p>` : ''}
       ${addBar(key, 'Aggiungi al futuro…')}</div>`;
   }
@@ -815,7 +817,7 @@ function entryMenu(id) {
 function eventMenu(id, day) {
   const e = shownEvents[id]; if (!e) return;
   const when = e.allDay ? 'Tutto il giorno' : `${fmt(e.start, { weekday: 'short', day: 'numeric', month: 'short' })} ${hhmm(e.start)}–${hhmm(e.end)}`;
-  sheet(`<h3>${esc(e.title)}</h3><p class="muted">${when} · ${esc(e.cal)}${e.location ? ' · ' + esc(e.location) : ''}</p>
+  sheet(`<h3>${esc(bella(e.title))}</h3><p class="muted">${when} · ${esc(e.cal)}${e.location ? ' · ' + esc(e.location) : ''}</p>
     ${e.description ? `<p style="font-size:14px;white-space:pre-wrap;max-height:120px;overflow:auto">${esc(e.description.replace(/<[^>]+>/g, ' '))}</p>` : ''}
     <div class="acts" data-ev="${esc(id)}" data-day="${day}">
     ${e.scrivo ? `<button data-act="e-edit"><b>✎</b>Correggi il testo</button>
