@@ -19,6 +19,7 @@ const GROUPS = [
     ['Abitudini', 'habit', 'tracker e umore', view('habits')]
   ]],
   ['La mia era', '#EFE1EC', [
+    ['La nuova me', 'sparkle', 'chi divento, una scelta al giorno', go('identita', 'home')],
     ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
     ['Diario', 'book', 'la domanda del giorno', go('glow', 'diario')],
     ['Analisi', 'chart', 'come è andata la settimana', go('glow', 'settimana')],

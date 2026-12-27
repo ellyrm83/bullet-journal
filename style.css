@@ -1297,3 +1297,14 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .gentry{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed rgba(0,0,0,.1);padding:8px 0;font:inherit;color:inherit;cursor:pointer}
 .gentry small{display:block;font-size:12px;opacity:.7}.gentry span{display:block;font-size:13px;opacity:.85}
 .rrow>span{flex:1;text-align:left}
+
+/* ---------- La nuova me ---------- */
+.nme label{display:block;font-size:13px;font-weight:600;margin:12px 0 0}
+.nme textarea,.nme input{width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400;padding:9px;border:1px solid rgba(0,0,0,.14);border-radius:10px;background:rgba(255,255,255,.75)}
+.nme .btn{margin-top:8px}.nme .btn.ghost{background:#efe6f3;color:#6b4c7a}
+.nme form.grow{gap:8px}.nme form.grow .btn{margin:4px 0 0;flex:none}
+.nmadd{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nmadd small{width:100%;font-size:12px}
+.nmhab{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed rgba(0,0,0,.1)}
+.nmhab span{flex:1 1 100%;font-size:14.5px}
+.nmdel{margin-left:auto;background:none;border:0;font-size:20px;color:#a08aa8;cursor:pointer}
+.nmpill{border:1px solid #e3c6d3;background:#fff;color:#7A2E4C;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.nmpill.on{background:#F4C3D1;border-color:#F4C3D1}
