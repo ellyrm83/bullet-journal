@@ -21,9 +21,18 @@ const GROUPS = [
   ['La mia era', '#EFE1EC', [
     ['La nuova me', 'sparkle', 'chi divento, una scelta al giorno', go('identita', 'home')],
     ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
-    ['Diario', 'book', 'la domanda del giorno', go('glow', 'diario')],
+    ['Diario', 'book', 'la tua pagina di oggi', go('glow', 'diario')],
     ['Analisi', 'chart', 'come è andata la settimana', go('glow', 'settimana')],
     ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
+  ]],
+  ['Il mio 2027', '#F7D6E2', [
+    ['La mia figura', 'heart', 'sonno, acqua, umore, cose fatte', go('anno', 'oggi')],
+    ['Foto del giorno', 'camera', 'il foglio del mese da stampare', go('anno', 'foto')],
+    ['Vision board', 'star', 'foto e frasi del tuo anno', go('anno', 'vision')],
+    ['Obiettivi in passi', 'chart', 'ogni giorno il passo da fare', go('anno', 'obiettivi')],
+    ['Ruota della vita', 'sun', 'come va, mese dopo mese', go('anno', 'ruota')],
+    ['Ciclo', 'moon', 'fasi, come ti senti, cosa aiuta', go('anno', 'ciclo')],
+    ['Quaderni', 'book', 'da scrivere o da stampare', go('anno', 'quaderni')]
   ]],
   ['Rituali', '#E4DCEF', [
     ['Fasi della luna', 'moon', 'oggi e le prossime fasi', go('rituali', 'fasi')],
