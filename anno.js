@@ -344,7 +344,7 @@ function stampaQuaderno(id) {
   stampa([`<div class="ppage pquad"><h1 class="pft">${esc(q.n)}</h1>${b}</div>`], 'A5');
 }
 
-A.anno = { livelli, disegno, apriZona, passoDi, pct, foto: k => foto(k) };
+A.anno = { livelli, disegno, apriZona, passoDi, pct, foto: k => foto(k), imgBox, scegliFoto, put: (k, v) => DB.put(k, v).then(() => { cache[k] = v; }), del: k => DB.del(k).then(() => { delete cache[k]; }) };
 A.views.anno = () => ({ oggi: vOggi, foto: vFoto, vision: vVision, obiettivi: vObiettivi, ruota: vRuota, ciclo: vCiclo, soldi: vSoldi, quaderni: vQuaderni }[sub] || vOggi)();
 
 // ---------- in cima a Oggi ----------
