@@ -17,6 +17,7 @@ const GROUPS = [
     ['Mese', 'calendar', 'giorno per giorno', view('month')],
     ['Futuro', 'future', 'i prossimi 6 mesi', view('future')],
     ['Abitudini', 'habit', 'tracker e umore', view('habits')],
+    ['Il mio quaderno', 'book', 'le pagine da copiare a mano', go('quaderno', 'imposta')],
     ['Parla e annoto', 'mic', 'dillo a voce, va in agenda', go('extra', 'parla')],
     ['Il mese a riquadri', 'order', 'tutto il mese in una pagina', go('extra', 'mese')],
     ['Anno a colpo d\'occhio', 'calendar', '12 mesi e date importanti', go('extra', 'annuale')],
