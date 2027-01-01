@@ -344,6 +344,7 @@ function stampaQuaderno(id) {
   stampa([`<div class="ppage pquad"><h1 class="pft">${esc(q.n)}</h1>${b}</div>`], 'A5');
 }
 
+A.anno = { livelli, disegno, apriZona, passoDi, pct, foto: k => foto(k) };
 A.views.anno = () => ({ oggi: vOggi, foto: vFoto, vision: vVision, obiettivi: vObiettivi, ruota: vRuota, ciclo: vCiclo, soldi: vSoldi, quaderni: vQuaderni }[sub] || vOggi)();
 
 // ---------- in cima a Oggi ----------
@@ -376,7 +377,7 @@ document.addEventListener('click', async e => {
   switch (ds.an) {
     case 'nav': return go(ds.s);
     case 'day': return go('oggi', ds.k);
-    case 'zona': return apriZona(ds.z, arg || k);
+    case 'zona': return apriZona(ds.z, ds.k || (sub === 'oggi' && arg) || k);
     case 'zchiudi': zAperta = null; return A.closeSheet();
     case 'tk': { const e2 = (A.state().logs[ds.k] || []).find(x => x.id === ds.id); if (e2) { e2.status = e2.status === 'done' ? 'open' : 'done'; A.save(); A.render(); } return; }
     case 'fme': return scegliFoto(async v => { await DB.put('me', v); cache.me = v; n.q.figFoto = 1; A.save(); A.render(); A.flash('Scegli una foto intera, dalla testa ai piedi ✦'); });
