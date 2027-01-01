@@ -26,7 +26,7 @@ const GROUPS = [
     ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
   ]],
   ['Il mio 2027', '#F7D6E2', [
-    ['La mia figura', 'heart', 'sonno, acqua, umore, cose fatte', go('anno', 'oggi')],
+    ['Il mio 2027', 'heart', 'la tua giornata e tutto l\'anno', go('anno', 'oggi')],
     ['Foto del giorno', 'camera', 'il foglio del mese da stampare', go('anno', 'foto')],
     ['Vision board', 'star', 'foto e frasi del tuo anno', go('anno', 'vision')],
     ['Obiettivi in passi', 'chart', 'ogni giorno il passo da fare', go('anno', 'obiettivi')],

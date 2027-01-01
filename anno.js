@@ -39,7 +39,7 @@ const cache = {};
 function foto(k) { // restituisce subito quello che c'è, poi riempie le immagini quando arrivano
   if (k in cache) return cache[k];
   cache[k] = null;
-  DB.get(k).then(v => { cache[k] = v || ''; if (v) document.querySelectorAll(`[data-img="${k}"]`).forEach(el => { el.style.backgroundImage = `url(${v})`; el.classList.add('has'); }); });
+  DB.get(k).then(v => { cache[k] = v || ''; if (v) { document.querySelectorAll(`[data-img="${k}"]`).forEach(el => { el.style.backgroundImage = `url(${v})`; el.classList.add('has'); }); document.querySelectorAll(`img[data-src="${k}"]`).forEach(el => { el.src = v; }); } });
   return null;
 }
 const imgBox = (k, cls = '') => { const v = foto(k); return `<div class="aimg ${cls} ${v ? 'has' : ''}" data-img="${k}" style="${v ? `background-image:url(${v})` : ''}"></div>`; };
@@ -67,10 +67,9 @@ const cur = () => (document.querySelector('#tabs .active') || {}).dataset?.view;
 A.sub = (old => () => (cur() === 'anno' ? 'anno:' + sub + ':' + (arg || '') : old()))(A.sub || (() => ''));
 function go(s, a = null) { sub = s || 'oggi'; arg = a; A.setView('anno'); window.scrollTo(0, 0); }
 A.goto = A.goto || {}; A.goto.anno = go;
-const TABS = [['oggi', 'La mia figura'], ['foto', 'Foto del giorno'], ['vision', 'Vision board'], ['obiettivi', 'Obiettivi'], ['ruota', 'Ruota della vita'], ['ciclo', 'Ciclo'], ['soldi', 'Soldi'], ['quaderni', 'Quaderni']];
 function shell(title, sub2, body) {
-  return `<div class="glow anno"><div class="anav">${TABS.map(([k, l]) => `<button data-an="nav" data-s="${k}" class="${sub === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="ghead"><div><h1>${title}</h1>${sub2 ? `<div class="gsub">${sub2}</div>` : ''}</div></div>${body}</div>`;
+  const back = sub === 'oggi' ? '' : `<button class="aback" data-an="nav" data-s="oggi">‹ Il mio ${Y}</button>`;
+  return `<div class="glow anno">${back}<div class="ghead"><div><h1>${title}</h1>${sub2 ? `<div class="gsub">${sub2}</div>` : ''}</div></div>${body}</div>`;
 }
 
 // ---------- la mia figura ----------
@@ -88,41 +87,92 @@ function livelli(k) {
     missioni: tot ? ok / tot : 0, fatti: ok, tot
   };
 }
-const GR = '#d9d4d6';
-function figura(L, size = 230) {
-  const z = (lv, c) => `fill="${c}" fill-opacity="${lv ? 0.25 + 0.75 * lv : 0}"`;
-  return `<svg class="afig keep" width="${size * 0.62}" height="${size}" viewBox="0 0 124 200" aria-hidden="true">
-    <g fill="${GR}" stroke="#bfb8bb" stroke-width=".8">
-      <path d="M62 8c-15 0-24 11-23 26 1 9 3 16 2 24 9-4 33-4 42 0-1-8 1-15 2-24 1-15-8-26-23-26z"/>
-      <ellipse cx="62" cy="32" rx="14" ry="17"/>
-      <path d="M40 58c6-6 38-6 44 0l6 44c-9 6-47 6-56 0z"/>
-      <path d="M40 60c-8 4-12 14-14 30l-4 34 7 1 7-32 6-20z"/><path d="M84 60c8 4 12 14 14 30l4 34-7 1-7-32-6-20z"/>
-      <path d="M38 104h48l-4 88h-14l-6-70-6 70H42z"/>
-    </g>
-    <g stroke="none">
-      <path ${z(L.sonno, '#b28bd1')} d="M62 8c-15 0-24 11-23 26 1 9 3 16 2 24 9-4 33-4 42 0-1-8 1-15 2-24 1-15-8-26-23-26z"/>
-      <ellipse ${z(L.sonno, '#f1c9a8')} cx="62" cy="32" rx="14" ry="17"/>
-      <path ${z(L.umore, '#ee8fae')} d="M40 58c6-6 38-6 44 0l6 44c-9 6-47 6-56 0z"/>
-      <path ${z(L.acqua, '#7fb8e0')} d="M40 60c-8 4-12 14-14 30l-4 34 7 1 7-32 6-20z"/><path ${z(L.acqua, '#7fb8e0')} d="M84 60c8 4 12 14 14 30l4 34-7 1-7-32-6-20z"/>
-      <path ${z(L.missioni, '#f2b45c')} d="M38 104h48l-4 88h-14l-6-70-6 70H42z"/>
-    </g></svg>`;
+// la figura: disegnata a colori; sotto c'è la stessa in grigio, e ogni fascia (testa, busto, fianchi, gambe) si colora con la sua parte della giornata
+const BANDE = [['sonno', 0, .2], ['umore', .2, .45], ['acqua', .45, .6], ['missioni', .6, 1]];
+let fid = 0;
+function disegno() {
+  const sk = '#e8b896', sk2 = '#d99d7b', hr = '#4a2d21', hr2 = '#6b4331', sw = '#f2a7bb', sw2 = '#e08aa3', tr = '#eadfcb', tr2 = '#d5c5aa';
+  return `<ellipse cx="100" cy="468" rx="58" ry="6" fill="#000" opacity=".07"/>
+    <path fill="${hr}" d="M70 44C66 80 64 120 60 168c12 8 26 4 32-8h16c6 12 20 16 32 8-4-48-6-88-10-124-6-26-54-26-60 0z"/>
+    <path fill="${sk2}" d="M91 78h18l1 26H90z"/>
+    <path fill="${tr}" d="M66 212h68l4 88c4 50 8 100 10 146h-40c-2-46-4-106-7-154h-2c-3 48-5 108-7 154H52c2-46 6-96 10-146z"/>
+    <path fill="${tr2}" d="M99 292c-3 48-5 108-7 154h-6c2-46 5-100 9-152zM134 230l4 70c4 50 8 100 10 146h-8c-2-46-5-96-9-146z" opacity=".8"/>
+    <path fill="${tr2}" d="M66 212h68v7H66z"/>
+    <path fill="#fbfaf8" stroke="#d9d4cf" stroke-width="1" d="M52 444c-2 12 4 18 22 18 16 0 20-6 18-18zM148 444c2 12-4 18-22 18-16 0-20-6-18-18z"/>
+    <path fill="${sw}" d="M62 104c12-8 26-8 38-6 12-2 26-2 38 6 6 36 2 76-4 114H66c-6-38-10-78-4-114z"/>
+    <path fill="${sw2}" d="M66 206h68v12H66zM122 110c8 30 8 70 4 100h8c4-36 6-72 0-104z" opacity=".55"/>
+    <path fill="${sw}" d="M62 104c-10 6-14 36-16 76-2 30-2 56 0 72h14c0-26 2-56 6-86 2-20 4-40 4-52zM138 104c10 6 14 36 16 76 2 30 2 56 0 72h-14c0-26-2-56-6-86-2-20-4-40-4-52z"/>
+    <path fill="${sw2}" d="M46 240h14v12H46zM140 240h14v12h-14z"/>
+    <ellipse fill="${sk}" cx="53" cy="262" rx="7" ry="11"/><ellipse fill="${sk}" cx="147" cy="262" rx="7" ry="11"/>
+    <path fill="${sk}" d="M91 100l9 16 9-16z"/>
+    <ellipse fill="${sk}" cx="100" cy="56" rx="21" ry="26"/>
+    <path fill="${hr2}" d="M78 52c0-28 44-28 44 0-6-12-18-18-22-18-4 6-14 12-22 18zM79 48c-5 22-5 52-9 82 6-20 10-50 14-78zM121 48c5 22 5 52 9 82-6-20-10-50-14-78z"/>
+    <path fill="none" stroke="${hr}" stroke-width="1.4" stroke-linecap="round" d="M88 49q4-2 8 0M104 49q4-2 8 0"/>
+    <ellipse fill="#3a2a24" cx="92" cy="56" rx="1.8" ry="2.2"/><ellipse fill="#3a2a24" cx="108" cy="56" rx="1.8" ry="2.2"/>
+    <path fill="none" stroke="${sk2}" stroke-width="1.2" stroke-linecap="round" d="M100 58v7l-2 1"/>
+    <path fill="#c66f72" d="M94 71q6 4 12 0-6 2-12 0z"/>
+    <circle cx="88" cy="65" r="4" fill="#f08c8c" opacity=".18"/><circle cx="112" cy="65" r="4" fill="#f08c8c" opacity=".18"/>`;
 }
-const pct = L => Math.round((L.sonno + L.acqua + L.umore + L.missioni) / 4 * 100);
+function figura(L, size = 340) {
+  const id = 'af' + (++fid), H = 480, f = disegno();
+  return `<svg class="afig keep" width="${Math.round(size * 200 / H)}" height="${size}" viewBox="0 0 200 ${H}" aria-hidden="true">
+    <defs><filter id="${id}g"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".55" intercept=".4"/><feFuncG type="linear" slope=".55" intercept=".4"/><feFuncB type="linear" slope=".55" intercept=".4"/></feComponentTransfer></filter>
+    ${BANDE.map(([k, a, b]) => `<clipPath id="${id}${k}"><rect x="0" y="${a * H}" width="200" height="${(b - a) * H}"/></clipPath>`).join('')}</defs>
+    <g filter="url(#${id}g)">${f}</g>
+    ${BANDE.map(([k]) => L[k] ? `<g clip-path="url(#${id}${k})" opacity="${(0.3 + 0.7 * L[k]).toFixed(2)}">${f}</g>` : '').join('')}</svg>`;
+}
+function figuraFoto(L, size = 340) { // la tua foto, in grigio, che si colora a fasce
+  foto('me');
+  const v = cache.me || '';
+  return `<div class="afphoto" style="height:${size}px"><img data-src="me" src="${v}" class="g">
+    ${BANDE.map(([k, a, b]) => L[k] ? `<div class="afband" style="top:${a * 100}%;height:${(b - a) * 100}%;opacity:${(0.3 + 0.7 * L[k]).toFixed(2)}"><div style="top:${-a / (b - a) * 100}%;height:${100 / (b - a)}%"><img data-src="me" src="${v}"></div></div>` : '').join('')}</div>`;
+}
+const fig = (L, size) => (N().q.figFoto ? figuraFoto(L, size) : figura(L, size));
+const pct = L => Math.round((L.sonno + L.umore + L.acqua + L.missioni) / 4 * 100);
 const MOODN = ['giù', 'così così', 'ok', 'bene', 'benissimo'];
+const durata = h => `${Math.floor(h)} h${Math.round((h % 1) * 60) ? ' ' + Math.round((h % 1) * 60) : ''}`;
+function bolle(L) {
+  const b = (k, cls, nome, val) => `<button class="abolla ${cls} ${L[k] ? 'on' : ''}" data-an="zona" data-z="${k}"><b>${nome}</b><small>${val || 'Tocca'}</small></button>`;
+  return b('sonno', 'b1', 'Sonno', L.ore ? durata(L.ore) : '') + b('umore', 'b2', 'Mi sento', L.mood ? MOODN[L.mood - 1] : '') +
+    b('acqua', 'b3', 'Acqua', L.bicchieri ? L.bicchieri + '/8' : '') + b('missioni', 'b4', 'Cose fatte', L.tot ? L.fatti + '/' + L.tot : '');
+}
+function zona(z, k) {
+  const L = livelli(k), n = N(), s = n.sonno[k] || {}, S = A.state();
+  const chiudi = `<button class="btn" data-an="zchiudi" style="width:100%;margin-top:14px">Fatto</button>`;
+  if (z === 'sonno') return `<h3>Quanto hai dormito?</h3><div class="asleep"><label>A letto<input type="time" data-as="da" data-k="${k}" value="${esc(s.da || '')}"></label><label>Sveglia<input type="time" data-as="a" data-k="${k}" value="${esc(s.a || '')}"></label></div><p class="muted">${L.ore ? 'Hai dormito <b>' + durata(L.ore) + '</b>' : ''}</p>${chiudi}`;
+  if (z === 'umore') return `<h3>Come ti senti?</h3><div class="amood">${MOODN.map((m, i) => `<button data-act="mood" data-v="${i + 1}" data-day="${k}" class="${L.mood === i + 1 ? 'on' : ''}">${I.mood(i + 1, 34)}<small>${m}</small></button>`).join('')}</div>${chiudi}`;
+  if (z === 'acqua') return `<h3>Quanta acqua?</h3><div class="awater">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button data-an="acqua" data-k="${k}" data-v="${i}" class="${i <= L.bicchieri ? 'on' : ''}">${ic('drop', 22)}</button>`).join('')}</div><p class="muted">${L.bicchieri} bicchieri su 8</p>${chiudi}`;
+  const tasks = (S.logs[k] || []).filter(e => e.type === 'task' && e.status !== 'cancelled' && e.status !== 'migrated'), p = passoDi(k);
+  return `<h3>Cose fatte</h3>${p ? `<button class="apasso ${p.done ? 'on' : ''}" data-an="passo" data-o="${p.o.id}" data-p="${p.id}"><span>${p.done ? '✓' : '○'}</span><span><small>passo di oggi · ${esc(p.o.t)}</small><b>${esc(p.t)}</b></span></button>` : ''}
+    ${tasks.map(e => `<div class="apassorow ${e.status === 'done' ? 'on' : ''}"><button data-an="tk" data-k="${k}" data-id="${e.id}">${e.status === 'done' ? '✓' : '○'}</button><span>${esc(e.text || '')}</span></div>`).join('')}
+    ${!p && !tasks.length ? '<p class="muted">Oggi non hai cose da fare segnate. Le aggiungi nella pagina Oggi, oppure dividi un obiettivo in passi.</p>' : ''}${chiudi}`;
+}
+let zAperta = null;
+function apriZona(z, k) { zAperta = { z, k }; A.sheet(`<div class="azona">${zona(z, k)}</div>`); }
+A.afterRender = A.afterRender || [];
+A.afterRender.push(() => { const sh = document.getElementById('sheet'); if (zAperta && sh && !sh.classList.contains('hidden') && document.querySelector('#sheetCard .azona')) document.querySelector('#sheetCard .azona').innerHTML = zona(zAperta.z, zAperta.k); else zAperta = null; });
+
 function vOggi() {
-  const k = arg || dk(today()), L = livelli(k), n = N(), s = n.sonno[k] || {}, p = passoDi(k);
+  const k = arg || dk(today()), L = livelli(k), n = N(), p = passoDi(k);
   const prev = dk(addDays(fromDk(k), -1)), next = dk(addDays(fromDk(k), 1));
+  const F = n.ciclo.inizi.length ? faseDi(dk(today())) : null, rm = n.ruota[mk(today())] || [], rv = rm.filter(Boolean);
+  const obT = n.obiettivi.filter(o => !o.chiuso).length;
+  const tile = (s2, icn, t, info, extra = '') => `<button class="atile" data-an="nav" data-s="${s2}">${extra || `<span class="mic">${ic(icn)}</span>`}<b>${t}</b><small>${info}</small></button>`;
   const body = `<div class="grow gweek"><button class="gback" data-an="day" data-k="${prev}">‹</button><span>${k === dk(today()) ? 'Oggi' : fmt(fromDk(k), { weekday: 'long' }) + ' ' + dIt(k)}</span><button class="gback" data-an="day" data-k="${next}">›</button></div>
-    <div class="gcard afcard"><div class="afwrap">${figura(L)}<div class="afpct"><b>${pct(L)}%</b><small>la tua giornata</small></div></div>
-      <div class="aflegend"><span style="--c:#b28bd1">Sonno</span><span style="--c:#ee8fae">Come mi sento</span><span style="--c:#7fb8e0">Acqua</span><span style="--c:#f2b45c">Cose fatte</span></div>
-      <p class="muted small" style="text-align:center">Parti in grigio: ogni cosa che fai per te accende un pezzo di colore.</p></div>
-    <div class="gcard"><h2>Sonno</h2><div class="asleep"><label>A letto<input type="time" data-as="da" data-k="${k}" value="${esc(s.da || '')}"></label><label>Sveglia<input type="time" data-as="a" data-k="${k}" value="${esc(s.a || '')}"></label></div>
-      <p class="muted">${L.ore ? `Hai dormito <b>${Math.floor(L.ore)} h ${Math.round((L.ore % 1) * 60)} min</b>` : 'Scrivi a che ora sei andata a letto e quando ti sei svegliata.'}</p></div>
-    <div class="gcard"><h2>Acqua</h2><div class="awater">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button data-an="acqua" data-k="${k}" data-v="${i}" class="${i <= L.bicchieri ? 'on' : ''}" aria-label="${i} bicchieri">${ic('drop', 22)}</button>`).join('')}</div><p class="muted">${L.bicchieri} bicchieri su 8</p></div>
-    <div class="gcard"><h2>Come mi sento</h2><div class="amood">${MOODN.map((m, i) => `<button data-act="mood" data-v="${i + 1}" data-day="${k}" class="${L.mood === i + 1 ? 'on' : ''}">${I.mood(i + 1, 30)}<small>${m}</small></button>`).join('')}</div></div>
-    <div class="gcard"><h2>Cose fatte</h2><p class="muted">${L.tot ? `${L.fatti} su ${L.tot}: le cose da fare della giornata${p ? ' più il passo del tuo obiettivo' : ''}.` : 'Le cose da fare della giornata si segnano nella pagina Oggi.'}</p>
-      ${p ? `<button class="apasso ${p.done ? 'on' : ''}" data-an="passo" data-o="${p.o.id}" data-p="${p.id}"><span>${p.done ? '✓' : '○'}</span><span><small>${esc(p.o.t)}</small><b>${esc(p.t)}</b></span></button>` : `<button class="glink" data-an="nav" data-s="obiettivi">Dividi un obiettivo in passi ›</button>`}</div>`;
-  return shell('La mia figura', 'sonno, acqua, umore, cose fatte', body);
+    <div class="gcard afcard"><div class="afstage">${fig(L)}${bolle(L)}</div>
+      <div class="afpct"><b>${pct(L)}%</b> <small>parti in grigio, ti riempi di colore</small></div>
+      <div class="grow" style="justify-content:center"><button class="glink" data-an="fme">${n.q.figFoto ? 'Cambia la mia foto' : 'Usa una mia foto'}</button>${n.q.figFoto ? '<button class="glink" data-an="fmeno">Torna al disegno</button>' : ''}</div></div>
+    ${p ? `<button class="apasso ${p.done ? 'on' : ''}" data-an="passo" data-o="${p.o.id}" data-p="${p.id}"><span>${p.done ? '✓' : '○'}</span><span><small>il passo di oggi · ${esc(p.o.t)}</small><b>${esc(p.t)}</b></span></button>` : ''}
+    <div class="atiles">
+      ${tile('foto', 'camera', 'Foto del giorno', n.foto[dk(today())] ? 'fatta oggi ✓' : 'aggiungi quella di oggi', n.foto[dk(today())] ? imgBox('f:' + dk(today()), 'tile') : '')}
+      ${tile('vision', 'star', 'Vision board', n.vision.length ? n.vision.length + ' tra foto e frasi' : 'foto e frasi del tuo anno')}
+      ${tile('obiettivi', 'chart', 'Obiettivi', obT ? obT + ' in corso' : 'dividili in passi')}
+      ${tile('ruota', 'sun', 'Ruota della vita', rv.length ? 'media ' + (rv.reduce((a, b) => a + b, 0) / rv.length).toFixed(1) + ' questo mese' : 'com\'è questo mese?')}
+      ${tile('ciclo', 'moon', 'Ciclo', F ? 'giorno ' + F.g + ' · ' + FASI[F.f].n.toLowerCase() : 'segna il primo giorno')}
+      ${tile('soldi', 'heart', 'Soldi', 'apri Quanto resta')}
+      ${tile('quaderni', 'book', 'Quaderni', 'da scrivere o stampare')}
+    </div>`;
+  return shell(`Il mio ${Y}`, 'tutto il tuo anno, in un posto', body);
 }
 
 // ---------- foto del giorno ----------
@@ -300,7 +350,7 @@ A.views.anno = () => ({ oggi: vOggi, foto: vFoto, vision: vVision, obiettivi: vO
 A.dayTop.push(key => {
   if (key !== dk(today())) return '';
   const p = passoDi(key), L = livelli(key), c = N().ciclo, F = c.inizi.length ? faseDi(key) : null;
-  let h = `<button class="card lunacard" data-an="nav" data-s="oggi">${figura(L, 52)}<span><b>La mia giornata · ${pct(L)}%</b><small>${p && !p.done ? 'Passo di oggi: ' + esc(p.t) : 'sonno, acqua, umore, cose fatte'}</small></span><span class="glink">›</span></button>`;
+  let h = `<button class="card lunacard" data-an="nav" data-s="oggi">${fig(L, 56)}<span><b>La mia giornata · ${pct(L)}%</b><small>${p && !p.done ? 'Passo di oggi: ' + esc(p.t) : 'sonno, acqua, umore, cose fatte'}</small></span><span class="glink">›</span></button>`;
   if (F && (F.f === 'mestruale' || F.g >= F.len - 2)) h += `<button class="card lunacard" data-an="nav" data-s="ciclo"><span><b>Ciclo · ${FASI[F.f].n}</b><small>giorno ${F.g}</small></span><span class="glink">›</span></button>`;
   if (key.slice(5) >= '12-01' && N().q['lettera-t']) h += `<button class="card lunacard" data-an="qopen" data-id="lettera"><span><b>È dicembre: rileggi la tua lettera</b><small>l'hai scritta a inizio anno</small></span><span class="glink">›</span></button>`;
   return h;
@@ -326,6 +376,11 @@ document.addEventListener('click', async e => {
   switch (ds.an) {
     case 'nav': return go(ds.s);
     case 'day': return go('oggi', ds.k);
+    case 'zona': return apriZona(ds.z, arg || k);
+    case 'zchiudi': zAperta = null; return A.closeSheet();
+    case 'tk': { const e2 = (A.state().logs[ds.k] || []).find(x => x.id === ds.id); if (e2) { e2.status = e2.status === 'done' ? 'open' : 'done'; A.save(); A.render(); } return; }
+    case 'fme': return scegliFoto(async v => { await DB.put('me', v); cache.me = v; n.q.figFoto = 1; A.save(); A.render(); A.flash('Scegli una foto intera, dalla testa ai piedi ✦'); });
+    case 'fmeno': n.q.figFoto = 0; A.save(); return A.render();
     case 'acqua': n.acqua[ds.k] = (n.acqua[ds.k] || 0) === +ds.v ? +ds.v - 1 : +ds.v; A.save(); return A.render();
     case 'passo': case 'ptog': { const p = o && o.passi.find(x => x.id === ds.p); if (!p) return; p.done = p.done ? '' : k; A.save(); if (p.done) A.flash('Un passo in più ✦'); return A.render(); }
     case 'pdel': o.passi = o.passi.filter(x => x.id !== ds.p); A.save(); return A.render();
