@@ -1409,3 +1409,6 @@ textarea.lined{background-image:repeating-linear-gradient(transparent 0 27px,var
 .aimg.tile{width:100%;padding-top:55%;margin-bottom:4px}
 .azona h3{margin-top:0}.azona .amood button{padding:8px 2px}
 .anno>.apasso{margin-bottom:12px}
+/* titolo in alto col tema Strega: non deve tagliare la B */
+html.th-witch:not(.th-dark) .top .brand{font-size:18px!important;letter-spacing:0!important;overflow:visible}
+@media (max-width:360px){html.th-witch:not(.th-dark) .top .brand{font-size:15px!important}}
