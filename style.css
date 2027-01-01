@@ -1515,7 +1515,7 @@ html.th-witch:not(.th-dark) .top .brand{font-size:18px!important;letter-spacing:
 .crgoal em{font-style:normal;font-size:12px;opacity:.7}
 .crmsg{display:flex;align-items:center;gap:10px;background:#fde9a8;border-radius:20px;padding:10px 14px;margin:8px 0 10px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}.crmsg b{font-size:15.5px;color:#4a3d6a}
 .crnavs{display:flex;flex-wrap:wrap;margin:0 -3px}
-.crnav{width:calc(33.33% - 6px);margin:3px;box-sizing:border-box;border:0;border-radius:16px;background:#d9cff3;padding:9px 4px;font:inherit;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.crnav{width:calc(25% - 6px);margin:3px;box-sizing:border-box;border:0;border-radius:16px;background:#d9cff3;padding:9px 4px;font:inherit;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 .crnav span{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;color:#6b5a9a}.crnav b{font-size:13px;color:#4a3d6a}
 .crall{font-size:15px;margin:6px 4px 10px;color:var(--gd)}
 

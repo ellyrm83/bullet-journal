@@ -102,11 +102,13 @@ A.cruscotto = async () => {
     <div class="crmsg">${stella}<b>${frase}</b></div>
     <div class="crnavs">
       ${sc('Oggi', ic('today', 22), 'day', '', 'data-act="goday" data-day="' + k + '"')}
+      ${sc('Quaderno', ic('book', 22), 'quaderno', 'imposta')}
       ${sc('Famiglia', ic('heart', 22), 'extra', 'contatti')}
       ${sc('Self-care', ic('sparkle', 22), 'glow', 'oggi')}
       ${sc('Il mio 2027', ic('star', 22), 'anno', 'oggi')}
       ${sc('Casa', ic('finestra', 22), 'extra', 'casa')}
       ${sc('Soldi', ic('jar', 22), 'soldi', '')}
+      ${sc('Manifesta', ic('moon', 22), 'manif', 'leggi')}
     </div>
   </div>`;
 };
