@@ -84,7 +84,7 @@ A.cruscotto = async () => {
   const frase = FRASI[(today().getDate() + today().getMonth() * 3) % FRASI.length];
   const sc = (l, icn, m, s2, extra = '') => `<button class="crnav" data-cr="go" data-m="${m}" data-s="${s2}" ${extra}><span>${icn}</span><b>${l}</b></button>`;
   return `<div class="crpage">
-    <div class="crhead">${avatar()}<div><div class="crhi">Ciao, ${esc(nome)}! 👋</div><div class="crdate">${saluto} · ${fmt(today(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div></div>
+    <div class="crhead"><div><div class="crhi">Ciao, ${esc(nome)}! 👋</div><div class="crdate">${saluto} · ${fmt(today(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div></div>
     <div class="crtiles">${tiles}</div>
     <div class="crrow">
       <div class="crcard"><div class="crt"><h3>Oggi</h3><button class="glink" data-act="goday" data-day="${k}">apri ›</button></div>
