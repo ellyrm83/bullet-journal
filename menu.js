@@ -38,6 +38,13 @@ const GROUPS = [
     ['Ciclo', 'moon', 'fasi, come ti senti, cosa aiuta', go('anno', 'ciclo')],
     ['Quaderni', 'book', 'da scrivere o da stampare', go('anno', 'quaderni')]
   ]],
+  ['Manifesta', '#F9DDE6', [
+    ['Le leggi della manifestazione', 'sparkle', 'una legge al giorno, domanda e gesto', go('manif', 'leggi')],
+    ['Affermazione del giorno', 'heart', 'le tue frasi, una al giorno', go('manif', 'aff')],
+    ['Rituale di luna nuova', 'moon', 'semina e raccogli con la luna', go('manif', 'luna')],
+    ['Chiudo l\'anno, scrivo il nuovo', 'pen', 'pagine guidate', go('manif', 'anno')],
+    ['Menù della settimana', 'tazza', 'pranzi, cene e spesa', go('manif', 'menu')]
+  ]],
   ['Rituali', '#E4DCEF', [
     ['Fasi della luna', 'moon', 'oggi e le prossime fasi', go('rituali', 'fasi')],
     ['Lune piene', 'moon', "le 12 lune dell'anno", go('glow', 'lune')],
