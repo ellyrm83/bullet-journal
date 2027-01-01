@@ -11,7 +11,12 @@ window.BUJO_THEME = {
   get: theme,
   set(t) { try { localStorage.setItem(KEY, t); } catch {} location.reload(); }
 };
-if (!isWitch()) return;
+// colore del journal (sui temi chiari): ricolora i rosa nella tinta scelta
+const colore = () => { try { return localStorage.getItem('bujo.colore') || 'rosa'; } catch { return 'rosa'; } };
+const TINTE = { ocra: [38, .62], salvia: [105, .24], blu: [212, .45], malva: [292, .26], nude: [16, .38], grigio: [300, .03] };
+const MODE = isWitch() ? 'dark' : TINTE[colore()] ? 'tint' : null;
+window.BUJO_THEME.colore = colore;
+if (!MODE) return;
 
 // ---------- conversione dei colori ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -46,6 +51,11 @@ const towards = (h, t, k) => { let d = ((t - h + 540) % 360) - 180; return h + d
 // kind: 'ui' per testi, sfondi e bordi; 'art' per le illustrazioni (diventano "pietre preziose" su fondo scuro)
 function mapColor(rgba, kind) {
   const [h, s, l] = toHsl(rgba);
+  if (MODE === 'tint') {
+    if (s < .14 || !(h >= 285 || h <= 22)) return rgba[3] < 1 ? `rgba(${rgba[0]},${rgba[1]},${rgba[2]},${rgba[3]})` : '#' + rgba.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+    const [th, ts] = TINTE[colore()], [r2, g2, b2] = fromHsl(th, clamp(s * ts / .6, 0, .9), l);
+    return rgba[3] < 1 ? `rgba(${r2},${g2},${b2},${+rgba[3].toFixed(3)})` : '#' + [r2, g2, b2].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
   let H = h, S = s, L = l;
   if (kind === 'art') {
     if (l >= .6) { H = towards(h, 285, .25); S = clamp(s * .75, .18, .5); L = .26 + (l - .6) * .45; }
@@ -81,7 +91,7 @@ function recolorRules(rules) {
   for (const r of rules) {
     if (doneRules.has(r)) continue; doneRules.add(r);
     if (r.media) { if (/print/.test(r.media.mediaText) && !/screen/.test(r.media.mediaText)) continue; recolorRules(r.cssRules); continue; }
-    if (!r.style || !r.selectorText || /#print|\.ppage|th-witch|th-dark|th-rosa|\.keep\b|\.wsc|\.stk/.test(r.selectorText)) continue;
+    if (!r.style || !r.selectorText || (MODE === 'tint' ? /#print|\.ppage|\.keep\b|\.stk/ : /#print|\.ppage|th-witch|th-dark|th-rosa|\.keep\b|\.wsc|\.stk/).test(r.selectorText)) continue;
     for (let i = 0; i < r.style.length; i++) {
       const p = r.style[i];
       if (p.startsWith('--') || PROPS.includes(p) || /color$/.test(p)) {
@@ -153,10 +163,12 @@ function toDark() {
   });
   mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'fill', 'stroke'] });
 }
+if (MODE === 'dark') {
 window.addEventListener('beforeprint', toLight);
 window.addEventListener('afterprint', toDark);
 try { matchMedia('print').addEventListener('change', e => (e.matches ? toLight() : toDark())); } catch {}
 window.BUJO_THEME.light = toLight; window.BUJO_THEME.dark = toDark;
+}
 const css = document.querySelector('link[rel=stylesheet][href*="style.css"]');
 if (css && !css.sheet) css.addEventListener('load', start); else start();
 })();

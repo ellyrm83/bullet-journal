@@ -871,8 +871,9 @@ async function toGoogle(e, day) {
     const [h, m] = e.at.split(':').map(Number), s0 = fromDk(day); s0.setHours(h, m || 0, 0, 0);
     const s1 = new Date(s0.getTime() + 3600e3), tz = 'Europe/Rome';
     const iso = x => `${dk(x)}T${pad(x.getHours())}:${pad(x.getMinutes())}:00`;
-    const r = await gcalInsert({ summary: e.text, description: 'Dal Bullet Journal', start: { dateTime: iso(s0), timeZone: tz }, end: { dateTime: iso(s1), timeZone: tz }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 10 }] } });
-    e.gid = r.id; save(); flash('Messo anche in Google Calendar: ti avviso 10 minuti prima ♡');
+    const r = await gcalInsert({ summary: e.text, description: 'Dal Bullet Journal', start: { dateTime: iso(s0), timeZone: tz }, end: { dateTime: iso(s1), timeZone: tz }, reminders: { useDefault: false, overrides: e.rem === 0 ? [] : [{ method: 'popup', minutes: e.rem || 10 }] }, ...(e.rep ? { recurrence: ['RRULE:FREQ=' + e.rep] } : {}) });
+    const quando = e.rem === 0 ? '' : (e.rem || 10) >= 1440 ? ': ti avviso il giorno prima' : (e.rem || 10) >= 60 ? `: ti avviso ${Math.round((e.rem || 10) / 60)} ${(e.rem || 10) >= 120 ? 'ore' : 'ora'} prima` : `: ti avviso ${e.rem || 10} minuti prima`;
+    e.gid = r.id; save(); flash('Messo anche in Google Calendar' + quando + ' ♡');
   } catch (err) { /* resta nel journal anche se Google non risponde */ }
 }
 

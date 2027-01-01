@@ -16,7 +16,11 @@ const GROUPS = [
     ['Settimana', 'week', 'i 7 giorni', view('week')],
     ['Mese', 'calendar', 'giorno per giorno', view('month')],
     ['Futuro', 'future', 'i prossimi 6 mesi', view('future')],
-    ['Abitudini', 'habit', 'tracker e umore', view('habits')]
+    ['Abitudini', 'habit', 'tracker e umore', view('habits')],
+    ['Parla e annoto', 'mic', 'dillo a voce, va in agenda', go('extra', 'parla')],
+    ['Il mese a riquadri', 'order', 'tutto il mese in una pagina', go('extra', 'mese')],
+    ['Anno a colpo d\'occhio', 'calendar', '12 mesi e date importanti', go('extra', 'annuale')],
+    ['Il mio anno', 'chart', 'com\'è andato, mese per mese', go('extra', 'anno')]
   ]],
   ['La mia era', '#EFE1EC', [
     ['La nuova me', 'sparkle', 'chi divento, una scelta al giorno', go('identita', 'home')],
@@ -45,7 +49,10 @@ const GROUPS = [
     ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],
     ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')],
     ['Cose importanti', 'star', 'da non dimenticare', go('care', 'importanti')],
-    ['Cose belle', 'sparkle', 'il barattolo', go('care', 'cose')]
+    ['Cose belle', 'sparkle', 'il barattolo', go('care', 'cose')],
+    ['Contatti e compleanni', 'heart', 'persone e messaggi pronti', go('extra', 'contatti')],
+    ['Casa in ordine', 'finestra', 'pulizie stanza per stanza', go('extra', 'casa')],
+    ['Suoni e respiri', 'bell', 'pioggia, campane, respirazioni', go('extra', 'suoni')]
   ]],
   ['Beauty & Fit', '#DCE8D6', [
     ['Routine del giorno', 'sun', 'mattina, pomeriggio, sera', go('glow', 'oggi')],
@@ -58,6 +65,8 @@ const GROUPS = [
   ]],
   ['Strumenti', '#F3E6C4', [
     ['Carattere', 'pen', 'scegli la tua scrittura', () => A.caratteri.apri()],
+    ['Colore', 'flower', 'il colore di tutto il journal', go('extra', 'colore')],
+    ['Copie automatiche', 'jar', 'una copia al giorno, da ripristinare', go('extra', 'copie')],
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
     ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
     ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')],
