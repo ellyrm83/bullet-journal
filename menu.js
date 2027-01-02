@@ -75,6 +75,7 @@ const GROUPS = [
     ['Carattere', 'pen', 'scegli la tua scrittura', () => A.caratteri.apri()],
     ['Colore', 'flower', 'il colore di tutto il journal', go('extra', 'colore')],
     ['Copie automatiche', 'jar', 'una copia al giorno, da ripristinare', go('extra', 'copie')],
+    ['App collegate', 'sparkle', 'apri Lovi e le altre app dal journal', () => A.goto.ponti()],
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
     ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
     ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')],

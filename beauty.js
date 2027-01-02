@@ -118,6 +118,7 @@ function shell(title, sub2, body, back) {
   return `<div class="beauty">
     <div class="bnav">${SUBNAV.map(([k, l, icn]) => `<button data-b="nav" data-s="${k}" class="${(k === sub || (k === 'altro' && ['ordine', 'dispositivi', 'pelle', 'pdf', 'regole', 'dispositivo', 'notifiche', 'trattamenti'].includes(sub)) || (k === 'prodotti' && sub === 'prodotto') || (k === 'calendario' && sub === 'giorno')) ? 'on' : ''}">${I.ic(icn, 20)}<span>${l}</span></button>`).join('')}</div>
     <div class="bhead">${back ? `<button class="bback" data-b="nav" data-s="${back}">‹</button>` : ''}<div><h1>${title}</h1>${sub2 ? `<div class="bsub">${sub2}</div>` : ''}</div></div>
+    ${sub === 'oggi' && A.ponteBtn ? A.ponteBtn('beauty') : ''}
     ${body}</div>`;
 }
 

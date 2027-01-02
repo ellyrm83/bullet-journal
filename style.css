@@ -1556,3 +1556,10 @@ html.th-witch:not(.th-dark) .top .brand{font-size:18px!important;letter-spacing:
 .qfont{font-size:22px;color:#5c2a40}
 .qprev{margin:4px auto 10px;max-width:260px}.qprev small{display:block;text-align:center;font-size:12px;opacity:.7;margin-bottom:4px}
 .qwnav{justify-content:space-between}.qsum2{margin-top:10px}
+
+/* ---------- App collegate ---------- */
+a.ponte{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:linear-gradient(90deg,#fbe1ea,#f3ecfb);border-radius:18px;padding:10px 14px;margin:0 0 12px;box-shadow:0 3px 10px rgba(178,85,122,.12)}
+a.ponte .pic{width:38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:#b2557a;flex:none}
+a.ponte b{display:block;font-size:15.5px}a.ponte small{display:block;font-size:12px;opacity:.7}
+.pcard a.ponte{margin:0 0 6px}.pmeta{display:flex;justify-content:space-between;align-items:center;gap:8px}.pmeta small{font-size:12px;opacity:.7}
+a.crnav{text-decoration:none}
