@@ -103,7 +103,8 @@ function vMenu() {
 
 
 // ---------------- le leggi della manifestazione ----------------
-// Principi della tradizione del "New Thought" e della crescita personale, spiegati con parole mie.
+// 15 leggi ispirate alla serie di Camilla Brossa sulle leggi universali e al suo libro Antropotech
+// (identità e specchio, unicità, risonanza, ritmo e velocità consapevole), spiegate con parole mie.
 // Sono principi spirituali e di atteggiamento, non leggi della fisica: qui diventano una domanda e un gesto per la giornata.
 const LEGGI = [
   { id: 'attrazione', n: 'Legge dell\'attrazione', idea: 'Quello su cui metti attenzione ed energia tende a crescere nella tua vita: nei pensieri, nelle scelte, nelle occasioni che noti.', dom: 'Su cosa voglio mettere la mia attenzione oggi?', gesto: 'Scrivi una cosa che desideri come se fosse già vera, e fai una cosa che la persona che la vive farebbe oggi.', vai: ['nuova me', 'identita', 'home'] },
@@ -112,12 +113,15 @@ const LEGGI = [
   { id: 'azione', n: 'Legge dell\'azione ispirata', idea: 'Desiderare non basta: le cose si muovono quando fai il passo che senti giusto, anche piccolo.', dom: 'Qual è il passo più piccolo che posso fare oggi verso ciò che voglio?', gesto: 'Fai il passo di oggi del tuo obiettivo e spuntalo.', vai: ['obiettivi in passi', 'anno', 'obiettivi'] },
   { id: 'distacco', n: 'Legge del distacco', idea: 'Desidera con chiarezza, poi lascia andare il bisogno di controllare come e quando arriverà: l\'ansia del risultato ti irrigidisce.', dom: 'Cosa sto cercando di controllare che posso lasciare andare?', gesto: 'Scrivi una cosa che affidi al tempo, e torna a goderti la giornata.', vai: ['diario', 'glow', 'diario'] },
   { id: 'gratitudine', n: 'Legge della gratitudine', idea: 'Riconoscere quello che già c\'è sposta lo sguardo dalla mancanza all\'abbondanza, e ti fa notare di più le cose belle.', dom: 'Per quali tre cose sono grata oggi?', gesto: 'Metti tre cose belle nel barattolo.', vai: ['cose belle', 'care', 'cose'] },
-  { id: 'specchio', n: 'Legge dello specchio', idea: 'Quello che ci colpisce negli altri, nel bene e nel male, spesso parla di noi: è un indizio su cosa curare o valorizzare.', dom: 'Cosa mi ha dato fastidio (o ispirata) in qualcuno oggi? Cosa mi dice di me?', gesto: 'Scrivilo nel diario, senza giudicarti.', vai: ['diario', 'glow', 'diario'] },
+  { id: 'specchio', n: 'Legge dell\'identità e dello specchio', idea: 'Quello che ci colpisce negli altri parla di noi, e anche gli strumenti che usi (telefono, AI, social) amplificano quello che sei: se dentro c\'è confusione, restituiscono confusione più veloce. Prima viene la chiarezza su chi sei.', dom: 'Cosa mi ha colpito in qualcuno oggi, e cosa mi dice di me?', gesto: 'Scrivi in una frase chi sei e cosa vuoi, prima di chiedere qualcosa a qualcuno (o a un\'app).', vai: ['diario', 'glow', 'diario'] },
   { id: 'corrispondenza', n: 'Legge della corrispondenza', idea: '"Come dentro, così fuori": il disordine o la calma dentro di te si riflettono nella casa, nelle giornate, nelle relazioni.', dom: 'Cosa posso mettere in ordine fuori per sentirmi in ordine dentro?', gesto: 'Fai una delle cose di Casa in ordine di oggi.', vai: ['casa in ordine', 'extra', 'casa'] },
   { id: 'causa', n: 'Legge di causa ed effetto', idea: 'Ogni scelta ha una conseguenza: quello che semini oggi è quello che raccogli domani.', dom: 'Quale seme voglio piantare oggi per la me di domani?', gesto: 'Fai una cosa oggi che ringrazierai tra un mese (acqua, sonno, un risparmio, un messaggio).', vai: ['la mia figura', 'anno', 'oggi'] },
-  { id: 'ritmo', n: 'Legge del ritmo', idea: 'Tutto ha i suoi cicli: giorno e notte, lune, stagioni, periodi di energia e di riposo. Non puoi essere sempre in salita.', dom: 'In che momento del mio ciclo sono? Di cosa ho bisogno adesso, spinta o riposo?', gesto: 'Guarda la fase della luna e del tuo ciclo, e rispetta la tua energia di oggi.', vai: ['fasi della luna', 'rituali', 'fasi'] },
+  { id: 'ritmo', n: 'Legge del ritmo e della velocità consapevole', idea: 'Tutto ha i suoi cicli: giorno e notte, lune, stagioni, energia e riposo. La fretta che reagisce a tutto ti svuota; la velocità buona nasce da una direzione chiara e da momenti di quiete.', dom: 'Sto correndo perché serve o perché tutto mi mette fretta?', gesto: 'Prenditi dieci minuti di quiete senza telefono, poi scegli una sola cosa importante da fare.', vai: ['fasi della luna', 'rituali', 'fasi'] },
   { id: 'polarita', n: 'Legge della polarità', idea: 'Ogni cosa ha il suo opposto: dentro una difficoltà c\'è spesso il seme di qualcosa di buono.', dom: 'Cosa di buono può nascere da una cosa difficile che sto vivendo?', gesto: 'Riscrivi una preoccupazione trasformandola in ciò che vuoi al suo posto.', vai: ['diario', 'glow', 'diario'] },
-  { id: 'ricevere', n: 'Legge del ricevere', idea: 'Per accogliere cose nuove serve spazio e permesso: accettare un aiuto, un complimento, un riposo.', dom: 'Cosa posso permettermi di ricevere oggi, senza sentirmi in colpa?', gesto: 'Di\' "grazie" invece di "ma no, figurati" al prossimo complimento, e concediti una pausa vera.', vai: ['routine del giorno', 'glow', 'oggi'] }
+  { id: 'ricevere', n: 'Legge del ricevere', idea: 'Per accogliere cose nuove serve spazio e permesso: accettare un aiuto, un complimento, un riposo.', dom: 'Cosa posso permettermi di ricevere oggi, senza sentirmi in colpa?', gesto: 'Di\' "grazie" invece di "ma no, figurati" al prossimo complimento, e concediti una pausa vera.', vai: ['routine del giorno', 'glow', 'oggi'] },
+  { id: 'assunzione', n: 'Legge dell\'assunzione', idea: 'Vivi come se quello che desideri fosse già tuo: pensa, parla e scegli come la persona che l\'ha già raggiunto. È l\'atteggiamento che cambia le azioni.', dom: 'Se fosse già vero, cosa farei di diverso oggi?', gesto: 'Fai una scelta piccola come la farebbe la nuova te.', vai: ['nuova me', 'identita', 'home'] },
+  { id: 'unicita', n: 'Legge dell\'unicità', idea: 'Quello che ti rende insostituibile non sono le nozioni che chiunque (o una macchina) può sapere, ma il tuo modo unico di guardare, sentire e unire le cose.', dom: 'Cosa so fare o vedere che è solo mio?', gesto: 'Scrivi una tua qualità unica e usala di proposito oggi.', vai: ['diario', 'glow', 'diario'] },
+  { id: 'risonanza', n: 'Legge della risonanza', idea: 'Nessuno cresce chiuso in sé: le idee, le persone e le occasioni giuste arrivano dallo scambio, quando apri la porta e condividi.', dom: 'Con chi posso scambiare un\'idea o un aiuto oggi?', gesto: 'Scrivi o chiama una persona che ti ispira, e condividi qualcosa che hai imparato.', vai: ['contatti', 'extra', 'contatti'] }
 ];
 const leggeDi = k => { const d = fromDk(k); return LEGGI[(Math.round(d.getTime() / 864e5) % LEGGI.length + LEGGI.length) % LEGGI.length]; };
 function vLeggi() {
@@ -129,8 +133,8 @@ function vLeggi() {
       <div class="xlq"><b>Il gesto di oggi</b><p>${L.gesto}</p>
         <div class="grow"><button class="btn ${nota.ok ? 'ghost' : ''}" data-mf-a="lok" data-k="${k}" data-id="${L.id}">${nota.ok ? '✓ Fatto' : 'L\'ho fatto'}</button><button class="glink" data-mf-a="lvai" data-m="${L.vai[1]}" data-s="${L.vai[2]}">Apri ${L.vai[0]} ›</button></div></div></div>
     <div class="gcard"><h2>Tutte le leggi</h2>${LEGGI.map(x => `<button class="xrow xbtnrow ${x.id === L.id ? 'on' : ''}" data-mf-a="lapri" data-id="${x.id}"><span><b>${x.n}${x.id === g.id ? ' · oggi' : ''}</b><small>${x.dom}</small></span>›</button>`).join('')}</div>
-    <p class="muted small" style="text-align:center">Sono principi spirituali e di crescita personale, non leggi della fisica: funzionano perché cambiano il modo in cui guardi e scegli. Ogni giorno ne trovi una in cima alla pagina Oggi.</p>`;
-  return shell('Le leggi della manifestazione', 'una legge al giorno, una domanda e un gesto', body);
+    <p class="muted small" style="text-align:center">Ispirate alle leggi universali di Camilla Brossa e al suo libro <i>Antropotech</i>, spiegate con parole semplici. Sono principi spirituali e di crescita personale, non leggi della fisica: funzionano perché cambiano il modo in cui guardi e scegli. Ogni giorno ne trovi una in cima alla pagina Oggi.</p>`;
+  return shell('Leggi universali', '15 leggi, una al giorno: domanda e gesto', body);
 }
 
 A.views.manif = () => ({ aff: vAff, luna: vLuna, anno: vAnno, menu: vMenu, leggi: vLeggi }[sub] || vLuna)();
@@ -142,7 +146,6 @@ A.dayTop.push(key => {
   if (key === dk(today())) {
     const c = ciclo();
     if (c && c.start.key === key) h += `<button class="card lunacard" data-mf-a="nav" data-s="luna"><span><b>🌑 Oggi è luna nuova</b><small>il momento di seminare: scrivi le tue intenzioni</small></span><span class="glink">›</span></button>`;
-    else if (c && c.piena && c.piena.key === key) h += `<button class="card lunacard" data-mf-a="nav" data-s="luna"><span><b>🌕 Luna piena: rileggi le tue intenzioni</b><small>cosa è arrivato, cosa lasci andare</small></span><span class="glink">›</span></button>`;
     const wk = dk(lunDi(today())), mm = (M().menu[wk] || {})[key];
     if (mm && (mm.p || mm.c)) h += `<button class="card lunacard" data-mf-a="nav" data-s="menu"><span><b>Il menù di oggi</b><small>${[mm.p && 'pranzo: ' + mm.p, mm.c && 'cena: ' + mm.c].filter(Boolean).map(esc).join(' · ')}</small></span><span class="glink">›</span></button>`;
   }

@@ -1575,3 +1575,7 @@ a.crnav{text-decoration:none}
 .clp{background:#fdf3f6;border-radius:10px;padding:8px 10px;font-size:13.5px}
 .sal{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.sal a.nmpill{text-decoration:none}
 .ximp .btn{margin-top:4px}
+
+.gpelle{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 4px}
+.gpelle .ponte{flex:1 1 100%}
+.gchip{border:1px solid var(--line,#e6d3da);background:transparent;border-radius:999px;font-size:12px;padding:2px 9px;margin-left:auto;color:inherit}

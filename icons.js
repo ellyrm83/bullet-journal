@@ -36,7 +36,16 @@ const L = {
   week: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M15 9v11.5"/>',
   future: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.5 2.5"/>',
   today: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4"/><circle cx="12" cy="14" r="2.6"/>',
-  journal: '<path d="M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M3.8 7.5h4.4M3.8 12h4.4M3.8 16.5h4.4M10.5 8.5h5.5M10.5 12h4"/>'
+  journal: '<path d="M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M3.8 7.5h4.4M3.8 12h4.4M3.8 16.5h4.4M10.5 8.5h5.5M10.5 12h4"/>',
+  house: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>',
+  wallet: '<rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><path d="M6 6.5l9-3 1.5 3M15.5 12h5v4h-5a2 2 0 0 1 0-4z"/>',
+  dumbbell: '<path d="M3 10v4M6 7.5v9M18 7.5v9M21 10v4M6 12h12"/>',
+  cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.8 1 .8 2 0 3M12 3.5c-.8 1 .8 2 0 3"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+  lotus: '<path d="M12 6c2 2 2.5 5 0 9-2.5-4-2-7 0-9z"/><path d="M12 15c-3.5-.5-6-2.5-7-6 3 .2 5.5 1.6 7 4 1.5-2.4 4-3.8 7-4-1 3.5-3.5 5.5-7 6z"/><path d="M4 18.5h16"/>',
+  users: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14c2.8 0 4.6 1.8 5 4.8"/>',
+  broom: '<path d="M14.5 3.5l-4 8"/><path d="M8 11l5 2.5-1.5 7c-3-.5-6-2.5-7.5-4.5z"/><path d="M8.5 16l-1 2M11 17l-.6 2.2"/>',
+  ribbon: '<path d="M12 11c-2-3-6-4-6-1s4 2 6 1zM12 11c2-3 6-4 6-1s-4 2-6 1z"/><path d="M11 12l-2.5 7 2-1 1 2 .5-8M13 12l2.5 7-2-1-1 2-.5-8"/>'
 };
 function ic(name, size = 20, cls = '') {
   return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${L[name] || L.drop}</svg>`;

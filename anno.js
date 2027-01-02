@@ -289,7 +289,7 @@ function vCiclo() {
   const k = dk(today()), C = ciclo(), F = faseDi(k), c = N().ciclo, note = c.note[k] || [];
   const next = C.last ? (() => { let d = fromDk(C.last); while (d <= today()) d = addDays(d, C.len); return d; })() : null;
   const inCorso = C.last && Math.round((today() - fromDk(C.last)) / 864e5) < C.mes;
-  const body = `${F ? `<div class="gcard acyc"><div class="acring" style="--p:${Math.round(F.g / F.len * 100)}"><b>Giorno ${F.g}</b><small>su ${F.len}</small></div>
+  const body = `${A.ponteBtn ? A.ponteBtn('ciclo') : ''}${F ? `<div class="gcard acyc"><div class="acring" style="--p:${Math.round(F.g / F.len * 100)}"><b>Giorno ${F.g}</b><small>su ${F.len}</small></div>
       <div><small>Fase</small><b class="acfase">${FASI[F.f].n}</b>${next ? `<span class="muted">prossimo ciclo verso il ${dIt(dk(next))}</span>` : ''}</div></div>
     <div class="gcard"><h2>Nel tuo corpo</h2><p>${FASI[F.f].t}</p><h2>Cosa ti aiuta</h2><p>${FASI[F.f].aiuta}</p></div>` : `<div class="gcard"><p>Segna il primo giorno dell'ultimo ciclo: da lì calcolo le fasi. Più cicli segni, più la stima diventa precisa.</p></div>`}
     <div class="gcard"><div class="grow"><button class="btn" data-an="cstart">${inCorso ? 'Ciclo segnato ✓' : 'Oggi mi è venuto il ciclo'}</button></div>

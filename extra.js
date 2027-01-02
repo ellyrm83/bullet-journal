@@ -372,8 +372,9 @@ function vColore() {
   const t = window.BUJO_THEME ? window.BUJO_THEME.get() : 'rosa';
   const body = `<div class="gcard"><p>Con un tocco cambi il colore di tutto il journal. Le pagine da stampare restano su base bianca.</p>
     <div class="xcol">${COLORI.map(([k, l, h]) => `<button data-x="col" data-k="${k}" class="${c === k ? 'on' : ''}"><i style="background:${h}"></i><span>${l}</span></button>`).join('')}</div>
-    ${t === 'notte' ? '<p class="muted small">Con il tema scuro il colore non cambia: scegli un tema chiaro in Menu → Tema.</p>' : ''}</div>`;
-  return shell('Colore del journal', 'scegli il tuo', body);
+    ${t === 'notte' ? '<p class="muted small">Con il tema scuro il colore non cambia: scegli un tema chiaro qui sotto.</p>' : ''}</div>
+    <div class="gcard"><h2>Tema</h2><div class="xcol">${[['rosa', 'Rosa', '#f6d2dd'], ['strega', 'Strega', '#e4dcef'], ['carta', 'Carta', '#f3e6c4'], ['notte', 'Notte (scuro)', '#2b2433']].map(([k, l, h]) => `<button data-x="tema" data-k="${k}" class="${t === k ? 'on' : ''}"><i style="background:${h}"></i><span>${l}</span></button>`).join('')}</div></div>`;
+  return shell('Colore e tema', 'scegli il tuo', body);
 }
 
 // =====================================================================
@@ -467,6 +468,7 @@ document.addEventListener('click', async e => {
     case 'med': medita(ds.id, +ds.m); return;
     case 'mstop': clearTimeout(MED && MED.to); MED = null; try { speechSynthesis.cancel(); } catch {} return A.render();
     case 'col': try { localStorage.setItem('bujo.colore', ds.k); } catch {} return location.reload();
+    case 'tema': if (window.BUJO_THEME) window.BUJO_THEME.set(ds.k); return;
     case 'bnow': await copia(true); copie = null; return A.render();
     case 'brest': return ripristina(ds.k);
   }

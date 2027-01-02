@@ -12,14 +12,30 @@ const ic = (n, s = 18) => I.ic(n, s);
 
 // ---------- dati ----------
 const BASE = [
-  ['Acqua appena sveglia', 'm', 1], ['Rifare il letto', 'm', 1], ['Colazione vera, seduta', 'm'], ['Skincare del mattino', 'm'], ['Un\'intenzione per la giornata', 'm'],
+  ['Acqua appena sveglia', 'm', 1], ['Colazione vera, seduta', 'm'], ['Skincare del mattino', 'm', 1], ['Un\'intenzione per la giornata', 'm'],
   ['Pranzo senza schermo', 'p'], ['Due passi all\'aria aperta', 'p'], ['Una bottiglia d\'acqua finita', 'p'],
-  ['Skincare della sera', 's'], ['Preparare le cose per domani', 's'], ['Telefono lontano 30 minuti prima di dormire', 's'], ['Tre cose belle nel diario', 's']
+  ['Skincare della sera', 's'], ['Telefono lontano 30 minuti prima di dormire', 's'], ['Tre cose belle nel diario', 's']
 ];
+// self-care diviso per area: pelle, corpo, mente. Le faccende di casa stanno in Casa in ordine.
+const AREE = [['pelle', 'Pelle e skincare', 'face'], ['corpo', 'Corpo', 'leaf'], ['mente', 'Mente e cuore', 'heart']];
+const CASA_T = /rifare il letto|preparare le cose|riordin|pulire|lavatrice|spesa/i;
+function areaDi(r) {
+  if (r.a) return r.a;
+  const t = r.t || '';
+  if (/skincare|viso|pelle|crema|spf|siero|maschera|struccar|capelli|unghie/i.test(t)) return 'pelle';
+  if (/acqua|colazion|pranz|cena|pasti|passi|aria|camminat|moviment|allenament|stretch|yoga|letto entro|dormire bene/i.test(t)) return 'corpo';
+  return 'mente';
+}
 function G() {
   const S = A.state();
   const g = S.glow = S.glow || {};
   if (!g.rituals) g.rituals = BASE.map(([t, w, core]) => ({ id: uid(), t, w, core: !!core }));
+  if (!g.ordine) { // tolgo dal self-care le faccende di casa: vanno in Casa in ordine
+    const via = g.rituals.filter(r => CASA_T.test(r.t)); g.rituals = g.rituals.filter(r => !CASA_T.test(r.t));
+    const x = S.extra = S.extra || {};
+    if (x.casa && x.casa.t) via.forEach(r => { if (!x.casa.t.some(c => c.t.toLowerCase() === r.t.toLowerCase())) x.casa.t.push({ id: uid(), st: /letto/i.test(r.t) ? 'Camera' : 'Tutta la casa', t: r.t, f: 1, u: '' }); });
+    g.ordine = 1;
+  }
   g.done = g.done || {};       // dk → { idRituale: true }
   g.check = g.check || {};     // dk → { m: {mood, energy, word}, s: {mood, proud, note} }
   g.journal = g.journal || {}; // dk → { q, a, good: [3] }
@@ -40,7 +56,7 @@ A.goto = A.goto || {}; A.goto.glow = go;
 // ---------- sfide (testi originali) ----------
 const CH = [
   { id: 'dolce', lvl: 'Dolce', days: 30, skip: 2, name: 'Ritmo gentile', sc: 'tazza', desc: 'Per ripartire senza fretta: poche abitudini piccole, ogni giorno.', r: ['Acqua appena sveglia', '10 minuti di movimento', 'Skincare della sera', '5 minuti di diario'] },
-  { id: 'costante', lvl: 'Costante', days: 60, skip: 1, name: 'Energia da protagonista', sc: 'finestra', desc: 'La versione di te che si organizza e si sente in ordine.', r: ['Rifare il letto', 'Colazione vera, seduta', '7.000 passi', 'Telefono lontano 30 minuti prima di dormire', 'Un\'intenzione per la giornata'] },
+  { id: 'costante', lvl: 'Costante', days: 60, skip: 1, name: 'Energia da protagonista', sc: 'finestra', desc: 'La versione di te che si organizza e si sente in ordine.', r: ['Colazione vera, seduta', '7.000 passi', 'Telefono lontano 30 minuti prima di dormire', 'Un\'intenzione per la giornata'] },
   { id: 'intensa', lvl: 'Intensa', days: 90, skip: 0, name: 'Disciplina morbida', sc: 'cestino', desc: 'Tre mesi per cambiare davvero, con costanza e senza durezza.', r: ['Allenamento o camminata veloce', '2 litri d\'acqua', '10 pagine di lettura', 'Pasti preparati', 'Skincare della sera', 'Niente social prima delle 10'] },
   { id: 'glow7', lvl: '7 giorni', days: 7, skip: 0, name: 'Glow-up in una settimana', sc: 'ombrello', desc: 'Una settimana per sentirti subito meglio.', r: ['Acqua appena sveglia', 'Skincare mattina e sera', '20 minuti di camminata', 'A letto entro le 23'] },
   { id: 'detox', lvl: '7 giorni', days: 7, skip: 0, name: 'Detox digitale', sc: 'lettera', desc: 'Meno schermo, più testa libera.', r: ['Niente social prima delle 10', 'Notifiche spente a cena', 'Telefono fuori dalla camera', 'Un\'ora senza schermi'] },
@@ -143,8 +159,11 @@ function vOggi() {
   const g = G(), k = subArg || dk(today()), d = g.done[k] || {}, chk = g.check[k] || {};
   const list = ritualsFor(k), p = progress(k), isToday = k === dk(today());
   const filt = g.filt || 'tutti';
-  const groups = [['m', 'Mattina', 'sun'], ['p', 'Pomeriggio', 'sunset'], ['s', 'Sera', 'moon'], ['c', g.ch && chOf(g.ch.id) ? 'Sfida · ' + chOf(g.ch.id).name : 'Sfida', 'star']]
-    .filter(([w]) => list.some(r => r.w === w) && (filt === 'tutti' || filt === w));
+  const vis = list.filter(r => filt === 'tutti' || filt === r.w);
+  const QUANDO = { m: 'mattina', p: 'pomeriggio', s: 'sera' };
+  const groups = AREE.concat([['c', g.ch && chOf(g.ch.id) ? 'Sfida · ' + chOf(g.ch.id).name : 'Sfida', 'star']])
+    .map(([a, l, i]) => [a, l, i, vis.filter(r => (r.w === 'c' ? 'c' : areaDi(r)) === a)])
+    .filter(x => x[3].length || x[0] === 'pelle');
   const cnt = w => { const l = list.filter(r => r.w === w); return `${l.filter(r => d[r.id]).length}/${l.length}`; };
   const ch = g.ch && !g.ch.ended ? g.ch : null, cc = ch && chOf(ch.id);
   const body = `
@@ -159,8 +178,9 @@ function vOggi() {
     <div class="gcard">
       <div class="grow"><h2>Routine ${isToday ? 'di oggi' : 'del ' + fmt(fromDk(k), { day: 'numeric', month: 'long' })}</h2><span class="gcount">${ring(p.n, p.tot)}<b>${p.n}/${p.tot}</b></span></div>
       <div class="gpills">${[['tutti', 'Tutti'], ['m', 'Mattina'], ['p', 'Pomeriggio'], ['s', 'Sera']].concat(list.some(r => r.w === 'c') ? [['c', 'Sfida']] : []).map(([w, l]) => `<button data-g="filt" data-w="${w}" class="${filt === w ? 'on' : ''}">${l}${w !== 'tutti' ? ` <small>${cnt(w)}</small>` : ''}</button>`).join('')}</div>
-      ${groups.map(([w, l, i]) => `<div class="ggroup"><div class="glabel">${ic(i, 15)} ${esc(l)}</div>
-        ${list.filter(r => r.w === w).map(r => `<button class="grit ${d[r.id] ? 'on' : ''}" data-g="rit" data-id="${r.id}" data-k="${k}"><span class="gdot">${d[r.id] ? '✓' : ''}</span><span>${esc(r.t)}</span></button>`).join('')}</div>`).join('')}
+      ${groups.map(([a, l, i, rr]) => `<div class="ggroup"><div class="glabel">${ic(i, 15)} ${esc(l)}</div>
+        ${rr.map(r => `<button class="grit ${d[r.id] ? 'on' : ''}" data-g="rit" data-id="${r.id}" data-k="${k}"><span class="gdot">${d[r.id] ? '✓' : ''}</span><span>${esc(r.t)}${QUANDO[r.w] && filt === 'tutti' ? ` <small class="muted">· ${QUANDO[r.w]}</small>` : ''}</span></button>`).join('')}
+        ${a === 'pelle' ? `<div class="gpelle">${A.ponteBtn ? A.ponteBtn('beauty') : ''}<button class="glink" data-cr="go" data-m="beauty" data-s="oggi">Routine viso passo passo ›</button><button class="glink" data-cr="go" data-m="beauty" data-s="pelle">Scheda pelle ›</button></div>` : ''}</div>`).join('')}
       <button class="glink" data-g="nav" data-s="rituali">Modifica la mia routine ›</button>
     </div>
     <div class="gcard gtip">${tape('Consiglio del giorno')}<p>${esc(tipOf())}</p></div>
@@ -187,9 +207,9 @@ function vCheckin() {
 
 function vRituali() {
   const g = G();
-  const body = `<p class="muted" style="margin:-4px 0 10px">Le voci con ★ restano anche nei giorni di turno presto.</p>
+  const body = `<p class="muted" style="margin:-4px 0 10px">Le voci con ★ restano anche nei giorni di turno presto. Tocca l'etichetta (Pelle, Corpo, Mente) per cambiare area. Le faccende di casa, come rifare il letto, stanno in Casa in ordine.</p>
     ${['m', 'p', 's'].map(w => `<div class="gcard"><h2>${ic(WHEN[w][1], 17)} ${WHEN[w][0]}</h2>
-      ${g.rituals.filter(r => r.w === w).map(r => `<div class="gedit"><button data-g="core" data-id="${r.id}" class="gstar ${r.core ? 'on' : ''}" aria-label="essenziale">★</button><span>${esc(r.t)}</span><button data-g="rdel" data-id="${r.id}" aria-label="elimina">×</button></div>`).join('') || '<p class="muted">Nessun rituale.</p>'}
+      ${g.rituals.filter(r => r.w === w).map(r => `<div class="gedit"><button data-g="core" data-id="${r.id}" class="gstar ${r.core ? 'on' : ''}" aria-label="essenziale">★</button><span>${esc(r.t)}</span><button data-g="area" data-id="${r.id}" class="gchip">${(AREE.find(x => x[0] === areaDi(r)) || AREE[2])[1].split(' ')[0]}</button><button data-g="rdel" data-id="${r.id}" aria-label="elimina">×</button></div>`).join('') || '<p class="muted">Nessun rituale.</p>'}
       <form class="add gadd" data-w="${w}"><input name="t" placeholder="Nuovo rituale" required><button type="submit">+</button></form></div>`).join('')}`;
   return shell('La mia routine', 'mattina, pomeriggio e sera', body, 'oggi');
 }
@@ -308,7 +328,7 @@ A.views.glow = () => ({ lune: vLune, oggi: vOggi, checkin: vCheckin, rituali: vR
 A.dayTop.push(key => {
   if (key !== dk(today())) return '';
   const g = G(), p = progress(key), c = g.ch && !g.ch.ended && chOf(g.ch.id);
-  return `<button class="card gmini" data-g="nav" data-s="oggi">${ring(p.n, p.tot)}<span><b>Routine self-care</b><small>${p.n} su ${p.tot}${c ? ` · ${esc(c.name)}, giorno ${Math.min(dayN(g.ch), c.days)}` : ''}</small></span><span class="glink">›</span></button>`;
+  return `<button class="card gmini" data-g="nav" data-s="oggi">${ring(p.n, p.tot)}<span><b>Self-care e skincare</b><small>${p.n} su ${p.tot}${c ? ` · ${esc(c.name)}, giorno ${Math.min(dayN(g.ch), c.days)}` : ''}</small></span><span class="glink">›</span></button>`;
 });
 
 // ---------- foto ridotte (restano sul telefono) ----------
@@ -331,6 +351,7 @@ document.addEventListener('click', async e => {
     case 'checkin': return go('checkin', ds.w);
     case 'rit': { const d = g.done[ds.k] = g.done[ds.k] || {}; d[ds.id] = !d[ds.id]; save(); const p = progress(ds.k); if (d[ds.id] && p.n === p.tot) A.flash('Routine completa. Che giornata ♡'); return A.render(); }
     case 'core': { const r = g.rituals.find(x => x.id === ds.id); r.core = !r.core; save(); return A.render(); }
+    case 'area': { const r = g.rituals.find(x => x.id === ds.id); const i = AREE.findIndex(x => x[0] === areaDi(r)); r.a = AREE[(i + 1) % AREE.length][0]; save(); return A.render(); }
     case 'rdel': g.rituals = g.rituals.filter(x => x.id !== ds.id); save(); return A.render();
     case 'ch': {
       const c = chOf(ds.id);

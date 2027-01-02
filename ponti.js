@@ -8,14 +8,19 @@
 const A = window.BUJO, I = window.ICONS;
 const { esc, uid } = A;
 const ic = (n, s = 18) => I.ic(n, s);
-const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Meditazione e respiri'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
+const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Meditazione e respiri'], ['ciclo', 'Nel Ciclo'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
 const BASE = [
-  { nome: 'La mia skincare', app: 'Lovi', come: 'comando', val: 'Lovi', dove: ['beauty', 'cruscotto'], icona: 'drop' },
-  { nome: 'La mia meditazione', app: '7Mind', come: 'comando', val: '7Mind', dove: ['suoni', 'cruscotto'], icona: 'moon' }
+  { nome: 'La mia skincare', app: 'Lovi', come: 'comando', val: 'Lovi', dove: ['beauty'], icona: 'face' },
+  { nome: 'La mia meditazione', app: '7Mind', come: 'comando', val: '7Mind', dove: ['suoni', 'cruscotto'], icona: 'lotus' },
+  { nome: 'Il mio ciclo', app: 'Igino', come: 'comando', val: 'Igino', dove: ['ciclo'], icona: 'moon' }
 ];
 const P = () => { // aggiunge una volta sola i collegamenti di base che non ci sono ancora
   const S = A.state(); S.ponti = S.ponti || []; S.pontiBase = S.pontiBase || [];
   BASE.forEach(b => { if (!S.pontiBase.includes(b.app)) { S.pontiBase.push(b.app); if (!S.ponti.some(p => p.app === b.app)) S.ponti.push(Object.assign({ id: uid() }, JSON.parse(JSON.stringify(b)))); } });
+  // un collegamento per app: se due dispositivi li hanno creati insieme, ne tengo uno solo
+  const visti = new Set(); S.ponti = S.ponti.filter(p => { const k = String(p.app || p.nome).toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; });
+  if (!S.pontiV2) { S.pontiV2 = 1; S.ponti.forEach(p => { if (p.app === 'Lovi') p.dove = (p.dove || []).filter(d => d !== 'cruscotto'); }); } // la skincare ora sta dentro Self-care
+  S.ponti.forEach(p => { if (p.app === 'Lovi' && p.icona === 'drop') p.icona = 'face'; if (p.app === '7Mind' && p.icona === 'moon') p.icona = 'lotus'; });
   return S.ponti; };
 const href = p => (p.diretto ? p.diretto : p.come === 'comando' ? 'shortcuts://run-shortcut?name=' + encodeURIComponent(p.val || p.app) : p.val);
 // indirizzi con cui alcune app si aprono direttamente, senza passare da Comandi: non tutte li hanno, si provano

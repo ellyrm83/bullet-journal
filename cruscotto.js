@@ -103,12 +103,12 @@ A.cruscotto = async () => {
     <div class="crnavs">
       ${sc('Oggi', ic('today', 22), 'day', '', 'data-act="goday" data-day="' + k + '"')}
       ${sc('Quaderno', ic('book', 22), 'quaderno', 'imposta')}
-      ${sc('Famiglia', ic('heart', 22), 'extra', 'contatti')}
-      ${sc('Self-care', ic('sparkle', 22), 'glow', 'oggi')}
+      ${sc('Famiglia', ic('users', 22), 'extra', 'contatti')}
+      ${sc('Self-care', ic('flower', 22), 'glow', 'oggi')}
       ${sc('Il mio 2027', ic('star', 22), 'anno', 'oggi')}
-      ${sc('Casa', ic('finestra', 22), 'extra', 'casa')}
-      ${sc('Soldi', ic('jar', 22), 'soldi', '')}
-      ${sc('Crescita', ic('sparkle', 22), 'manif', 'leggi')}
+      ${sc('Casa', ic('house', 22), 'extra', 'casa')}
+      ${sc('Soldi', ic('wallet', 22), 'soldi', '')}
+      ${sc('Crescita', ic('sprig', 22), 'manif', 'leggi')}
       ${A.ponteNav ? A.ponteNav() : ''}
     </div>
   </div>`;

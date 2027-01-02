@@ -30,23 +30,21 @@ const GROUPS = [
     ['Ruota della vita', 'sun', 'come va, mese dopo mese', go('anno', 'ruota')],
     ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
     ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
-    ['Com\'è andata', 'chart', 'la settimana e l\'anno', go('glow', 'settimana')],
-    ['Il mio anno', 'chart', 'com\'è andato, mese per mese', go('extra', 'anno')]
+    ['Com\'è andata la settimana', 'week', 'routine, diario, energia', go('glow', 'settimana')],
+    ['Il mio anno', 'calendar', 'com\'è andato, mese per mese', go('extra', 'anno')]
   ]],
   ['Crescita personale', '#F9DDE6', [
-    ['Leggi universali', 'sparkle', 'una legge al giorno, domanda e gesto', go('manif', 'leggi')],
-    ['Appunti da Camilla Brossa', 'pen', 'leggi universali e Antropotech', go('crescita', 'appunti')],
+    ['Leggi universali', 'sparkle', '15 leggi ispirate a Camilla Brossa', go('manif', 'leggi')],
     ['Affermazione del giorno', 'heart', 'le tue frasi, una al giorno', go('manif', 'aff')],
-    ['La nuova me', 'sparkle', 'chi divento, una scelta al giorno', go('identita', 'home')],
-    ['Meditazione e respiri', 'bell', '7Mind, suoni e respirazioni', go('extra', 'suoni')],
-    ['Lingue', 'book', 'minuti di studio e parole nuove', go('crescita', 'lingue')],
+    ['La nuova me', 'star', 'chi divento, una scelta al giorno', go('identita', 'home')],
+    ['Meditazione e respiri', 'lotus', '7Mind, suoni e respirazioni', go('extra', 'suoni')],
+    ['Lingue', 'globe', 'minuti di studio e parole nuove', go('crescita', 'lingue')],
     ['Diario', 'book', 'la tua pagina di oggi', go('glow', 'diario')],
     ['Chiudo l\'anno, scrivo il nuovo', 'pen', 'pagine guidate', go('manif', 'anno')],
-    ['Quaderni guidati', 'book', 'lettera a te, 90 giorni, 27 cose…', go('anno', 'quaderni')]
+    ['Quaderni guidati', 'pen', 'lettera a te, 90 giorni, 27 cose…', go('anno', 'quaderni')]
   ]],
   ['Rituali e luna', '#E4DCEF', [
     ['Fasi della luna', 'moon', 'oggi e le prossime fasi', go('rituali', 'fasi')],
-    ['Lune piene', 'moon', "le 12 lune dell'anno", go('glow', 'lune')],
     ['Rituale di luna nuova', 'moon', 'semina e raccogli con la luna', go('manif', 'luna')],
     ['Ruota dell\'anno', 'sun', 'le feste e la loro storia', go('rituali', 'ruota')],
     ['Corrispondenze', 'sparkle', 'pianeti, pietre, piante', go('rituali', 'corr')],
@@ -56,31 +54,29 @@ const GROUPS = [
     ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],
     ['Cose belle', 'sparkle', 'il barattolo', go('care', 'cose')],
     ['Cose importanti', 'star', 'da non dimenticare', go('care', 'importanti')],
-    ['Contatti e compleanni', 'heart', 'persone e messaggi pronti', go('extra', 'contatti')],
-    ['Casa in ordine', 'finestra', 'pulizie stanza per stanza', go('extra', 'casa')],
-    ['Menù della settimana', 'tazza', 'pranzi, cene e spesa', go('manif', 'menu')]
+    ['Contatti e compleanni', 'users', 'persone e messaggi pronti', go('extra', 'contatti')],
+    ['Casa in ordine', 'broom', 'pulizie stanza per stanza', go('extra', 'casa')],
+    ['Menù della settimana', 'cup', 'pranzi, cene e spesa', go('manif', 'menu')]
   ]],
   ['Beauty, fit e salute', '#DCE8D6', [
-    ['Routine self-care', 'sun', 'le tue abitudini di mattina, pomeriggio e sera', go('glow', 'oggi')],
-    ['Skincare', 'drop', 'routine viso e Lovi', go('beauty', 'oggi')],
-    ['Scheda pelle', 'face', 'come sta la pelle', go('beauty', 'pelle')],
+    ['Self-care e skincare', 'flower', 'pelle, corpo e mente · apre Lovi', go('glow', 'oggi')],
+    ['Scheda pelle', 'sprig', 'come sta la pelle', go('beauty', 'pelle')],
     ['Il mio piano', 'dumbbell', 'allenamento e trattamenti di oggi', go('trainer', 'oggi')],
     ['Settimana fit', 'week', 'piano sui turni', go('trainer', 'settimana')],
     ['Prodotti e apparecchi', 'bottle', 'in uso e in coda', go('trainer', 'prodotti')],
     ['Progressi', 'chart', 'corpo e costanza', go('trainer', 'progressi')],
-    ['Sonno e acqua', 'moon', 'dall\'Apple Watch e da Salute', go('salute')],
+    ['Sonno e acqua', 'drop', 'dall\'Apple Watch e da Salute', go('salute')],
     ['Ciclo', 'moon', 'fasi, come ti senti, cosa aiuta', go('anno', 'ciclo')],
     ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')]
   ]],
   ['Strumenti', '#F3E6C4', [
     ['Carattere', 'pen', 'scegli la tua scrittura', () => A.caratteri.apri()],
-    ['Colore', 'flower', 'il colore di tutto il journal', go('extra', 'colore')],
-    ['Copie automatiche', 'jar', 'una copia al giorno, da ripristinare', go('extra', 'copie')],
+    ['Colore e tema', 'flower', 'colore, chiaro o scuro', go('extra', 'colore')],
+    ['Copie automatiche', 'journal', 'una copia al giorno, da ripristinare', go('extra', 'copie')],
     ['App collegate', 'sparkle', 'apri Lovi e le altre app dal journal', () => A.goto.ponti()],
     ['Stampa', 'printer', 'pagine A6 da forare', view('print')],
     ['Impostazioni', 'gear', 'dispositivi, calendari, turni, backup', view('settings')],
     ['Impostazioni fit', 'bell', 'promemoria allenamento', go('trainer', 'imposta')],
-    ['Tema', 'moon', ({ rosa: 'ora: Rosa · tocca per Strega', strega: 'ora: Strega (chiaro) · tocca per Notte', notte: 'ora: Notte (scuro) · tocca per Carta', carta: 'ora: Carta · tocca per Rosa' })[window.BUJO_THEME ? BUJO_THEME.get() : 'rosa'], () => BUJO_THEME.set(({ rosa: 'strega', strega: 'notte', notte: 'carta', carta: 'rosa' })[BUJO_THEME.get()])]
   ]]
 ];
 
