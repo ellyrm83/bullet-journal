@@ -1563,3 +1563,5 @@ a.ponte .pic{width:38px;height:38px;border-radius:12px;background:#fff;display:f
 a.ponte b{display:block;font-size:15.5px}a.ponte small{display:block;font-size:12px;opacity:.7}
 .pcard a.ponte{margin:0 0 6px}.pmeta{display:flex;justify-content:space-between;align-items:center;gap:8px}.pmeta small{font-size:12px;opacity:.7}
 a.crnav{text-decoration:none}
+.pdir{margin-top:8px;background:#faf5f8;border-radius:12px;padding:8px 10px}.pdir summary{cursor:pointer;font-weight:600;font-size:13.5px;color:#7A2E4C}
+.pprova{display:flex;gap:8px;align-items:center;margin:6px 0}.pprova a.nmpill{text-decoration:none}
