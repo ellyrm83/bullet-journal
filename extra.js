@@ -113,6 +113,34 @@ const segno = (m, d) => ZOD.find(([, mm, dd]) => m < mm || (m === mm && d <= dd)
 const mmdd = c => (c.comp || '').slice(-5); // "MM-DD" anche se c'è l'anno
 function prossimoComp(c) { if (!c.comp) return null; const [mm, dd] = mmdd(c).split('-').map(Number); let d = new Date(today().getFullYear(), mm - 1, dd); if (d < today()) d = new Date(today().getFullYear() + 1, mm - 1, dd); return d; }
 const tel = c => String(c.tel || '').replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/^(?!\+)(3\d{8,9})$/, '+39$1');
+function leggiVcf(txt) {
+  const out = [];
+  String(txt).replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/BEGIN:VCARD/i).slice(1).forEach(card => {
+    const righe = card.split(/\r?\n/), c = {};
+    const val = l => l.slice(l.indexOf(':') + 1).replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/gi, ' ').trim();
+    righe.forEach(l => {
+      const k = l.split(/[;:]/)[0].toUpperCase().replace(/^ITEM\d+\./, '');
+      if (k === 'FN' && !c.nome) c.nome = val(l);
+      else if (k === 'N' && !c.n) { const p = val(l).split(';'); c.n = [p[1], p[0]].filter(Boolean).join(' '); }
+      else if (k === 'TEL') { const t = val(l); if (!c.tel || /CELL|MOBILE|IPHONE/i.test(l)) c.tel = t; }
+      else if (k === 'EMAIL' && !c.email) c.email = val(l);
+      else if (k === 'BDAY') { const b = val(l).replace(/T.*$/, ''); const m = b.match(/^(\d{4}|--)-?(\d{2})-?(\d{2})$/); if (m) c.comp = (m[1] !== '--' && m[1] !== '1604' ? m[1] + '-' : '') + m[2] + '-' + m[3]; }
+      else if (k === 'NOTE' && !c.note) c.note = val(l).slice(0, 140);
+    });
+    c.nome = c.nome || c.n; delete c.n;
+    if (c.nome) out.push(c);
+  });
+  return out;
+}
+function unisci(lista) { // aggiunge chi manca e completa chi c'è già (stesso nome), senza cancellare niente
+  const x = X(); let nuovi = 0, agg = 0;
+  lista.forEach(c => {
+    const k = c.nome.trim().toLowerCase(), v = x.contatti.find(o => o.nome.trim().toLowerCase() === k);
+    if (v) { let ch = false; ['tel', 'email', 'comp', 'note'].forEach(f => { if (c[f] && !v[f]) { v[f] = c[f]; ch = true; } }); if (ch) agg++; }
+    else { x.contatti.push(Object.assign({ id: uid() }, c)); nuovi++; }
+  });
+  return { nuovi, agg };
+}
 function vContatti() {
   const x = X(), q = (arg && arg.q) || '', ed = arg && arg.ed ? x.contatti.find(c => c.id === arg.ed) : null;
   if (arg && arg.msg) return vMessaggio(x.contatti.find(c => c.id === arg.msg));
@@ -127,7 +155,11 @@ function vContatti() {
     <textarea name="note" rows="2" placeholder="Note">${esc(ed ? ed.note || '' : '')}</textarea>
     <button class="btn">${ed ? 'Salva' : 'Aggiungi'}</button>${ed ? ` <button type="button" class="glink" data-x="cdel" data-id="${ed.id}">Elimina</button>` : ''}</form>`;
   const body = `${prossimi.length ? `<div class="gcard"><h2>Prossimi compleanni</h2>${prossimi.map(({ c, d }) => { const g = Math.round((d - today()) / 864e5); return `<div class="xrow"><span><b>${esc(c.nome)}</b><small>${d.getDate()} ${MESI[d.getMonth()]} · ${segno(d.getMonth() + 1, d.getDate())}</small></span><em>${g === 0 ? 'oggi 🎂' : g === 1 ? 'domani' : 'tra ' + g + ' giorni'}</em>${g <= 1 ? `<button class="nmpill" data-x="cmsg" data-id="${c.id}">Auguri</button>` : ''}</div>`; }).join('')}</div>` : ''}
-    ${ed ? '' : `<input class="xsearch" data-xq="1" placeholder="Cerca…" value="${esc(q)}">`}
+    ${ed ? '' : `<div class="gcard ximp"><h2>Prendi i contatti che hai già</h2>
+      <button class="btn" data-x="vcf">Dai contatti dell'iPhone</button> <button class="btn ghost" data-x="gbday">Compleanni da Google</button>
+      <details class="xguide"><summary>Come esporto i contatti dall'iPhone</summary><ol><li>Apri l'app <b>Contatti</b> e tocca <b>‹ Elenchi</b> in alto a sinistra.</li><li>Tieni premuto su <b>Tutti i contatti</b> e scegli <b>Esporta</b>.</li><li>Tocca <b>Salva su File</b> e salva il file.</li><li>Torna qui, tocca <b>Dai contatti dell'iPhone</b> e scegli quel file: prendo nome, telefono, email e compleanno.</li></ol>
+      <p class="muted small">Facebook non lascia più esportare gli amici né i loro compleanni. Se i contatti di Facebook sono già nella rubrica dell'iPhone, arrivano con il file.</p></details></div>
+    <input class="xsearch" data-xq="1" placeholder="Cerca…" value="${esc(q)}">`}
     ${ed ? form : list.map(c => `<div class="gcard xcont"><div class="grow"><button class="xcn" data-x="cedit" data-id="${c.id}"><b>${esc(c.nome)}</b><small>${[c.tel, c.comp ? '🎂 ' + dIt('2000-' + mmdd(c)) : '', c.pros ? 'sentire il ' + dIt(c.pros) : ''].filter(Boolean).map(esc).join(' · ')}</small>${c.note ? `<small>${esc(c.note)}</small>` : ''}</button></div>
       <div class="xbtns">${c.tel ? `<a class="nmpill" href="tel:${tel(c)}">Chiama</a><a class="nmpill" href="https://wa.me/${tel(c).replace('+', '')}">WhatsApp</a>` : ''}<button class="nmpill" data-x="cmsg" data-id="${c.id}">Messaggio</button></div></div>`).join('') + form}`;
   return shell('Contatti e compleanni', 'persone, compleanni, messaggi pronti', body);
@@ -328,7 +360,7 @@ function vSuoni() {
     `<div class="gcard"><h2>Respiri guidati</h2><label class="xchk"><input type="checkbox" data-xvoce="1" ${(() => { try { return localStorage.getItem('bujo.voce') !== '0'; } catch { return true; } })() ? 'checked' : ''}> con la voce che ti guida</label>
       ${RESPIRI.map(r => `<div class="xrow"><span><b>${r.n}</b><small>${r.d}</small></span><span class="xbtns">${[1, 3, 5].map(m => `<button class="nmpill" data-x="med" data-id="${r.id}" data-m="${m}">${m} min</button>`).join('')}</span></div>`).join('')}
       <p class="muted small">Se ti gira la testa, torna a respirare normalmente.</p></div>`}`;
-  return shell('Suoni e respiri', 'per staccare qualche minuto', body);
+  return shell('Meditazione e respiri', 'per staccare qualche minuto', body);
 }
 
 // =====================================================================
@@ -409,6 +441,10 @@ document.addEventListener('click', async e => {
     case 'mic': return ascolta();
     case 'es': { const f = ds.t; arg = Object.assign(capisci(f), { frase: f }); return A.render(); }
     case 'cedit': arg = { ed: ds.id }; return A.render();
+    case 'vcf': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.vcf,text/vcard,text/x-vcard'; inp.style.cssText = 'position:fixed;left:-999px'; document.body.appendChild(inp);
+      inp.onchange = async () => { const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; try { const r = unisci(leggiVcf(await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsText(f); }))); A.save(); A.flash(`Contatti: ${r.nuovi} nuovi, ${r.agg} aggiornati ✓`, 5000); A.render(); } catch { A.flash('Non riesco a leggere questo file.'); } };
+      inp.click(); return; }
+    case 'gbday': { if (!A.gBirthdays) return; A.flash('Cerco i compleanni in Google…'); const l = await A.gBirthdays(); if (!l.length) return A.flash('Non ho trovato compleanni: controlla di aver fatto l\'accesso a Google e che nei Contatti Google ci siano le date.', 7000); const r = unisci(l); A.save(); A.flash(`Compleanni: ${r.nuovi} persone nuove, ${r.agg} aggiornate ✓`, 5000); return A.render(); }
     case 'cdel': if (!(await A.askYes('Eliminare questo contatto?'))) return; x.contatti = x.contatti.filter(c => c.id !== ds.id); A.save(); arg = null; return A.render();
     case 'cmsg': return go('contatti', { msg: ds.id });
     case 'cback': arg = null; return A.render();

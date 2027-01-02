@@ -308,7 +308,7 @@ A.views.glow = () => ({ lune: vLune, oggi: vOggi, checkin: vCheckin, rituali: vR
 A.dayTop.push(key => {
   if (key !== dk(today())) return '';
   const g = G(), p = progress(key), c = g.ch && !g.ch.ended && chOf(g.ch.id);
-  return `<button class="card gmini" data-g="nav" data-s="oggi">${ring(p.n, p.tot)}<span><b>La mia era</b><small>routine ${p.n} su ${p.tot}${c ? ` · ${esc(c.name)}, giorno ${Math.min(dayN(g.ch), c.days)}` : ''}</small></span><span class="glink">›</span></button>`;
+  return `<button class="card gmini" data-g="nav" data-s="oggi">${ring(p.n, p.tot)}<span><b>Routine self-care</b><small>${p.n} su ${p.tot}${c ? ` · ${esc(c.name)}, giorno ${Math.min(dayN(g.ch), c.days)}` : ''}</small></span><span class="glink">›</span></button>`;
 });
 
 // ---------- foto ridotte (restano sul telefono) ----------

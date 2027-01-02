@@ -1565,3 +1565,13 @@ a.ponte b{display:block;font-size:15.5px}a.ponte small{display:block;font-size:1
 a.crnav{text-decoration:none}
 .pdir{margin-top:8px;background:#faf5f8;border-radius:12px;padding:8px 10px}.pdir summary{cursor:pointer;font-weight:600;font-size:13.5px;color:#7A2E4C}
 .pprova{display:flex;gap:8px;align-items:center;margin:6px 0}.pprova a.nmpill{text-decoration:none}
+
+/* ---------- Crescita: lingue e appunti ---------- */
+.clog{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px}.clog b{font-size:32px;color:#b2557a}.clog span{font-size:13px;opacity:.8}
+.cbars{height:70px}.cbars i.ok{background:#d8628a}
+.cParola{margin-top:8px}.cParola .asleep input{margin-top:0}
+.crip{text-align:center}.crip small{opacity:.7}.cw{font-size:28px;font-weight:700;margin:14px 0;color:#5c2a40}.cm{font-size:19px;color:#b2557a;margin:6px 0}
+.crip .grow{justify-content:center;gap:10px}
+.clp{background:#fdf3f6;border-radius:10px;padding:8px 10px;font-size:13.5px}
+.sal{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.sal a.nmpill{text-decoration:none}
+.ximp .btn{margin-top:4px}

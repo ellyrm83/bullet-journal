@@ -15,61 +15,62 @@ const GROUPS = [
     ['Oggi', 'today', 'la pagina del giorno', view('day')],
     ['Settimana', 'week', 'i 7 giorni', view('week')],
     ['Mese', 'calendar', 'giorno per giorno', view('month')],
-    ['Futuro', 'future', 'i prossimi 6 mesi', view('future')],
-    ['Abitudini', 'habit', 'tracker e umore', view('habits')],
-    ['Il mio quaderno', 'book', 'le pagine da copiare a mano', go('quaderno', 'imposta')],
-    ['Parla e annoto', 'mic', 'dillo a voce, va in agenda', go('extra', 'parla')],
     ['Il mese a riquadri', 'order', 'tutto il mese in una pagina', go('extra', 'mese')],
+    ['Futuro', 'future', 'i prossimi 6 mesi', view('future')],
     ['Anno a colpo d\'occhio', 'calendar', '12 mesi e date importanti', go('extra', 'annuale')],
-    ['Il mio anno', 'chart', 'com\'è andato, mese per mese', go('extra', 'anno')]
-  ]],
-  ['La mia era', '#EFE1EC', [
-    ['La nuova me', 'sparkle', 'chi divento, una scelta al giorno', go('identita', 'home')],
-    ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
-    ['Diario', 'book', 'la tua pagina di oggi', go('glow', 'diario')],
-    ['Analisi', 'chart', 'come è andata la settimana', go('glow', 'settimana')],
-    ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
+    ['Abitudini', 'habit', 'tracker e umore', view('habits')],
+    ['Parla e annoto', 'mic', 'dillo a voce, va in agenda', go('extra', 'parla')],
+    ['Il mio quaderno', 'book', 'le pagine da copiare a mano', go('quaderno', 'imposta')]
   ]],
   ['Il mio 2027', '#F7D6E2', [
-    ['Il mio 2027', 'heart', 'la tua giornata e tutto l\'anno', go('anno', 'oggi')],
-    ['Foto del giorno', 'camera', 'il foglio del mese da stampare', go('anno', 'foto')],
-    ['Vision board', 'star', 'foto e frasi del tuo anno', go('anno', 'vision')],
+    ['La mia giornata', 'heart', 'sonno, acqua, umore, cose fatte', go('anno', 'oggi')],
     ['Obiettivi in passi', 'chart', 'ogni giorno il passo da fare', go('anno', 'obiettivi')],
+    ['Vision board', 'star', 'foto e frasi del tuo anno', go('anno', 'vision')],
+    ['Foto del giorno', 'camera', 'il foglio del mese da stampare', go('anno', 'foto')],
     ['Ruota della vita', 'sun', 'come va, mese dopo mese', go('anno', 'ruota')],
-    ['Ciclo', 'moon', 'fasi, come ti senti, cosa aiuta', go('anno', 'ciclo')],
-    ['Quaderni', 'book', 'da scrivere o da stampare', go('anno', 'quaderni')]
+    ['Sfide', 'star', '30, 60, 90 giorni', go('glow', 'sfide')],
+    ['Reset del mese', 'sparkle', 'mood board e obiettivi', go('glow', 'reset')],
+    ['Com\'è andata', 'chart', 'la settimana e l\'anno', go('glow', 'settimana')],
+    ['Il mio anno', 'chart', 'com\'è andato, mese per mese', go('extra', 'anno')]
   ]],
-  ['Manifesta', '#F9DDE6', [
-    ['Le leggi della manifestazione', 'sparkle', 'una legge al giorno, domanda e gesto', go('manif', 'leggi')],
+  ['Crescita personale', '#F9DDE6', [
+    ['Leggi universali', 'sparkle', 'una legge al giorno, domanda e gesto', go('manif', 'leggi')],
+    ['Appunti da Camilla Brossa', 'pen', 'leggi universali e Antropotech', go('crescita', 'appunti')],
     ['Affermazione del giorno', 'heart', 'le tue frasi, una al giorno', go('manif', 'aff')],
-    ['Rituale di luna nuova', 'moon', 'semina e raccogli con la luna', go('manif', 'luna')],
+    ['La nuova me', 'sparkle', 'chi divento, una scelta al giorno', go('identita', 'home')],
+    ['Meditazione e respiri', 'bell', '7Mind, suoni e respirazioni', go('extra', 'suoni')],
+    ['Lingue', 'book', 'minuti di studio e parole nuove', go('crescita', 'lingue')],
+    ['Diario', 'book', 'la tua pagina di oggi', go('glow', 'diario')],
     ['Chiudo l\'anno, scrivo il nuovo', 'pen', 'pagine guidate', go('manif', 'anno')],
-    ['Menù della settimana', 'tazza', 'pranzi, cene e spesa', go('manif', 'menu')]
+    ['Quaderni guidati', 'book', 'lettera a te, 90 giorni, 27 cose…', go('anno', 'quaderni')]
   ]],
-  ['Rituali', '#E4DCEF', [
+  ['Rituali e luna', '#E4DCEF', [
     ['Fasi della luna', 'moon', 'oggi e le prossime fasi', go('rituali', 'fasi')],
     ['Lune piene', 'moon', "le 12 lune dell'anno", go('glow', 'lune')],
+    ['Rituale di luna nuova', 'moon', 'semina e raccogli con la luna', go('manif', 'luna')],
     ['Ruota dell\'anno', 'sun', 'le feste e la loro storia', go('rituali', 'ruota')],
     ['Corrispondenze', 'sparkle', 'pianeti, pietre, piante', go('rituali', 'corr')],
     ['Diario dei rituali', 'book', 'cosa hai fatto e come', go('rituali', 'diario')]
   ]],
-  ['Per me', '#F6DDD6', [
+  ['Per me e la casa', '#F6DDD6', [
     ['Per te', 'heart', 'il messaggio del giorno', go('care', 'home')],
-    ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')],
-    ['Cose importanti', 'star', 'da non dimenticare', go('care', 'importanti')],
     ['Cose belle', 'sparkle', 'il barattolo', go('care', 'cose')],
+    ['Cose importanti', 'star', 'da non dimenticare', go('care', 'importanti')],
     ['Contatti e compleanni', 'heart', 'persone e messaggi pronti', go('extra', 'contatti')],
     ['Casa in ordine', 'finestra', 'pulizie stanza per stanza', go('extra', 'casa')],
-    ['Suoni e respiri', 'bell', 'pioggia, campane, respirazioni', go('extra', 'suoni')]
+    ['Menù della settimana', 'tazza', 'pranzi, cene e spesa', go('manif', 'menu')]
   ]],
-  ['Beauty & Fit', '#DCE8D6', [
-    ['Routine del giorno', 'sun', 'mattina, pomeriggio, sera', go('glow', 'oggi')],
+  ['Beauty, fit e salute', '#DCE8D6', [
+    ['Routine self-care', 'sun', 'le tue abitudini di mattina, pomeriggio e sera', go('glow', 'oggi')],
+    ['Skincare', 'drop', 'routine viso e Lovi', go('beauty', 'oggi')],
+    ['Scheda pelle', 'face', 'come sta la pelle', go('beauty', 'pelle')],
     ['Il mio piano', 'dumbbell', 'allenamento e trattamenti di oggi', go('trainer', 'oggi')],
     ['Settimana fit', 'week', 'piano sui turni', go('trainer', 'settimana')],
     ['Prodotti e apparecchi', 'bottle', 'in uso e in coda', go('trainer', 'prodotti')],
     ['Progressi', 'chart', 'corpo e costanza', go('trainer', 'progressi')],
-    ['Routine viso', 'drop', 'mattina, pomeriggio, sera', go('beauty', 'oggi')],
-    ['Scheda pelle', 'face', 'come sta la pelle', go('beauty', 'pelle')]
+    ['Sonno e acqua', 'moon', 'dall\'Apple Watch e da Salute', go('salute')],
+    ['Ciclo', 'moon', 'fasi, come ti senti, cosa aiuta', go('anno', 'ciclo')],
+    ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')]
   ]],
   ['Strumenti', '#F3E6C4', [
     ['Carattere', 'pen', 'scegli la tua scrittura', () => A.caratteri.apri()],

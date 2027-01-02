@@ -34,7 +34,7 @@
     window.FormData = FD;
   })();
   var GHKEY = 'bujo.gh', REPO = 'ellyrm83/bullet-dati', COOKIE = 'bujo_gh';
-  var SCRIPTS = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'moon.js', 'glow.js', 'rituali.js', 'identita.js', 'anno.js', 'extra.js', 'cruscotto.js', 'manifesta.js', 'quaderno.js', 'ponti.js', 'stickers.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'caratteri.js', 'scrivi.js', 'watch.js', 'spese-dati.js', 'spese.js', 'coach.js'];
+  var SCRIPTS = ['config.js', 'theme.js', 'icons.js', 'app.js', 'beauty.js', 'care.js', 'trainer.js', 'moon.js', 'glow.js', 'rituali.js', 'identita.js', 'anno.js', 'extra.js', 'cruscotto.js', 'manifesta.js', 'quaderno.js', 'ponti.js', 'crescita.js', 'salute.js', 'stickers.js', 'ink.js', 'sync.js', 'print.js', 'menu.js', 'caratteri.js', 'scrivi.js', 'watch.js', 'spese-dati.js', 'spese.js', 'coach.js'];
   var VER = window.BUJO_IPAD_VER || '1';
   var page = document.getElementById('page');
 

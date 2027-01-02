@@ -8,7 +8,7 @@
 const A = window.BUJO, I = window.ICONS;
 const { esc, uid } = A;
 const ic = (n, s = 18) => I.ic(n, s);
-const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Suoni e respiri'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
+const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Meditazione e respiri'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
 const BASE = [
   { nome: 'La mia skincare', app: 'Lovi', come: 'comando', val: 'Lovi', dove: ['beauty', 'cruscotto'], icona: 'drop' },
   { nome: 'La mia meditazione', app: '7Mind', come: 'comando', val: '7Mind', dove: ['suoni', 'cruscotto'], icona: 'moon' }

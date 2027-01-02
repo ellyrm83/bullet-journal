@@ -1082,6 +1082,28 @@ document.addEventListener('click', async e => {
 // ---------- API per i moduli (es. Beauty) ----------
 const API = window.BUJO = {
   pushPending: () => pushPending(),
+  // compleanni dal calendario "Compleanni" di Google (quelli dei Contatti Google)
+  gBirthdays: async () => {
+    const out = [], seen = new Set(), list = await getCalendars().catch(() => []);
+    const cals = list.filter(c => /#contacts@|#birthdays?@|addressbook/i.test(c.id) || /compleann|birthday/i.test(c.name || ''));
+    if (!cals.length) accounts.filter(a => tokOf(a)).forEach(acc => cals.push({ id: 'addressbook#contacts@group.v.calendar.google.com', acc }));
+    const t0 = new Date(), t1 = new Date(t0.getTime() + 366 * 864e5);
+    for (const c of cals) {
+      let pageToken;
+      try { do {
+        const r = await gapiAs(c.acc, 'calendars/' + encodeURIComponent(c.id) + '/events', Object.assign({ timeMin: t0.toISOString(), timeMax: t1.toISOString(), singleEvents: 'true', maxResults: '2500' }, pageToken ? { pageToken } : {}));
+        (r.items || []).forEach(e => {
+          const d = (e.start && (e.start.date || e.start.dateTime) || '').slice(0, 10); if (!d) return;
+          const n = String(e.summary || '').replace(/^(buon\s+)?compleanno\s+(di|del|della|dello)\s+/i, '').replace(/[’']s birthday$/i, '').replace(/\s*[-–]\s*compleanno$/i, '').trim();
+          if (!n || seen.has(n + d.slice(5))) return; seen.add(n + d.slice(5));
+          const by = e.birthdayProperties && e.birthdayProperties.contact ? '' : '';
+          out.push({ nome: n, comp: d.slice(5), anno: by });
+        });
+        pageToken = r.nextPageToken;
+      } while (pageToken); } catch {}
+    }
+    return out;
+  },
   state: () => S, save, render: () => render(), flash, sheet, closeSheet, askText, askYes, esc, uid,
   dk, mk, fromDk, addDays, addMonths, today, fmt, sameDay, startOfWeek, setView,
   views: {}, dayExtras: [], dayTop: [], dayBody: [], gcalInsert, inturnoDay, calSaved: () => (S.calCache && S.calCache.agg) || '', isDemo, fetchEvents, byDay

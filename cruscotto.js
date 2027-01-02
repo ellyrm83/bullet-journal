@@ -108,7 +108,7 @@ A.cruscotto = async () => {
       ${sc('Il mio 2027', ic('star', 22), 'anno', 'oggi')}
       ${sc('Casa', ic('finestra', 22), 'extra', 'casa')}
       ${sc('Soldi', ic('jar', 22), 'soldi', '')}
-      ${sc('Manifesta', ic('moon', 22), 'manif', 'leggi')}
+      ${sc('Crescita', ic('sparkle', 22), 'manif', 'leggi')}
       ${A.ponteNav ? A.ponteNav() : ''}
     </div>
   </div>`;
