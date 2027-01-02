@@ -1579,3 +1579,22 @@ a.crnav{text-decoration:none}
 .gpelle{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 4px}
 .gpelle .ponte{flex:1 1 100%}
 .gchip{border:1px solid var(--line,#e6d3da);background:transparent;border-radius:999px;font-size:12px;padding:2px 9px;margin-left:auto;color:inherit}
+
+.vita .vriga{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line,#ecdde2)}
+.vita .vriga:last-child{border-bottom:0}
+.vriga .vtxt{flex:1;display:flex;flex-direction:column;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
+.vriga .vtxt small,.vmini small{color:var(--muted,#8a7a80);font-size:12.5px}
+.vriga .vok{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line,#e2cdd4);background:transparent;color:var(--accent,#c2718a);flex:none}
+.vriga.vurg b{color:#b0503a}.vriga.vpre b{color:var(--accent,#c2718a)}
+.vmini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 0;color:inherit;font:inherit}
+.vmini i{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft,#f7e9ee)}
+.vmini span{display:flex;flex-direction:column}
+.vgt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}.vgt b{text-transform:capitalize}
+.vtardi{color:#b0503a!important}
+.vsugg{display:flex;flex-wrap:wrap;gap:6px}
+.vsett{display:flex;flex-wrap:wrap;gap:4px 10px;margin:-4px 0 6px}
+.vturni{display:flex;gap:4px}.vturni div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:var(--soft,#f7e9ee)}
+.vturni div.on{background:var(--accent,#c2718a);color:#fff}.vturni small{display:block;font-size:11px}.vturni b{font-size:12px}
+.vfoto{display:flex;flex-wrap:wrap;gap:8px}.vfoto span{position:relative}.vfoto img{width:86px;height:86px;object-fit:cover;border-radius:10px}
+.vfoto span button{position:absolute;top:-6px;right:-6px;border-radius:50%;border:0;width:22px;height:22px;background:#fff;box-shadow:0 1px 3px #0003}
+.vtop p{margin:6px 0}.vtop .vfm{margin-top:6px}

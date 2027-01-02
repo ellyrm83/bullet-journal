@@ -128,7 +128,7 @@ function vLeggi() {
   const k = dk(today()), m = M(), g = leggeDi(k), apri = arg && LEGGI.find(x => x.id === arg);
   m.leggi = m.leggi || {};
   const L = apri || g, nota = (m.leggi[k] || {})[L.id] || {};
-  const body = `<div class="gcard xlegge"><small>${apri ? 'La legge' : 'La legge di oggi'}</small><h2>${L.n}</h2><p>${L.idea}</p>
+  const body = `${A.ponteBtn ? A.ponteBtn('crescita') : ''}<div class="gcard xlegge"><small>${apri ? 'La legge' : 'La legge di oggi'}</small><h2>${L.n}</h2><p>${L.idea}</p>
       <div class="xlq"><b>La domanda</b><p>${L.dom}</p><textarea data-mf="leggi.${k}.${L.id}.r" rows="2" placeholder="Scrivi qui la tua risposta…">${esc(nota.r || '')}</textarea></div>
       <div class="xlq"><b>Il gesto di oggi</b><p>${L.gesto}</p>
         <div class="grow"><button class="btn ${nota.ok ? 'ghost' : ''}" data-mf-a="lok" data-k="${k}" data-id="${L.id}">${nota.ok ? '✓ Fatto' : 'L\'ho fatto'}</button><button class="glink" data-mf-a="lvai" data-m="${L.vai[1]}" data-s="${L.vai[2]}">Apri ${L.vai[0]} ›</button></div></div></div>

@@ -8,11 +8,12 @@
 const A = window.BUJO, I = window.ICONS;
 const { esc, uid } = A;
 const ic = (n, s = 18) => I.ic(n, s);
-const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Meditazione e respiri'], ['ciclo', 'Nel Ciclo'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
+const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Meditazione e respiri'], ['ciclo', 'Nel Ciclo'], ['crescita', 'In Crescita personale'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
 const BASE = [
   { nome: 'La mia skincare', app: 'Lovi', come: 'comando', val: 'Lovi', dove: ['beauty'], icona: 'face' },
   { nome: 'La mia meditazione', app: '7Mind', come: 'comando', val: '7Mind', dove: ['suoni', 'cruscotto'], icona: 'lotus' },
-  { nome: 'Il mio ciclo', app: 'Igino', come: 'comando', val: 'Igino', dove: ['ciclo'], icona: 'moon' }
+  { nome: 'Il mio ciclo', app: 'Igino', come: 'comando', val: 'Igino', dove: ['ciclo'], icona: 'moon' },
+  { nome: 'Impara qualcosa di nuovo', app: 'GenK', come: 'comando', val: 'GenK', dove: ['crescita'], icona: 'book' }
 ];
 const P = () => { // aggiunge una volta sola i collegamenti di base che non ci sono ancora
   const S = A.state(); S.ponti = S.ponti || []; S.pontiBase = S.pontiBase || [];

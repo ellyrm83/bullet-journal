@@ -142,6 +142,7 @@ function vVisita() {
   const body = `<form id="visitF" class="card cform" data-id="${isNew ? '' : v.id}">
     <label>Tipo<select name="type">${VTYPES.map(t => `<option ${t === v.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>Titolo<input name="title" value="${esc(v.title)}" placeholder="es. Visita dal dentista"></label>
+    ${(A.state().vita || {}).persone ? `<label>Per chi<select name="per">${A.state().vita.persone.map(p => `<option value="${p.id}" ${(v.per || 'io') === p.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>` : ''}
     <div class="two"><label>Data<input type="date" name="date" value="${v.date}" required></label><label>Ora<input type="time" name="time" value="${esc(v.time)}"></label></div>
     <label>Dove<input name="place" value="${esc(v.place)}" placeholder="studio, indirizzo, ospedale…"></label>
     <label>Cosa portare<input name="bring" value="${esc(v.bring)}" placeholder="tessera sanitaria, impegnativa, esami precedenti…"></label>
@@ -231,7 +232,7 @@ document.addEventListener('submit', async e => {
   if (f.id === 'visitF') {
     let v = f.dataset.id ? c.visits.find(x => x.id === f.dataset.id) : null;
     if (!v) { v = { id: uid(), done: false }; c.visits.push(v); }
-    ['type', 'date', 'time', 'place', 'bring', 'notes', 'repeat', 'after'].forEach(k => { if (fd.has(k)) v[k] = (fd.get(k) || '').toString().trim(); });
+    ['type', 'per', 'date', 'time', 'place', 'bring', 'notes', 'repeat', 'after'].forEach(k => { if (fd.has(k)) v[k] = (fd.get(k) || '').toString().trim(); });
     v.title = (fd.get('title') || '').toString().trim() || v.type;
     save();
     if (fd.get('gcal') && !v.gcal) {

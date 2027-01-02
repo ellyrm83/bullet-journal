@@ -22,6 +22,13 @@ const GROUPS = [
     ['Parla e annoto', 'mic', 'dillo a voce, va in agenda', go('extra', 'parla')],
     ['Il mio quaderno', 'book', 'le pagine da copiare a mano', go('quaderno', 'imposta')]
   ]],
+  ['La mia vita', '#DDE7F2', [
+    ['In arrivo', 'today', 'tutto quello che arriva, in ordine', go('vita', 'oggi')],
+    ['Scadenze e documenti', 'calendar', 'bollette, auto, documenti, tasse', go('vita', 'scad')],
+    ['Salute', 'heart', 'visite, farmaci, esami e referti', go('vita', 'salute')],
+    ['Famiglia', 'users', 'Adriano, Fabio, Fly: scuola, calcio, veterinario', go('vita', 'fam')],
+    ['Lavoro e progetti', 'clock', 'turni, cambi turno, le tue app e i libri', go('vita', 'lavoro')]
+  ]],
   ['Il mio 2027', '#F7D6E2', [
     ['La mia giornata', 'heart', 'sonno, acqua, umore, cose fatte', go('anno', 'oggi')],
     ['Obiettivi in passi', 'chart', 'ogni giorno il passo da fare', go('anno', 'obiettivi')],
@@ -67,7 +74,6 @@ const GROUPS = [
     ['Progressi', 'chart', 'corpo e costanza', go('trainer', 'progressi')],
     ['Sonno e acqua', 'drop', 'dall\'Apple Watch e da Salute', go('salute')],
     ['Ciclo', 'moon', 'fasi, come ti senti, cosa aiuta', go('anno', 'ciclo')],
-    ['Visite mediche', 'calendar', 'appuntamenti e promemoria', go('care', 'visite')]
   ]],
   ['Strumenti', '#F3E6C4', [
     ['Carattere', 'pen', 'scegli la tua scrittura', () => A.caratteri.apri()],

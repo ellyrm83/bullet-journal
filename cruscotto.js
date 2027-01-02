@@ -103,7 +103,7 @@ A.cruscotto = async () => {
     <div class="crnavs">
       ${sc('Oggi', ic('today', 22), 'day', '', 'data-act="goday" data-day="' + k + '"')}
       ${sc('Quaderno', ic('book', 22), 'quaderno', 'imposta')}
-      ${sc('Famiglia', ic('users', 22), 'extra', 'contatti')}
+      ${sc('Famiglia', ic('users', 22), 'vita', 'fam')}
       ${sc('Self-care', ic('flower', 22), 'glow', 'oggi')}
       ${sc('Il mio 2027', ic('star', 22), 'anno', 'oggi')}
       ${sc('Casa', ic('house', 22), 'extra', 'casa')}

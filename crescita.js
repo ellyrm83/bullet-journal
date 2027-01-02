@@ -33,7 +33,7 @@ function vLingue() {
       ${c.parole.filter(p => p.l === L.id).slice(-6).reverse().map(p => `<div class="xrow"><span><b>${esc(p.w)}</b><small>${esc(p.m)}${p.e ? ' · ' + esc(p.e) : ''}</small></span><button class="nmdel" data-cr2="pdel" data-id="${p.id}">×</button></div>`).join('')}</div>`;
   }).join('') + `<form id="cLinguaF" class="gcard"><h2>Un'altra lingua</h2><div class="grow"><input name="n" placeholder="es. Spagnolo" autocomplete="off"><button class="btn">+</button></div></form>
     <p class="muted small" style="text-align:center">Le parole tornano da ripassare dopo 1, 2, 4, 8, 16 e 32 giorni: se la sai va avanti, se no ricomincia. È il metodo del ripasso a intervalli.</p>`;
-  return shell('Lingue', 'un po\' ogni giorno', body);
+  return shell('Lingue', 'un po\' ogni giorno', (A.ponteBtn ? A.ponteBtn('crescita') : '') + body);
 }
 function vRipasso() {
   const L = C().lingue.find(x => x.id === rip.l), p = C().parole.find(x => x.id === rip.q[0]);
