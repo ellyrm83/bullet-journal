@@ -46,6 +46,7 @@ const GROUPS = [
     ['La nuova me', 'star', 'chi divento, una scelta al giorno', go('identita', 'home')],
     ['Meditazione e respiri', 'lotus', '7Mind, suoni e respirazioni', go('extra', 'suoni')],
     ['Lingue', 'globe', 'inglese: minuti di studio e parole nuove', go('crescita', 'lingue')],
+    ['Reset del nervo vago', 'lotus', '5 minuti guidati per calmare il corpo', go('extra', 'suoni')],
     ['Impara qualcosa di nuovo', 'book', 'GenK: 5 minuti di cultura al giorno', () => A.ponteApri('GenK')],
     ['Diario', 'book', 'la tua pagina di oggi', go('glow', 'diario')],
     ['Chiudo l\'anno, scrivo il nuovo', 'pen', 'pagine guidate', go('manif', 'anno')],

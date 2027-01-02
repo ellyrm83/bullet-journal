@@ -334,9 +334,30 @@ const RESPIRI = [
   { id: 'coer', n: 'Coerenza cardiaca', d: 'Sei respiri al minuto, per 5 minuti', f: [['Inspira', 5], ['Espira', 5]] },
   { id: 'lungo', n: 'Espira lungo', d: 'Per lasciare andare la tensione', f: [['Inspira', 4], ['Espira piano', 6]] }
 ];
+// reset del nervo vago: un percorso guidato di circa 5 minuti, dall'inizio alla fine
+const rip = (n, f) => Array.from({ length: n }, () => f).flat();
+const VAGO = { id: 'vago', n: 'Reset del nervo vago', d: 'Circa 5 minuti: sospiri, espiro lungo, vibrazione, occhi e massaggio. Per quando sei in tensione, dopo un turno o prima di dormire.', seq: [
+  ['Siediti comoda, spalle giù, piedi a terra. Iniziamo.', 7],
+  ['Il sospiro doppio: tre volte', 4],
+  ...rip(3, [['Inspira dal naso', 3], ['Ancora un piccolo sorso d\'aria', 1.5], ['Espira lenta dalla bocca', 7]]),
+  ['Ora espira più a lungo di quanto inspiri', 4],
+  ...rip(4, [['Inspira', 4], ['Espira piano', 8]]),
+  ['Adesso la vibrazione: a bocca chiusa fai mmm mentre espiri', 6],
+  ...rip(4, [['Inspira', 4], ['Espira facendo mmm, senti vibrare la gola', 8]]),
+  ['Intreccia le dita dietro la testa, gomiti aperti', 7],
+  ['Senza girare la testa, porta solo gli occhi a destra. Resta finché ti viene da sbadigliare o deglutire', 45],
+  ['Torna al centro e respira', 7],
+  ['Ora gli occhi a sinistra, la testa ferma', 45],
+  ['Torna al centro. Abbassa le mani', 7],
+  ['Con due dita massaggia piano dietro le orecchie, a piccoli cerchi', 30],
+  ['Scendi leggera lungo i lati del collo, fino alle spalle', 30],
+  ['Rilassa la mascella e accenna un sorriso', 10],
+  ['Resta così ancora un momento. Sei al sicuro.', 12]
+] };
 let MED = null;
 function medita(id, min) {
-  const r = RESPIRI.find(x => x.id === id); if (!r) return;
+  const r = id === 'vago' ? VAGO : RESPIRI.find(x => x.id === id); if (!r) return;
+  if (r.seq) min = r.seq.reduce((a, x) => a + x[1], 0) / 60 + 0.05;
   ctx(); let voce = true; try { voce = localStorage.getItem('bujo.voce') !== '0'; } catch {}
   MED = { r, fine: Date.now() + min * 6e4, i: 0, t0: Date.now(), voce };
   A.render(); setTimeout(passo, 80); // dopo che la pagina è disegnata
@@ -345,8 +366,9 @@ function bell() { const c = ctx(); if (!c) return; const t = c.currentTime, o = 
 function parla(t) { if (!MED || !MED.voce || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'it-IT'; u.rate = .85; speechSynthesis.speak(u); } catch {} }
 function passo() {
   if (!MED) return;
+  if (MED.r.seq && MED.i >= MED.r.seq.length) MED.fine = 0;
   if (Date.now() >= MED.fine) { MED = null; bell(); parla('Bene così.'); A.flash('Fatto ✦ Come ti senti?'); return A.render(); }
-  const [t, s] = MED.r.f[MED.i % MED.r.f.length]; MED.i++;
+  const [t, s] = MED.r.seq ? MED.r.seq[MED.i] : MED.r.f[MED.i % MED.r.f.length]; MED.i++;
   MED.txt = t; MED.dur = s; if (/Inspira/.test(t)) MED.cls = 'in'; else if (/Espira/.test(t)) MED.cls = 'out';
   const el = $('#xbreath'); if (el) { el.querySelector('b').textContent = t; const ci = el.querySelector('i'); ci.style.transitionDuration = s + 's'; ci.className = MED.cls; }
   bell(); parla(t);
@@ -357,7 +379,9 @@ function vSuoni() {
       <div class="xsnd">${Object.keys(SNOMI).map(k => `<button data-x="snd" data-k="${k}" class="${SND.cur === k ? 'on' : ''}">${SNOMI[k]}</button>`).join('')}</div>
       ${SND.cur ? `<label class="anote">Volume<input type="range" min="0" max="1" step=".05" value="${SND.vol}" data-xv="1"></label><div class="achips">${[15, 30, 60, 0].map(m => `<button data-x="stim" data-m="${m}">${m ? 'spegni tra ' + m + ' min' : 'senza timer'}</button>`).join('')}</div><button class="btn ghost" data-x="sstop">Ferma</button>` : ''}</div>
     ${MED ? `<div class="gcard xmed"><div id="xbreath"><i class="${MED.cls || ''}" style="transition-duration:${MED.dur || 4}s"></i><b>${esc(MED.txt || '…')}</b></div><p class="muted">${MED.r.n}</p><button class="btn ghost" data-x="mstop">Basta così</button></div>` :
-    `<div class="gcard"><h2>Respiri guidati</h2><label class="xchk"><input type="checkbox" data-xvoce="1" ${(() => { try { return localStorage.getItem('bujo.voce') !== '0'; } catch { return true; } })() ? 'checked' : ''}> con la voce che ti guida</label>
+    `<div class="gcard xvago"><h2>${ic('lotus', 18)} ${VAGO.n}</h2><p>${VAGO.d}</p><button class="btn" data-x="med" data-id="vago" data-m="5">Inizia il reset</button>
+      <p class="muted small">Se hai problemi di cuore o di pressione, o se ti gira la testa, fermati e respira normalmente.</p></div>
+    <div class="gcard"><h2>Respiri guidati</h2><label class="xchk"><input type="checkbox" data-xvoce="1" ${(() => { try { return localStorage.getItem('bujo.voce') !== '0'; } catch { return true; } })() ? 'checked' : ''}> con la voce che ti guida</label>
       ${RESPIRI.map(r => `<div class="xrow"><span><b>${r.n}</b><small>${r.d}</small></span><span class="xbtns">${[1, 3, 5].map(m => `<button class="nmpill" data-x="med" data-id="${r.id}" data-m="${m}">${m} min</button>`).join('')}</span></div>`).join('')}
       <p class="muted small">Se ti gira la testa, torna a respirare normalmente.</p></div>`}`;
   return shell('Meditazione e respiri', 'per staccare qualche minuto', body);
