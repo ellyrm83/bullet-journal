@@ -321,7 +321,7 @@ function passo() {
   MED.to = setTimeout(passo, s * 1000);
 }
 function vSuoni() {
-  const body = `<div class="gcard"><h2>Suoni per rilassarti e dormire</h2><p class="muted small">Li crea il telefono, senza scaricare niente. Continuano mentre usi il journal.</p>
+  const body = `${A.ponteBtn ? A.ponteBtn('suoni') : ''}<div class="gcard"><h2>Suoni per rilassarti e dormire</h2><p class="muted small">Li crea il telefono, senza scaricare niente. Continuano mentre usi il journal.</p>
       <div class="xsnd">${Object.keys(SNOMI).map(k => `<button data-x="snd" data-k="${k}" class="${SND.cur === k ? 'on' : ''}">${SNOMI[k]}</button>`).join('')}</div>
       ${SND.cur ? `<label class="anote">Volume<input type="range" min="0" max="1" step=".05" value="${SND.vol}" data-xv="1"></label><div class="achips">${[15, 30, 60, 0].map(m => `<button data-x="stim" data-m="${m}">${m ? 'spegni tra ' + m + ' min' : 'senza timer'}</button>`).join('')}</div><button class="btn ghost" data-x="sstop">Ferma</button>` : ''}</div>
     ${MED ? `<div class="gcard xmed"><div id="xbreath"><i class="${MED.cls || ''}" style="transition-duration:${MED.dur || 4}s"></i><b>${esc(MED.txt || '…')}</b></div><p class="muted">${MED.r.n}</p><button class="btn ghost" data-x="mstop">Basta così</button></div>` :

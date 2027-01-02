@@ -8,8 +8,15 @@
 const A = window.BUJO, I = window.ICONS;
 const { esc, uid } = A;
 const ic = (n, s = 18) => I.ic(n, s);
-const DOVE = [['beauty', 'Nella Beauty'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
-const P = () => { const S = A.state(); if (!S.ponti) S.ponti = [{ id: uid(), nome: 'La mia skincare', app: 'Lovi', come: 'comando', val: 'Lovi', dove: ['beauty', 'cruscotto'], icona: 'drop' }]; return S.ponti; };
+const DOVE = [['beauty', 'Nella Beauty'], ['suoni', 'In Suoni e respiri'], ['cruscotto', 'Nel cruscotto del Menu'], ['oggi', 'In cima alla pagina Oggi']];
+const BASE = [
+  { nome: 'La mia skincare', app: 'Lovi', come: 'comando', val: 'Lovi', dove: ['beauty', 'cruscotto'], icona: 'drop' },
+  { nome: 'La mia meditazione', app: '7Mind', come: 'comando', val: '7Mind', dove: ['suoni', 'cruscotto'], icona: 'moon' }
+];
+const P = () => { // aggiunge una volta sola i collegamenti di base che non ci sono ancora
+  const S = A.state(); S.ponti = S.ponti || []; S.pontiBase = S.pontiBase || [];
+  BASE.forEach(b => { if (!S.pontiBase.includes(b.app)) { S.pontiBase.push(b.app); if (!S.ponti.some(p => p.app === b.app)) S.ponti.push(Object.assign({ id: uid() }, JSON.parse(JSON.stringify(b)))); } });
+  return S.ponti; };
 const href = p => (p.come === 'comando' ? 'shortcuts://run-shortcut?name=' + encodeURIComponent(p.val || p.app) : p.val);
 const btn = (p, cls = 'ponte') => `<a class="${cls}" href="${esc(href(p))}" data-ponte="${p.id}"><span class="pic">${ic(p.icona || 'sparkle', 20)}</span><span><b>${esc(p.nome)}</b><small>si apre ${esc(p.app)} ›</small></span></a>`;
 A.ponteBtn = dove => P().filter(p => (p.dove || []).includes(dove) && (p.val || p.come === 'comando')).map(p => btn(p)).join('');
@@ -32,8 +39,8 @@ function vPonti() {
     <details class="gcard xguide" ${L.some(p => p.come === 'comando') ? 'open' : ''}><summary>Come preparo il comando rapido (una volta sola)</summary><ol>
       <li>Apri l'app <b>Comandi</b> sull'iPhone e tocca <b>+</b> in alto a destra.</li>
       <li>Tocca <b>Aggiungi azione</b>, cerca <b>Apri app</b> e toccala.</li>
-      <li>Tocca la parola <b>App</b> nell'azione e scegli l'app, per esempio <b>Lovi</b>.</li>
-      <li>In alto tocca il nome del comando e chiamalo esattamente come qui sopra, per esempio <b>Lovi</b>. Tocca <b>Fine</b>.</li>
+      <li>Tocca la parola <b>App</b> nell'azione e scegli l'app, per esempio <b>Lovi</b> o <b>7Mind</b>.</li>
+      <li>In alto tocca il nome del comando e chiamalo esattamente come qui sopra, per esempio <b>Lovi</b> o <b>7Mind</b>. Tocca <b>Fine</b>. Serve un comando per ogni app.</li>
       <li>Torna nel journal e tocca il pulsante: la prima volta l'iPhone ti chiede il permesso, rispondi <b>Consenti sempre</b>.</li></ol>
       <p class="muted small">Per le tue web app (Lista Furba, InTurno, il Coach…) non serve il comando: scegli "con un indirizzo" e incolla il link.</p></details>`;
   return `<div class="glow xtra"><div class="ghead"><div><h1>App collegate</h1><div class="gsub">apri le tue app dal journal</div></div></div>${body}</div>`;
