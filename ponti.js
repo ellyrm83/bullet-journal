@@ -29,6 +29,7 @@ const PROVE = { lovi: ['lovi://', 'com.lovi.Lovi://', 'lovicare://', 'lovi.care:
 const prove = p => PROVE[String(p.app || '').toLowerCase().replace(/\s/g, '')] || [String(p.app || '').toLowerCase().replace(/[^a-z0-9]/g, '') + '://'];
 const btn = (p, cls = 'ponte') => `<a class="${cls}" href="${esc(href(p))}" data-ponte="${p.id}"><span class="pic">${ic(p.icona || 'sparkle', 20)}</span><span><b>${esc(p.nome)}</b><small>si apre ${esc(p.app)} ›</small></span></a>`;
 A.ponteBtn = dove => P().filter(p => (p.dove || []).includes(dove) && (p.val || p.come === 'comando')).map(p => btn(p)).join('');
+A.ponteApri = app => { const p = P().find(x => String(x.app).toLowerCase() === String(app).toLowerCase()); if (p) location.href = href(p); else A.goto.ponti(); };
 A.ponteNav = () => P().filter(p => (p.dove || []).includes('cruscotto')).map(p => `<a class="crnav" href="${esc(href(p))}"><span>${ic(p.icona || 'sparkle', 22)}</span><b>${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(p.nome.replace(/^la mia |^il mio |^le mie |^i miei /i, '')))}</b></a>`).join('');
 A.dayTop.push(key => (key === A.dk(A.today()) ? A.ponteBtn('oggi') : ''));
 
