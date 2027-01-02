@@ -26,6 +26,10 @@ A.ponteBtn = dove => P().filter(p => (p.dove || []).includes(dove) && (p.val || 
 A.ponteNav = () => P().filter(p => (p.dove || []).includes('cruscotto')).map(p => `<a class="crnav" href="${esc(href(p))}"><span>${ic(p.icona || 'sparkle', 22)}</span><b>${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(p.nome.replace(/^la mia |^il mio |^le mie |^i miei /i, '')))}</b></a>`).join('');
 A.dayTop.push(key => (key === A.dk(A.today()) ? A.ponteBtn('oggi') : ''));
 
+const provaBox = p => p.come === 'comando' ? `<details class="pdir" ${p.diretto ? '' : 'open'}><summary>${p.diretto ? 'Si apre direttamente ✓' : 'Aprirla direttamente, senza vedere Comandi'}</summary>
+        <p class="muted small">Alcune app hanno un indirizzo tutto loro che le apre subito. ${esc(p.app)} non lo dice pubblicamente, quindi proviamo: tocca le prove una alla volta. Se si apre ${esc(p.app)}, torna qui e tocca «Funziona».</p>
+        ${prove(p).map((u, i) => `<div class="pprova"><a class="nmpill" href="${esc(u)}">Prova ${i + 1}</a><button class="nmpill" data-pa="ok" data-id="${p.id}" data-u="${esc(u)}">${p.diretto === u ? '✓ in uso' : 'Funziona'}</button></div>`).join('')}
+        ${p.diretto ? `<button class="glink" data-pa="nodir" data-id="${p.id}">Torna al comando rapido</button>` : `<p class="muted small">Se nessuna prova apre ${esc(p.app)}, l'app non ha un indirizzo suo: resta il comando rapido, che passa per un attimo da Comandi.</p>`}</details>` : '';
 let ed = null;
 function vPonti() {
   const L = P(), e = ed && L.find(p => p.id === ed);
@@ -35,13 +39,10 @@ function vPonti() {
     <label class="anote">Come si apre<select name="come"><option value="comando" ${!e || e.come === 'comando' ? 'selected' : ''}>con un comando rapido (app dell'App Store)</option><option value="link" ${e && e.come === 'link' ? 'selected' : ''}>con un indirizzo (web app)</option></select></label>
     <label class="anote">Nome del comando rapido, oppure indirizzo<input name="val" value="${esc(e ? e.val : '')}" placeholder="es. Lovi  oppure  https://…"></label>
     <div class="anote">Dove compare</div>${DOVE.map(([k, l]) => `<label class="xchk"><input type="checkbox" name="d_${k}" ${e ? ((e.dove || []).includes(k) ? 'checked' : '') : k === 'cruscotto' ? 'checked' : ''}> ${l}</label>`).join('')}
-    <button class="btn">${e ? 'Salva' : 'Aggiungi'}</button>${e ? ` <button type="button" class="glink" data-pa="del" data-id="${e.id}">Elimina</button> <button type="button" class="glink" data-pa="annulla">Annulla</button>` : ''}</form>`;
+    ${e ? provaBox(e) : ''}<button class="btn">${e ? 'Salva' : 'Aggiungi'}</button>${e ? ` <button type="button" class="glink" data-pa="del" data-id="${e.id}">Elimina</button> <button type="button" class="glink" data-pa="annulla">Annulla</button>` : ''}</form>`;
   const body = `<div class="gcard"><p>Il journal diventa il punto di partenza: da qui apri le altre app che usi, con il nome che dai tu. Per esempio "La mia skincare" apre Lovi.</p></div>
     ${e ? '' : L.map(p => `<div class="gcard pcard">${btn(p)}<div class="pmeta"><small>${p.diretto ? 'si apre direttamente' : p.come === 'comando' ? 'comando rapido «' + esc(p.val || p.app) + '»' : esc(p.val || 'manca l\'indirizzo')} · ${(p.dove || []).map(d => (DOVE.find(x => x[0] === d) || [, d])[1].toLowerCase()).join(', ') || 'da nessuna parte'}</small><button class="glink" data-pa="ed" data-id="${p.id}">Modifica</button></div>
-      ${p.come === 'comando' ? `<details class="pdir" ${p.diretto ? '' : 'open'}><summary>${p.diretto ? 'Si apre direttamente ✓' : 'Aprirla direttamente, senza vedere Comandi'}</summary>
-        <p class="muted small">Alcune app hanno un indirizzo tutto loro che le apre subito. ${esc(p.app)} non lo dice pubblicamente, quindi proviamo: tocca le prove una alla volta. Se si apre ${esc(p.app)}, torna qui e tocca «Funziona».</p>
-        ${prove(p).map((u, i) => `<div class="pprova"><a class="nmpill" href="${esc(u)}">Prova ${i + 1}</a><button class="nmpill" data-pa="ok" data-id="${p.id}" data-u="${esc(u)}">${p.diretto === u ? '✓ in uso' : 'Funziona'}</button></div>`).join('')}
-        ${p.diretto ? `<button class="glink" data-pa="nodir" data-id="${p.id}">Torna al comando rapido</button>` : `<p class="muted small">Se nessuna prova apre ${esc(p.app)}, l'app non ha un indirizzo suo: resta il comando rapido, che passa per un attimo da Comandi.</p>`}</details>` : ''}</div>`).join('')}
+      ${provaBox(p)}</div>`).join('')}
     ${form}
     <details class="gcard xguide" ${L.some(p => p.come === 'comando') ? 'open' : ''}><summary>Come preparo il comando rapido (una volta sola)</summary><ol>
       <li>Apri l'app <b>Comandi</b> sull'iPhone e tocca <b>+</b> in alto a destra.</li>
